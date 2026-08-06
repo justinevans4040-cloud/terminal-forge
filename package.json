@@ -1,0 +1,66 @@
+{
+  "name": "terminal-forge",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Terminal Forge - bilingual command-line learning through safe guided practice",
+  "author": "ForgeFront Systems",
+  "main": "electron/main.cjs",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "smoketest": "node scripts/verify-term-links.mjs && node scripts/smoke.mjs",
+    "smoketest:es": "set SMOKE_LANG=es&& node scripts/verify-term-links.mjs && node scripts/smoke.mjs",
+    "verify:links": "node scripts/verify-term-links.mjs",
+    "electron:dev": "concurrently \"vite\" \"wait-on http://127.0.0.1:5174 && electron .\"",
+    "dist:appx": "vite build --base ./ && electron-builder --win appx",
+    "assets:store": "python store-submission/_generate_store_assets.py"
+  },
+  "dependencies": {
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.3.1",
+    "concurrently": "^9.2.4",
+    "electron": "^33.4.11",
+    "electron-builder": "^25.1.8",
+    "playwright": "^1.62.1",
+    "vite": "^5.4.2",
+    "wait-on": "^8.0.5"
+  },
+  "build": {
+    "appId": "ForgeFrontSystems.TerminalForge",
+    "productName": "Terminal Forge",
+    "copyright": "Copyright © 2026 ForgeFront Systems",
+    "directories": {
+      "output": "release",
+      "buildResources": "electron/buildResources"
+    },
+    "files": [
+      "dist/**/*",
+      "electron/main.cjs",
+      "package.json",
+      "!node_modules/**"
+    ],
+    "win": {
+      "target": [
+        "appx"
+      ],
+      "icon": "public/icon.ico"
+    },
+    "appx": {
+      "identityName": "ForgeFrontSystems.TerminalForge",
+      "publisher": "CN=8E906094-1F36-496B-A889-858E25A1FCB3",
+      "publisherDisplayName": "ForgeFront Systems",
+      "applicationId": "TerminalForge",
+      "displayName": "Terminal Forge",
+      "languages": [
+        "en-US"
+      ],
+      "backgroundColor": "#050806",
+      "showNameOnTiles": true
+    }
+  }
+}

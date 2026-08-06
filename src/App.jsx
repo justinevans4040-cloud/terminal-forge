@@ -1,9 +1,23 @@
-import { useEffect, useMemo, useState } from 'react';
-import { TRACKS, STR, LESSONS, lessonsForTrack, allLessons } from './data/curriculum.js';
+﻿import { useEffect, useMemo, useState } from 'react';
+import { TRACKS, STR, LESSONS, lessonsForTrack, allLessons, LEARNING_MODES } from './data/curriculum.js';
 import { loadState, saveState } from './utils/storage.js';
 import { matchCommand } from './utils/commands.js';
 import SymbolIndex from './SymbolIndex.jsx';
-import { SYMBOLS, TERM_LINKS } from './data/symbols.js';
+import CommandReference from './CommandReference.jsx';
+import OperatorGym from './OperatorGym.jsx';
+import { SYMBOLS, TERM_LINKS, LEVEL_LABELS } from './data/symbols.js';
+
+const MODE_LABEL_KEY = {
+  lessons: 'modeLessons',
+  symbols: 'modeSymbols',
+  reference: 'modeReference',
+  challenges: 'modeChallenges',
+  troubleshoot: 'modeTroubleshoot',
+  projects: 'modeProjects',
+  scenarios: 'modeScenarios',
+  assessments: 'modeAssessments',
+  recovery: 'modeRecovery',
+};
 
 function escapeRegExp(value) {
   return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -19,6 +33,9 @@ export default function App() {
   const [onboarded, setOnboarded] = useState(false);
   const [userName, setUserName] = useState('');
   const [mode, setMode] = useState('lessons');
+  /** @type {['hub'|'track'|'tool'|'gym', Function]} */
+  const [surface, setSurface] = useState('hub');
+  const [toolReturn, setToolReturn] = useState('hub');
   const [definitionMode, setDefinitionMode] = useState('full');
   const [symbolFocus, setSymbolFocus] = useState(null);
   const [trackId, setTrackId] = useState(1);
@@ -37,11 +54,14 @@ export default function App() {
 
   const X = STR[lang];
   const trackLessons = useMemo(() => lessonsForTrack(trackId), [trackId]);
-  const lesson = LESSONS.find((l) => l.id === lessonId) || trackLessons[0];
   const trackMeta = TRACKS.find((t) => t.id === trackId) || TRACKS[0];
+  const lesson =
+    trackLessons.length > 0
+      ? LESSONS.find((l) => l.id === lessonId) || trackLessons[0]
+      : null;
   const total = allLessons().length;
-  const pct = Math.round((completed.size / total) * 100);
-  const li = Math.max(0, trackLessons.findIndex((l) => l.id === lesson.id));
+  const pct = total ? Math.round((completed.size / total) * 100) : 0;
+  const li = lesson ? Math.max(0, trackLessons.findIndex((l) => l.id === lesson.id)) : 0;
   const quickLessons = useMemo(
     () => QUICK_PATH_IDS.map((id) => LESSONS.find((l) => l.id === id)).filter(Boolean),
     [],
@@ -61,9 +81,17 @@ export default function App() {
     return out;
   }, [completed]);
   const levels = [
-    { id: 'brave', label: 'The Brave', earned: !!trackDone.get(1) },
-    { id: 'strong', label: 'The Strong', earned: !!trackDone.get(2) },
-    { id: 'proud', label: 'The Proud', earned: !!trackDone.get(3) },
+    { id: 'fundamentals', label: LEVEL_LABELS.start[lang], earned: !!trackDone.get(1) && !!trackDone.get(2) && !!trackDone.get(3) },
+    {
+      id: 'applied',
+      label: LEVEL_LABELS.growing[lang],
+      earned: [4, 5, 6, 7, 8, 9].every((id) => !!trackDone.get(id)),
+    },
+    {
+      id: 'production',
+      label: LEVEL_LABELS.confident[lang],
+      earned: [10, 11, 12, 13, 14, 15, 16, 17, 18].every((id) => !!trackDone.get(id)),
+    },
   ];
 
   useEffect(() => {
@@ -74,11 +102,18 @@ export default function App() {
       setChecks(new Set(saved.checks || []));
       setOnboarded(saved.onboarded);
       setUserName(saved.userName);
-      if (saved.mode === 'symbols' || saved.mode === 'lessons') setMode(saved.mode);
+      if (saved.mode && MODE_LABEL_KEY[saved.mode]) setMode(saved.mode);
       if (saved.definitionMode) setDefinitionMode(saved.definitionMode);
       if (saved.trackId) setTrackId(saved.trackId);
       if (saved.lessonId && LESSONS.some((l) => l.id === saved.lessonId)) {
         setLessonId(saved.lessonId);
+      }
+      if (saved.surface === 'hub' || saved.surface === 'track' || saved.surface === 'tool' || saved.surface === 'gym') {
+        setSurface(saved.surface === 'gym' ? 'hub' : saved.surface);
+      } else if (saved.mode && saved.mode !== 'lessons') {
+        setSurface('tool');
+      } else {
+        setSurface('hub');
       }
     }
     setReady(true);
@@ -93,11 +128,12 @@ export default function App() {
       onboarded,
       userName,
       mode,
+      surface,
       definitionMode,
       trackId,
-      lessonId: lesson.id,
+      lessonId: lesson?.id || lessonId,
     });
-  }, [ready, lang, completed, checks, onboarded, userName, mode, definitionMode, trackId, lesson.id]);
+  }, [ready, lang, completed, checks, onboarded, userName, mode, surface, definitionMode, trackId, lesson?.id, lessonId]);
 
   useEffect(() => {
     if (!ready || !onboarded || !lesson) return;
@@ -158,9 +194,47 @@ export default function App() {
     return { regex, lookup };
   }, [lang]);
 
+  function goHub() {
+    setOpenTermKey(null);
+    setMode('lessons');
+    setSurface('hub');
+    setSymbolFocus(null);
+  }
+
+  function enterGym() {
+    setOpenTermKey(null);
+    setMode('scenarios');
+    setSurface('gym');
+  }
+
+  function openTool(toolMode, returnTo = 'hub') {
+    setOpenTermKey(null);
+    if (toolMode === 'scenarios') {
+      enterGym();
+      return;
+    }
+    if (toolMode === 'symbols') setSymbolFocus(null);
+    setMode(toolMode);
+    setToolReturn(returnTo);
+    setSurface('tool');
+  }
+
+  function leaveTool() {
+    setOpenTermKey(null);
+    setSymbolFocus(null);
+    if (toolReturn === 'track') {
+      setMode('lessons');
+      setSurface('track');
+      return;
+    }
+    goHub();
+  }
+
   function openSymbol(symbolId) {
     setSymbolFocus(symbolId);
     setMode('symbols');
+    setToolReturn(surface === 'track' ? 'track' : 'hub');
+    setSurface('tool');
     setOpenTermKey(null);
   }
 
@@ -170,6 +244,7 @@ export default function App() {
     setMode('lessons');
     setTrackId(nextQuickLesson.track);
     setLessonId(nextQuickLesson.id);
+    setSurface('track');
   }
 
   function renderLinkedText(text, blockKey, interactive = true) {
@@ -258,11 +333,14 @@ export default function App() {
 
   function selectTrack(id) {
     setTrackId(id);
+    setMode('lessons');
+    setSurface('track');
     const first = lessonsForTrack(id)[0];
     if (first) setLessonId(first.id);
   }
 
   function runCommand() {
+    if (!lesson) return;
     const result = matchCommand(command, lesson.practice.accept, lang);
     if (result.ok) {
       setOutput(lesson.practice.output + (result.note ? `\n\n${result.note}` : ''));
@@ -276,6 +354,7 @@ export default function App() {
   }
 
   function submitCheck(idx) {
+    if (!lesson) return;
     setCheckChoice(idx);
     if (idx === lesson.check.answer) {
       setChecks((prev) => new Set(prev).add(lesson.id));
@@ -286,6 +365,7 @@ export default function App() {
   }
 
   function markDone() {
+    if (!lesson) return;
     if (!practiceOk) {
       setStatus(lang === 'en' ? 'Complete the practice lab first.' : 'Completa primero el laboratorio.');
       return;
@@ -299,197 +379,281 @@ export default function App() {
   }
 
   function goNext() {
+    if (!lesson) return;
     const idx = trackLessons.findIndex((l) => l.id === lesson.id);
     if (idx >= 0 && idx < trackLessons.length - 1) {
       setLessonId(trackLessons[idx + 1].id);
       return;
     }
     const tIdx = TRACKS.findIndex((t) => t.id === trackId);
-    if (tIdx >= 0 && tIdx < TRACKS.length - 1) {
-      selectTrack(TRACKS[tIdx + 1].id);
-    }
+    const nextLive = TRACKS.slice(tIdx + 1).find((t) => lessonsForTrack(t.id).length > 0);
+    if (nextLive) selectTrack(nextLive.id);
+  }
+
+  function openLessonFromReference(id, track) {
+    setTrackId(track);
+    setLessonId(id);
+    setMode('lessons');
+    setSurface('track');
   }
 
   function finishOnboard() {
     setLang(onboardLang);
     setUserName(nameInput.trim());
     setOnboarded(true);
+    setSurface('hub');
+    setMode('lessons');
   }
 
-  if (!ready || !lesson) {
+  if (!ready) {
     return <div className="boot">Terminal Forge</div>;
   }
 
-  return (
-    <div className="app">
-      <aside className="side">
-        <div className="brand">
-          <div className="mark" aria-hidden="true">
+  const liveTools = LEARNING_MODES.filter((m) => m.id !== 'lessons' && m.status === 'live');
+  const scaffoldTools = LEARNING_MODES.filter((m) => m.status === 'building');
+  const trackDoneCount = trackLessons.filter((l) => completed.has(l.id)).length;
+
+  const chromeControls = (
+    <div className="chrome-controls">
+      <button type="button" className="lang compact" onClick={() => setLang((l) => (l === 'en' ? 'es' : 'en'))}>
+        {lang === 'en' ? 'Español' : 'English'}
+      </button>
+      <label className="defs-label compact">
+        <span className="sr-only">{X.defsLabel}</span>
+        <select
+          className="defs"
+          value={definitionMode}
+          onChange={(e) => {
+            setDefinitionMode(e.target.value);
+            setOpenTermKey(null);
+          }}
+          aria-label={X.defsLabel}
+        >
+          <option value="full">{X.defsFull}</option>
+          <option value="light">{X.defsLight}</option>
+          <option value="off">{X.defsOff}</option>
+        </select>
+      </label>
+    </div>
+  );
+
+  const footer = (
+    <footer className="ff-footer">
+      <a
+        className="ff-footer-btn"
+        href="https://justinevans4040-cloud.github.io/wakecodex/forgefront-systems/terminal-forge.html"
+        target="_blank"
+        rel="noreferrer"
+      >
+        <span>{X.forgeBy}</span>
+      </a>
+    </footer>
+  );
+
+  let body = null;
+
+  if (surface === 'gym') {
+    body = <OperatorGym lang={lang} onExit={goHub} />;
+  } else if (surface === 'hub') {
+    body = (
+      <div className="app surface-hub">
+        <header className="hub-top">
+          <div className="brand">
+            <div className="mark" aria-hidden="true">
             <svg viewBox="0 0 64 64" fill="none">
               <path d="M10 13h44v38H10z" stroke="#67f52f" strokeWidth="3" />
               <path d="M18 23l10 9-10 9" stroke="#d9e2dc" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
               <path d="M34 42h12" stroke="#67f52f" strokeWidth="5" strokeLinecap="round" />
             </svg>
           </div>
-          <div>
-            <span className="eyebrow">ForgeFront Systems</span>
-            <h1>Terminal Forge</h1>
-          </div>
-        </div>
-
-        <p className="tag">{X.tag}</p>
-        {greeting && <p className="greeting">{greeting}</p>}
-
-        <button type="button" className="lang" onClick={() => setLang((l) => (l === 'en' ? 'es' : 'en'))}>
-          {lang === 'en' ? 'Español' : 'English'}
-        </button>
-        <label className="defs-label">
-          {X.defsLabel}
-          <select
-            className="defs"
-            value={definitionMode}
-            onChange={(e) => {
-              setDefinitionMode(e.target.value);
-              setOpenTermKey(null);
-            }}
-          >
-            <option value="full">{X.defsFull}</option>
-            <option value="light">{X.defsLight}</option>
-            <option value="off">{X.defsOff}</option>
-          </select>
-        </label>
-
-        <div className="mode-switch" role="tablist" aria-label="Main mode">
-          <button
-            type="button"
-            role="tab"
-            aria-selected={mode === 'lessons'}
-            className={mode === 'lessons' ? 'active' : ''}
-            onClick={() => {
-              setOpenTermKey(null);
-              setMode('lessons');
-            }}
-          >
-            {X.modeLessons}
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={mode === 'symbols'}
-            className={mode === 'symbols' ? 'active' : ''}
-            onClick={() => {
-              setSymbolFocus(null);
-              setMode('symbols');
-            }}
-          >
-            {X.modeSymbols}
-          </button>
-        </div>
-
-        <div className="progress">
-          <div className="row">
-            <span>{X.progress}</span>
-            <strong>{pct}%</strong>
-          </div>
-          <div className="bar" aria-hidden="true">
-            <i style={{ width: `${pct}%` }} />
-          </div>
-          <div className="row">
-            <span>{X.complete}</span>
-            <strong>
-              {completed.size} / {total}
-            </strong>
-          </div>
-        </div>
-
-        <div className="quick-path">
-          <div className="quick-path-head">
-            <strong>{X.quickTitle}</strong>
-            <small>{X.quickSub}</small>
-          </div>
-          {!quickDone && nextQuickLesson && (
-            <>
-              <p className="quick-path-step">
-                {X.quickStep} {nextQuickIndex + 1}/{quickLessons.length} · {nextQuickLesson.title[lang]}
-              </p>
-              <button type="button" className="btn quick-path-btn" onClick={jumpToQuickStep}>
-                {nextQuickIndex === 0 ? X.quickStart : X.quickContinue}
-              </button>
-            </>
-          )}
-          {quickDone && <p className="quick-path-step">{X.quickDone}</p>}
-          <p className="quick-path-safety">{X.quickSafety}</p>
-        </div>
-
-        <div className="level-strip">
-          <div className="level-strip-head">{X.levelsTitle}</div>
-          {levels.map((lv) => (
-            <div key={lv.id} className={`level-row${lv.earned ? ' earned' : ''}`}>
-              <span>{lv.label}</span>
-              <b>{lv.earned ? X.levelEarned : X.levelLocked}</b>
+            <div>
+              <span className="eyebrow">ForgeFront Systems</span>
+              <h1>Terminal Forge</h1>
             </div>
-          ))}
-        </div>
+          </div>
+          {chromeControls}
+        </header>
 
-        <div className="hint-box">{X.safe}</div>
-      </aside>
-
-      <main>
-        <section className="hero">
-          <div>
+        <main className="hub-main">
+          <section className="hub-hero">
             <span className="eyebrow">{X.training}</span>
-            <h2>{mode === 'symbols' ? X.symbolsTitle : X.headline}</h2>
-            <p>{mode === 'symbols' ? X.symbolsSub : X.sub}</p>
-          </div>
-          <div className="seal" aria-hidden="true">
-            TF
-          </div>
-        </section>
+            <h2>{X.hubTitle}</h2>
+            <p>{X.hubSub}</p>
+            {greeting && <p className="greeting">{greeting}</p>}
+          </section>
 
-        {mode === 'symbols' ? (
-          <SymbolIndex lang={lang} X={X} focusId={symbolFocus} />
-        ) : (
-        <section className="grid">
-          <div className="panel">
-            <div className="panel-head">
+          <section className="hub-status" aria-label={X.hubProgress}>
+            <div className="hub-status-row">
+              <span>{X.hubProgress}</span>
+              <strong>
+                {completed.size}/{total} · {pct}%
+              </strong>
+            </div>
+            <div className="bar" aria-hidden="true">
+              <i style={{ width: `${pct}%` }} />
+            </div>
+            <div className="hub-quick">
+              <button type="button" className="btn primary gym-hub-cta" onClick={enterGym}>
+                {X.gymEnter} →
+              </button>
+              <p className="hub-safe gym-hub-sub">{X.gymEnterSub}</p>
+              {!quickDone && nextQuickLesson ? (
+                <button type="button" className="btn" onClick={jumpToQuickStep}>
+                  {nextQuickIndex === 0 ? X.quickStart : X.quickContinue} — {nextQuickLesson.title[lang]}
+                </button>
+              ) : (
+                <p className="quick-path-step">{X.quickDone}</p>
+              )}
+              <p className="hub-safe">{X.safe}</p>
+            </div>
+          </section>
+
+          <section className="hub-disciplines" aria-label={X.paths}>
+            <div className="hub-section-head">
               <h3>{X.paths}</h3>
               <span>{TRACKS.length}</span>
             </div>
-            <div className="modules">
+            <div className="hub-grid">
               {TRACKS.map((t) => {
                 const tl = lessonsForTrack(t.id);
-                const done = tl.every((l) => completed.has(l.id));
+                const done = tl.length > 0 && tl.every((l) => completed.has(l.id));
                 const doneCount = tl.filter((l) => completed.has(l.id)).length;
                 return (
                   <button
                     key={t.id}
                     type="button"
-                    className={`module${t.id === trackId ? ' active' : ''}${done ? ' done' : ''}`}
+                    className={`hub-card${done ? ' done' : ''}`}
                     onClick={() => selectTrack(t.id)}
                   >
-                    <span className="ico">{t.icon}</span>
-                    <span>
+                    <span className="hub-card-num">{t.icon}</span>
+                    <span className="hub-card-body">
                       <b>{t.title[lang]}</b>
-                      <small>
-                        {t.desc[lang]} · {doneCount}/{tl.length}
-                      </small>
+                      <small>{t.desc[lang]}</small>
+                      <em>
+                        {tl.length > 0 ? `${doneCount}/${tl.length} ${X.lessons}` : X.buildingBadge}
+                        {done ? ' · ✓' : ''}
+                      </em>
                     </span>
-                    <span aria-hidden="true">{done ? '✓' : '›'}</span>
+                    <span className="hub-card-go">{X.hubEnter} →</span>
                   </button>
                 );
               })}
             </div>
-          </div>
+          </section>
 
-          <div className="panel lesson-panel">
-            <div className="panel-head">
-              <h3>{trackMeta.title[lang]}</h3>
-              <span>
-                {trackLessons.length} {X.lessons}
-              </span>
+          <section className="hub-tools" aria-label={X.hubTools}>
+            <div className="hub-section-head">
+              <h3>{X.hubTools}</h3>
+              <span>{X.hubToolsSub}</span>
             </div>
-            <div className="lesson-wrap">
-              <div className="tabs" role="tablist">
+            <div className="hub-tool-row">
+              {liveTools.map((m) => (
+                <button key={m.id} type="button" className="hub-tool live" onClick={() => openTool(m.id, 'hub')}>
+                  {X[MODE_LABEL_KEY[m.id]]}
+                </button>
+              ))}
+            </div>
+            <div className="hub-tool-row building-row">
+              {scaffoldTools.map((m) => (
+                <button key={m.id} type="button" className="hub-tool building" onClick={() => openTool(m.id, 'hub')}>
+                  {X[MODE_LABEL_KEY[m.id]]}
+                  <small>{X.buildingBadge}</small>
+                </button>
+              ))}
+            </div>
+            <div className="level-strip hub-levels">
+              <div className="level-strip-head">{X.levelsTitle}</div>
+              {levels.map((lv) => (
+                <div key={lv.id} className={`level-row${lv.earned ? ' earned' : ''}`}>
+                  <span>{lv.label}</span>
+                  <b>{lv.earned ? X.levelEarned : X.levelLocked}</b>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          {footer}
+        </main>
+      </div>
+    );
+  } else if (surface === 'tool') {
+    const toolTitle =
+      mode === 'symbols'
+        ? X.symbolsTitle
+        : mode === 'reference'
+          ? X.modeReference
+          : X[MODE_LABEL_KEY[mode]];
+    const toolSub =
+      mode === 'symbols'
+        ? X.symbolsSub
+        : mode === 'reference'
+          ? X.referenceSub
+          : X.modeBuildingSub;
+    body = (
+      <div className="app surface-tool">
+        <header className="track-bar">
+          <button type="button" className="back-btn" onClick={leaveTool}>
+            ← {toolReturn === 'track' ? X.backToLesson : X.hubHome}
+          </button>
+          <div className="track-identity">
+            <h1>{toolTitle}</h1>
+            <small>{toolSub}</small>
+          </div>
+          {chromeControls}
+        </header>
+        <main className="tool-main">
+          {mode === 'symbols' ? (
+            <SymbolIndex lang={lang} X={X} focusId={symbolFocus} />
+          ) : mode === 'reference' ? (
+            <CommandReference lang={lang} X={X} onOpenLesson={openLessonFromReference} />
+          ) : (
+            <section className="card blueprint-card">
+              <span className="status-pill building">{X.buildingBadge}</span>
+              <h3>{X.modeBuildingTitle}</h3>
+              <p>{X.modeBuildingSub}</p>
+            </section>
+          )}
+          {footer}
+        </main>
+      </div>
+    );
+  } else {
+    body = (
+      <div className="app surface-track">
+        <header className="track-bar">
+          <button type="button" className="back-btn" onClick={goHub}>
+            ← {X.hubBack}
+          </button>
+          <div className="track-identity">
+            <span className="track-num">{trackMeta.icon}</span>
+            <div>
+              <h1>{trackMeta.title[lang]}</h1>
+              <small>
+                {trackLessons.length > 0
+                  ? `${trackDoneCount}/${trackLessons.length} ${X.lessons}`
+                  : X.buildingBadge}
+              </small>
+            </div>
+          </div>
+          {chromeControls}
+        </header>
+
+        <main className="track-main">
+          <p className="track-desc">{trackMeta.desc[lang]}</p>
+          {!lesson ? (
+            <div className="blueprint-card inline">
+              <h4>{X.blueprintTitle}</h4>
+              <p>{X.blueprintSub}</p>
+              <h5>{X.blueprintModules}</h5>
+              <ol className="blueprint-modules">
+                {(trackMeta.modules || []).map((m) => (
+                  <li key={m.en}>{m[lang]}</li>
+                ))}
+              </ol>
+            </div>
+          ) : (
+            <div className="lesson-wrap track-lesson">
+              <div className="tabs" role="tablist" aria-label={X.trackLessons}>
                 {trackLessons.map((x) => (
                   <button
                     key={x.id}
@@ -503,7 +667,6 @@ export default function App() {
                   </button>
                 ))}
               </div>
-
               <article className="lesson">
                 <span className="eyebrow">{X.teach}</span>
                 <h3>{lesson.title[lang]}</h3>
@@ -557,10 +720,7 @@ export default function App() {
                   <button
                     type="button"
                     className="btn symbols-jump"
-                    onClick={() => {
-                      setSymbolFocus('dollar-prompt');
-                      setMode('symbols');
-                    }}
+                    onClick={() => openSymbol('dollar-prompt')}
                   >
                     {X.openSymbols}
                   </button>
@@ -603,7 +763,7 @@ export default function App() {
                       <span className="dot" />
                       <span className="dot" />
                       <span className="dot" />
-                      <span className="host">forge@lab:~</span>
+                      <span className="host">justi@justinlenovo:~</span>
                     </div>
                     <div className="termbody">
                       <div className="prompt">
@@ -676,16 +836,16 @@ export default function App() {
                 </div>
               </article>
             </div>
-          </div>
-        </section>
-        )}
+          )}
+          {footer}
+        </main>
+      </div>
+    );
+  }
 
-        <footer className="ff-footer">
-          <a className="ff-footer-btn" href="https://justinevans4040-cloud.github.io/wakecodex/forgefront-systems/terminal-forge.html" target="_blank" rel="noreferrer">
-            <span>{X.forgeBy}</span>
-          </a>
-        </footer>
-      </main>
+  return (
+    <>
+      {body}
 
       {!onboarded && (
         <div className="onboarding">
@@ -728,6 +888,6 @@ export default function App() {
           </div>
         </div>
       )}
-    </div>
+    </>
   );
 }

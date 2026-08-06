@@ -1,6 +1,6 @@
-/**
+﻿/**
  * Symbol Index — plain-language guide to marks you see in the terminal.
- * Levels: start (day one) → growing → confident (industry words allowed here only).
+ * Levels: Fundamentals (start) → Applied (growing) → Production (confident).
  * Audience: vibe coders + anyone entering tech. No jargon in start/growing copy.
  */
 
@@ -37,9 +37,9 @@ export const SYMBOL_CATEGORIES = [
 ];
 
 export const LEVEL_LABELS = {
-  start: { en: 'The Brave', es: 'The Brave' },
-  growing: { en: 'The Strong', es: 'The Strong' },
-  confident: { en: 'The Proud', es: 'The Proud' },
+  start: { en: 'Fundamentals', es: 'Fundamentos' },
+  growing: { en: 'Applied', es: 'Aplicado' },
+  confident: { en: 'Production', es: 'Producción' },
 };
 
 /** @type {SymbolEntry[]} */
@@ -108,8 +108,8 @@ export const SYMBOLS = [
       es: 'Léela antes de escribir. Te evita ejecutar un comando en el lugar equivocado.',
     },
     example: {
-      en: 'forge@lab:~$',
-      es: 'forge@lab:~$',
+      en: 'PowerShell:  PS C:\\Users\\justi>\nWSL / Linux: justi@justinlenovo:~$',
+      es: 'PowerShell:  PS C:\\Users\\justi>\nWSL / Linux: justi@justinlenovo:~$',
     },
     alsoCalled: {
       en: 'Industry word: prompt.',
@@ -193,8 +193,8 @@ export const SYMBOLS = [
       es: 'cd ~\n(va a tu carpeta personal)',
     },
     windows: {
-      en: 'In PowerShell, ~ usually works. Your home is often like C:\\Users\\YourName.',
-      es: 'En PowerShell, ~ suele funcionar. Tu home suele ser como C:\\Users\\TuNombre.',
+      en: 'In PowerShell, ~ usually works. Your home is often like C:\\Users\\justi.',
+      es: 'En PowerShell, ~ suele funcionar. Tu home suele ser como C:\\Users\\justi.',
     },
     linux: {
       en: 'On Linux / WSL / Termux, ~ is standard.',
@@ -258,12 +258,12 @@ export const SYMBOLS = [
       es: 'Las rutas nombran lugares exactos. Barra o lugar incorrecto = “no encontrado”.',
     },
     example: {
-      en: '/home/forge/Documents\n(folder Documents under forge’s home)',
-      es: '/home/forge/Documents\n(carpeta Documents bajo el home de forge)',
+      en: '/home/justi/Documents\n(Documents folder under user justi’s home)',
+      es: '/home/justi/Documents\n(carpeta Documents bajo el home de justi)',
     },
     windows: {
-      en: 'Windows often uses \\ between folders (C:\\Users\\You). Many modern tools also accept /.',
-      es: 'Windows suele usar \\ entre carpetas (C:\\Users\\Tú). Muchas herramientas modernas también aceptan /.',
+      en: 'Windows often uses \\ between folders (C:\\Users\\justi). Many modern tools also accept /.',
+      es: 'Windows suele usar \\ entre carpetas (C:\\Users\\justi). Muchas herramientas modernas también aceptan /.',
     },
   },
   {
@@ -281,8 +281,8 @@ export const SYMBOLS = [
       es: 'Copiar una ruta de Linux a Windows (o al revés) sin arreglar las barras es un tropiezo clásico.',
     },
     example: {
-      en: 'C:\\Users\\Alex\\Projects',
-      es: 'C:\\Users\\Alex\\Projects',
+      en: 'C:\\Users\\justi\\Projects',
+      es: 'C:\\Users\\justi\\Projects',
     },
     windows: {
       en: 'Normal for File Explorer-style paths.',
@@ -625,8 +625,8 @@ export const SYMBOLS = [
       es: 'Evita ejecutar un comando en la computadora equivocada.',
     },
     example: {
-      en: 'forge@lab:~$',
-      es: 'forge@lab:~$',
+      en: 'justi@justinlenovo:~$   (and on Windows: PS C:\\Users\\justi>)',
+      es: 'justi@justinlenovo:~$   (y en Windows: PS C:\\Users\\justi>)',
     },
   },
   {
@@ -644,8 +644,8 @@ export const SYMBOLS = [
       es: 'Homes, rutas y ajustes de herramientas suelen vivir en estos valores guardados.',
     },
     example: {
-      en: 'echo $HOME',
-      es: 'echo $HOME',
+      en: 'echo $HOME\n/home/justi\n(or on PowerShell: C:\\Users\\justi)',
+      es: 'echo $HOME\n/home/justi\n(o en PowerShell: C:\\Users\\justi)',
     },
     windows: {
       en: 'PowerShell often uses $HOME or $env:USERPROFILE. cmd uses %USERNAME% style marks.',
@@ -904,8 +904,8 @@ export const SYMBOLS = [
       es: 'Los comandos necesitan una dirección para hallar el archivo correcto. Ruta mala = “no encontrado.”',
     },
     example: {
-      en: 'C:\\Users\\Justin\\Documents\\notes.txt  or  /home/justin/notes.txt',
-      es: 'C:\\Users\\Justin\\Documents\\notes.txt  o  /home/justin/notes.txt',
+      en: 'C:\\Users\\justi\\Documents\\notes.txt  or  /home/justi/notes.txt',
+      es: 'C:\\Users\\justi\\Documents\\notes.txt  o  /home/justi/notes.txt',
     },
   },
   {
@@ -923,8 +923,8 @@ export const SYMBOLS = [
       es: 'Las rutas completas funcionan sin importar en qué carpeta estés.',
     },
     example: {
-      en: 'C:\\Users\\Justin\\file.txt   or   /home/justin/file.txt',
-      es: 'C:\\Users\\Justin\\file.txt   o   /home/justin/file.txt',
+      en: 'C:\\Users\\justi\\file.txt   or   /home/justi/file.txt',
+      es: 'C:\\Users\\justi\\file.txt   o   /home/justi/file.txt',
     },
     alsoCalled: {
       en: 'Pros say: absolute path.',

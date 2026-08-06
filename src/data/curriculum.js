@@ -1,11 +1,45 @@
 import { TRACK1 } from './track1.js';
 import { TRACK2 } from './track2.js';
 import { TRACK3 } from './track3.js';
-import { TRACKS, STR } from './meta.js';
+import { TRACK4 } from './track4.js';
+import { TRACK5 } from './track5.js';
+import { TRACK6 } from './track6.js';
+import { TRACK7 } from './track7.js';
+import { TRACK8 } from './track8.js';
+import { TRACK9 } from './track9.js';
+import { TRACK10 } from './track10.js';
+import { TRACK11 } from './track11.js';
+import { TRACK12 } from './track12.js';
+import { TRACK13 } from './track13.js';
+import { TRACK14 } from './track14.js';
+import { TRACK15 } from './track15.js';
+import { TRACK16 } from './track16.js';
+import { TRACK17 } from './track17.js';
+import { TRACK18 } from './track18.js';
+import { TRACKS, STR, LEARNING_MODES } from './meta.js';
 
-export { TRACKS, STR };
+export { TRACKS, STR, LEARNING_MODES };
 
-export const LESSONS = [...TRACK1, ...TRACK2, ...TRACK3];
+export const LESSONS = [
+  ...TRACK1,
+  ...TRACK2,
+  ...TRACK3,
+  ...TRACK4,
+  ...TRACK5,
+  ...TRACK6,
+  ...TRACK7,
+  ...TRACK8,
+  ...TRACK9,
+  ...TRACK10,
+  ...TRACK11,
+  ...TRACK12,
+  ...TRACK13,
+  ...TRACK14,
+  ...TRACK15,
+  ...TRACK16,
+  ...TRACK17,
+  ...TRACK18,
+];
 
 export function lessonsForTrack(trackId) {
   return LESSONS.filter((l) => l.track === trackId);
@@ -17,4 +51,8 @@ export function allLessons() {
 
 export function getLesson(id) {
   return LESSONS.find((l) => l.id === id) || null;
+}
+
+export function getTrackMeta(trackId) {
+  return TRACKS.find((t) => t.id === trackId) || TRACKS[0];
 }

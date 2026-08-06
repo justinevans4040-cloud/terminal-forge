@@ -1,4 +1,4 @@
-/** Track 1 — Terminal Foundations (rich guided lessons) */
+﻿/** Track 1 — Terminal Foundations (rich guided lessons) */
 export const TRACK1 = [
   {
     id: 't1-what-terminal',
@@ -102,12 +102,12 @@ export const TRACK1 = [
     },
     platforms: {
       windows: {
-        en: 'PowerShell often shows PS C:\\Users\\You>. The old cmd shows C:\\Users\\You>.',
-        es: 'PowerShell suele mostrar PS C:\\Users\\You>. El cmd antiguo muestra C:\\Users\\You>.',
+        en: 'PowerShell often shows PS C:\\Users\\justi>. The old cmd shows C:\\Users\\justi>.',
+        es: 'PowerShell suele mostrar PS C:\\Users\\justi>. El cmd antiguo muestra C:\\Users\\justi>.',
       },
       linux: {
-        en: 'Common look: you@computer:~/folder$',
-        es: 'Aspecto común: tu@computadora:~/carpeta$',
+        en: 'Common look: justi@justinlenovo:~/folder$',
+        es: 'Aspecto común: justi@justinlenovo:~/carpeta$',
       },
       termux: {
         en: 'Often ends like ~ $ for your Termux home folder.',
@@ -115,12 +115,12 @@ export const TRACK1 = [
       },
     },
     breakdown: [
-      { part: 'you@machine', meaning: { en: 'Who you are and which computer', es: 'Quién eres y en qué computadora' } },
+      { part: 'justi@justinlenovo', meaning: { en: 'Who you are and which computer', es: 'Quién eres y en qué computadora' } },
       { part: '~ or path', meaning: { en: 'Hint of the folder you are in', es: 'Pista de la carpeta donde estás' } },
       { part: '$ or >', meaning: { en: 'Ready — your turn to type', es: 'Listo — tu turno de escribir' } },
     ],
     example: 'whoami',
-    expectedOutput: 'forge',
+    expectedOutput: 'justi',
     mistakes: [
       {
         en: 'Missing that you are in a powerful “admin” session — extra care needed.',
@@ -136,7 +136,7 @@ export const TRACK1 = [
         'whoami',
         { cmd: 'echo %USERNAME%', note: { en: 'Windows cmd-style username.', es: 'Nombre de usuario estilo cmd de Windows.' } },
       ],
-      output: 'forge',
+      output: 'justi',
       hint: { en: 'One word: whoami', es: 'Una palabra: whoami' },
     },
     check: {
@@ -178,8 +178,8 @@ export const TRACK1 = [
         es: 'En PowerShell, pwd suele ser un alias de Get-Location.',
       },
       linux: {
-        en: 'pwd is standard. Paths look like /home/you.',
-        es: 'pwd es estándar. Las rutas se ven como /home/you.',
+        en: 'pwd is standard. Paths look like /home/justi.',
+        es: 'pwd es estándar. Las rutas se ven como /home/justi.',
       },
       termux: {
         en: 'pwd often shows /data/data/com.termux/files/home.',
@@ -190,7 +190,7 @@ export const TRACK1 = [
       { part: 'pwd', meaning: { en: 'print working directory', es: 'imprimir directorio de trabajo' } },
     ],
     example: 'pwd',
-    expectedOutput: '/home/forge',
+    expectedOutput: '/home/justi',
     mistakes: [
       {
         en: 'Confusing home (~) with the folder you actually entered.',
@@ -207,7 +207,7 @@ export const TRACK1 = [
         { cmd: 'Get-Location', note: { en: 'Native PowerShell cmdlet.', es: 'Cmdlet nativo de PowerShell.' } },
         { cmd: 'gl', note: { en: 'Short PowerShell alias for Get-Location.', es: 'Alias corto de Get-Location.' } },
       ],
-      output: '/home/forge',
+      output: '/home/justi',
       hint: { en: 'Three letters: pwd', es: 'Tres letras: pwd' },
     },
     check: {

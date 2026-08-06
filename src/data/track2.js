@@ -1,4 +1,4 @@
-/** Track 2 — Navigation & Paths */
+﻿/** Track 2 — Navigation & Paths */
 export const TRACK2 = [
   {
     id: 't2-ls',
@@ -123,7 +123,7 @@ export const TRACK2 = [
       { part: 'Projects', meaning: { en: 'destination folder name', es: 'nombre de la carpeta destino' } },
     ],
     example: 'cd Projects',
-    expectedOutput: '(now in /home/forge/Projects)',
+    expectedOutput: '(now in /home/justi/Projects)',
     mistakes: [
       {
         en: 'Forgetting quotes when a folder name has spaces: cd "My Stuff".',
@@ -137,7 +137,7 @@ export const TRACK2 = [
         'cd ./Projects',
         { cmd: 'Set-Location Projects', note: { en: 'PowerShell form of cd.', es: 'Forma PowerShell de cd.' } },
       ],
-      output: '(now in /home/forge/Projects)',
+      output: '(now in /home/justi/Projects)',
       hint: { en: 'cd Projects', es: 'cd Projects' },
     },
     check: {
@@ -183,7 +183,7 @@ export const TRACK2 = [
       { part: '..', meaning: { en: 'parent directory', es: 'directorio padre' } },
     ],
     example: 'cd ..',
-    expectedOutput: '(now in /home/forge)',
+    expectedOutput: '(now in /home/justi)',
     mistakes: [
       {
         en: 'Confusing .. (parent) with . (current).',
@@ -193,7 +193,7 @@ export const TRACK2 = [
     practice: {
       prompt: { en: 'Move up one directory.', es: 'Sube un directorio.' },
       accept: ['cd ..', 'cd ../'],
-      output: '(now in /home/forge)',
+      output: '(now in /home/justi)',
       hint: { en: 'cd ..', es: 'cd ..' },
     },
     check: {
@@ -228,8 +228,8 @@ export const TRACK2 = [
     },
     platforms: {
       windows: {
-        en: 'cd ~ or cd $HOME in PowerShell; often C:\\Users\\You.',
-        es: 'cd ~ o cd $HOME en PowerShell; a menudo C:\\Users\\You.',
+        en: 'cd ~ or cd $HOME in PowerShell; often C:\\Users\\justi.',
+        es: 'cd ~ o cd $HOME en PowerShell; a menudo C:\\Users\\justi.',
       },
       linux: { en: 'cd ~ or just cd with no args.', es: 'cd ~ o solo cd sin argumentos.' },
       termux: { en: '~ is Termux home, not Android shared storage by default.', es: '~ es el home de Termux, no el almacenamiento compartido de Android por defecto.' },
@@ -239,7 +239,7 @@ export const TRACK2 = [
       { part: '~', meaning: { en: 'home directory shortcut', es: 'atajo al directorio home' } },
     ],
     example: 'cd ~',
-    expectedOutput: '(now in /home/forge)',
+    expectedOutput: '(now in /home/justi)',
     mistakes: [
       {
         en: 'Assuming Termux ~ equals phone Downloads — it does not until storage is set up.',
@@ -249,7 +249,7 @@ export const TRACK2 = [
     practice: {
       prompt: { en: 'Go to your home directory.', es: 'Ve a tu directorio home.' },
       accept: ['cd ~', 'cd', 'cd $HOME', { cmd: 'Set-Location $HOME', note: { en: 'PowerShell home jump.', es: 'Salto a home en PowerShell.' } }],
-      output: '(now in /home/forge)',
+      output: '(now in /home/justi)',
       hint: { en: 'cd ~', es: 'cd ~' },
     },
     check: {
@@ -279,8 +279,8 @@ export const TRACK2 = [
       es: 'Scripts y atajos necesitan rutas absolutas para funcionar sin importar dónde empezaste.',
     },
     where: {
-      en: 'Windows: C:\\Users\\You\\file.txt. Linux/Termux: /home/you/file.txt.',
-      es: 'Windows: C:\\Users\\You\\file.txt. Linux/Termux: /home/you/file.txt.',
+      en: 'Windows: C:\\Users\\justi\\file.txt. Linux/Termux: /home/justi/file.txt.',
+      es: 'Windows: C:\\Users\\justi\\file.txt. Linux/Termux: /home/justi/file.txt.',
     },
     platforms: {
       windows: {
@@ -292,10 +292,10 @@ export const TRACK2 = [
     },
     breakdown: [
       { part: 'cd', meaning: { en: 'change directory', es: 'cambiar directorio' } },
-      { part: '/home/forge/Documents', meaning: { en: 'absolute destination', es: 'destino absoluto' } },
+      { part: '/home/justi/Documents', meaning: { en: 'absolute destination', es: 'destino absoluto' } },
     ],
-    example: 'cd /home/forge/Documents',
-    expectedOutput: '(now in /home/forge/Documents)',
+    example: 'cd /home/justi/Documents',
+    expectedOutput: '(now in /home/justi/Documents)',
     mistakes: [
       {
         en: 'Mixing Windows backslashes into Linux paths casually.',
@@ -304,11 +304,11 @@ export const TRACK2 = [
     ],
     practice: {
       prompt: {
-        en: 'cd to /home/forge/Documents using an absolute path.',
-        es: 'Haz cd a /home/forge/Documents con ruta absoluta.',
+        en: 'cd to /home/justi/Documents using an absolute path.',
+        es: 'Haz cd a /home/justi/Documents con ruta absoluta.',
       },
-      accept: ['cd /home/forge/Documents', 'cd /home/forge/Documents/'],
-      output: '(now in /home/forge/Documents)',
+      accept: ['cd /home/justi/Documents', 'cd /home/justi/Documents/'],
+      output: '(now in /home/justi/Documents)',
       hint: { en: 'Start with /home/...', es: 'Empieza con /home/...' },
     },
     check: {
@@ -357,7 +357,7 @@ export const TRACK2 = [
       { part: '"My Notes"', meaning: { en: 'one path argument with a space', es: 'un argumento de ruta con espacio' } },
     ],
     example: 'cd "My Notes"',
-    expectedOutput: '(now in /home/forge/My Notes)',
+    expectedOutput: '(now in /home/justi/My Notes)',
     mistakes: [
       {
         en: 'cd My Notes — shell sees two arguments: My and Notes.',
@@ -370,7 +370,7 @@ export const TRACK2 = [
         es: 'Entra a la carpeta My Notes (con espacio).',
       },
       accept: ['cd "My Notes"', "cd 'My Notes'"],
-      output: '(now in /home/forge/My Notes)',
+      output: '(now in /home/justi/My Notes)',
       hint: { en: 'Use quotes around My Notes', es: 'Usa comillas alrededor de My Notes' },
     },
     check: {

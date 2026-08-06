@@ -1,51 +1,43 @@
-# Terminal Forge — Ship plan (vs full product bible)
+# Terminal Forge — Flagship build plan
 
-**Product bible:** `store-submission/copy/PRODUCT_DESCRIPTION.md`  
-**Current build:** thin Guided Lesson + simulated lab (18 lessons / 6 paths). That is a demo spine, not the full product.
+**Source of truth:** `store-submission/copy/PRODUCT_DESCRIPTION.md` (18 tracks + learning modes).
 
-## Hard rule (same as Python Pal)
+Terminal Forge is a ForgeFront **flagship** inventory app. The bible is the product.
 
-Ship a Store-honest **v1** that teaches real skill through practice — then grow tracks/modes in updates. Do not claim all 10 modes + 18 tracks in 1.0.0 if they are not built.
+## Hard rules
 
-## v1.0 Store slice (must ship)
+- Do not hide disciplines. All 18 tracks stay visible and playable.
+- Do not claim a mode is finished if it is still `building`.
+- Live lessons stay Store-honest (simulated lab unless a future feature opens a real shell with clear consent).
+- EN + ES on every live surface.
+- Plain language first; industry jargon on Production / advanced cards.
+- **Do not rebuild preview until Justin asks** (or all tracks complete + he wants it fired).
 
-| Mode | In v1? |
-|------|--------|
-| Guided Lesson Mode (rich cards, not command-only) | **Yes** |
-| **Symbol Index** (plain-language marks, start→confident) | **Yes — required** |
-| Interactive Terminal Lab (sim FS, alternatives, hints, reset) | **Yes** |
-| Command Breakdown Mode | **Yes** (inline in lesson) |
-| Challenge Mode | **Yes** (light: Guided + Assisted) |
-| Troubleshooting Mode | Stretch / v1.1 |
-| Project Mode | Stretch / v1.1 |
-| Scenario Mission Mode | Later |
-| Command Reference Mode | **Yes** (searchable subset of taught commands) |
-| Assessment Mode | Later |
-| Recovery and Safety Mode | Intro lesson only in v1 |
+## Curriculum status
 
-### Audience (non-negotiable)
+| Surface | Status |
+|---------|--------|
+| Guided lessons — Tracks **1–18** | **Live** |
+| Symbol Index | **Live** |
+| Command Reference | **Live** |
+| Operator Gym — Lost brief (scenario) | **Live** (flagship mission; real FS sim) |
+| Challenges / Troubleshooting / Projects / Assessments / Recovery | **Scaffolded** |
 
-- Vibe coders who want to understand how their products are built
-- Anyone entering the industry
-- Plain language first; industry jargon only on **Confident** symbol cards / later tracks
-- Beginner → expert path without gatekeeping
+## Operator Gym direction
 
-### Curriculum in v1.0
+Terminal Forge is an **operator gym**, not an entry manual. Lessons/content are raw material for missions under pressure (locate, fix, verify). First live mission: Lost brief.
 
-- **Track 1** Terminal Foundations (full)
-- **Track 2** Navigation and Paths (full)
-- **Track 3** Files and Folders (core commands)
-- Cross-cutting: Windows / Linux / Termux notes on every lesson
-- EN + ES everywhere
-- Progress per track (not one blob score)
-- Safe simulation only — no real shell
+## Next build line (modes)
 
-### Packaging (Python Pal bar)
+1. Challenge mode (guided → expert)
+2. Troubleshooting mode
+3. Project mode
+4. Scenario missions
+5. Assessments + certification tracking
+6. Recovery & safety mode depth
 
-- Electron APPX, custom tiles (no Electron atom)
+## Packaging bar
+
+- Electron APPX, custom tiles
 - Store listing + screenshots + logos
-- `runFullTrust` justification: UI host only; terminal is simulated
-
-## After cert / v1.1+
-
-Troubleshoot → Projects → Scenarios → Assessments → remaining tracks (PowerShell deep, Termux, GitHub, SSH, security, caps).
+- `runFullTrust` justification: UI host; terminal simulated in live lessons

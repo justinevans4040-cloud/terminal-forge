@@ -27,37 +27,7 @@
  * @property {{ question: Bi, choices: Bi[], answer: number }} check
  */
 
-/** @type {import('./curriculumTypes.js')} */
-
-export const TRACKS = [
-  {
-    id: 1,
-    icon: '01',
-    title: { en: 'Terminal Foundations', es: 'Fundamentos de terminal' },
-    desc: {
-      en: 'What this window is, how to read it, get help, and stay safe.',
-      es: 'Qué es esta ventana, cómo leerla, pedir ayuda y estar seguro.',
-    },
-  },
-  {
-    id: 2,
-    icon: '02',
-    title: { en: 'Moving around', es: 'Moverse' },
-    desc: {
-      en: 'Find folders, jump around, and know where you are.',
-      es: 'Encuentra carpetas, salta entre ellas y sabe dónde estás.',
-    },
-  },
-  {
-    id: 3,
-    icon: '03',
-    title: { en: 'Files & folders', es: 'Archivos y carpetas' },
-    desc: {
-      en: 'Create, copy, move, and clean up without fear.',
-      es: 'Crea, copia, mueve y ordena sin miedo.',
-    },
-  },
-];
+export { TRACKS, LEARNING_MODES } from './tracksCatalog.js';
 
 export const STR = {
   en: {
@@ -68,7 +38,7 @@ export const STR = {
     training: 'English · Spanish · beginner → confident',
     headline: 'See the machine. Drive it safely.',
     sub: 'Plain words first. Real skill next. Industry jargon only when you are ready.',
-    paths: 'Learning tracks',
+    paths: 'Disciplines',
     lab: 'Practice box',
     reset: 'Reset',
     run: 'Run',
@@ -109,6 +79,29 @@ export const STR = {
     hide: 'Hide goal',
     modeLessons: 'Lessons',
     modeSymbols: 'Symbol index',
+    modeReference: 'Command reference',
+    modeChallenges: 'Challenges',
+    modeTroubleshoot: 'Troubleshooting',
+    modeProjects: 'Projects',
+    modeScenarios: 'Scenarios',
+    modeAssessments: 'Assessments',
+    modeRecovery: 'Recovery',
+    modesTitle: 'Learning modes',
+    referenceSub:
+      'Searchable command library from taught lessons and upcoming track commands. Practice jumps back into the lesson when available.',
+    referenceSearch: 'Search a command…',
+    referencePractice: 'Open lesson practice',
+    referenceEmpty: 'No commands match that search.',
+    trackLabel: 'Track',
+    liveBadge: 'Live',
+    buildingBadge: 'Building',
+    blueprintTitle: 'Track blueprint (locked to product bible)',
+    blueprintSub:
+      'Modules below are the flagship curriculum for this discipline. Playable lessons are filling in order — Foundations through Search are live; next tracks keep the same standard.',
+    blueprintModules: 'Modules in this discipline',
+    modeBuildingTitle: 'Mode scaffold in place',
+    modeBuildingSub:
+      'This learning mode is part of the Terminal Forge product bible. Structure is reserved; full interactive content is next on the build line after live tracks deepen.',
     defsLabel: 'Definition help',
     defsFull: 'Full help — teach me',
     defsLight: 'Short hints',
@@ -138,6 +131,18 @@ export const STR = {
     levelsTitle: 'Earned levels',
     levelLocked: 'Locked',
     levelEarned: 'Earned',
+    hubTitle: 'Choose a discipline',
+    hubSub: 'Click one subject. That section opens as its own app — not a dashboard.',
+    hubEnter: 'Enter',
+    hubBack: 'All disciplines',
+    hubHome: 'Home',
+    hubTools: 'Tools',
+    hubToolsSub: 'Reference apps you open on their own.',
+    hubProgress: 'Your progress',
+    trackLessons: 'Lessons in this section',
+    backToLesson: 'Back to lesson',
+    gymEnter: 'Enter operator gym',
+    gymEnterSub: 'Lost brief — find it, restore it, prove it. Not a vocabulary quiz.',
   },
   es: {
     tag: 'Para vibe coders y quien entra a la tech — entiende cómo se construyen productos reales, de cero a con confianza.',
@@ -147,7 +152,7 @@ export const STR = {
     training: 'Inglés · Español · principiante → con confianza',
     headline: 'Mira la máquina. Conducela con cuidado.',
     sub: 'Palabras claras primero. Habilidad real después. Jerga de la industria solo cuando estés listo.',
-    paths: 'Rutas de aprendizaje',
+    paths: 'Disciplinas',
     lab: 'Caja de práctica',
     reset: 'Restablecer',
     run: 'Ejecutar',
@@ -188,6 +193,29 @@ export const STR = {
     hide: 'Ocultar objetivo',
     modeLessons: 'Lecciones',
     modeSymbols: 'Índice de símbolos',
+    modeReference: 'Referencia de comandos',
+    modeChallenges: 'Desafíos',
+    modeTroubleshoot: 'Diagnóstico',
+    modeProjects: 'Proyectos',
+    modeScenarios: 'Escenarios',
+    modeAssessments: 'Evaluaciones',
+    modeRecovery: 'Recuperación',
+    modesTitle: 'Modos de aprendizaje',
+    referenceSub:
+      'Biblioteca buscable de comandos de lecciones vivas y tracks en camino. Practicar vuelve a la lección cuando existe.',
+    referenceSearch: 'Busca un comando…',
+    referencePractice: 'Abrir práctica de la lección',
+    referenceEmpty: 'Ningún comando coincide con esa búsqueda.',
+    trackLabel: 'Track',
+    liveBadge: 'En vivo',
+    buildingBadge: 'En construcción',
+    blueprintTitle: 'Plano del track (bloqueado a la biblia del producto)',
+    blueprintSub:
+      'Los módulos de abajo son el currículo insignia de esta disciplina. Las lecciones jugables se llenan en orden — Fundamentos hasta Búsqueda están en vivo; los siguientes tracks siguen el mismo estándar.',
+    blueprintModules: 'Módulos de esta disciplina',
+    modeBuildingTitle: 'Andamiaje del modo listo',
+    modeBuildingSub:
+      'Este modo forma parte de la biblia de Terminal Forge. La estructura está reservada; el contenido interactivo completo sigue en la línea de construcción después de profundizar los tracks en vivo.',
     defsLabel: 'Ayuda de definiciones',
     defsFull: 'Ayuda completa — enséñame',
     defsLight: 'Pistas cortas',
@@ -217,5 +245,17 @@ export const STR = {
     levelsTitle: 'Niveles ganados',
     levelLocked: 'Bloqueado',
     levelEarned: 'Ganado',
+    hubTitle: 'Elige una disciplina',
+    hubSub: 'Haz clic en un tema. Esa sección se abre como su propia app — no un panel de control.',
+    hubEnter: 'Entrar',
+    hubBack: 'Todas las disciplinas',
+    hubHome: 'Inicio',
+    hubTools: 'Herramientas',
+    hubToolsSub: 'Apps de referencia que abres por su cuenta.',
+    hubProgress: 'Tu progreso',
+    trackLessons: 'Lecciones en esta sección',
+    backToLesson: 'Volver a la lección',
+    gymEnter: 'Entrar al operator gym',
+    gymEnterSub: 'Brief perdido — encuéntralo, restáuralo, pruébalo. No es un quiz de vocabulario.',
   },
 };

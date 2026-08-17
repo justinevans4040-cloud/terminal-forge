@@ -26,3 +26,6 @@ npm run dist:appx
 ```
 
 Upload the APPX from `release/` via Partner Center. Do not re-zip APPX files.
+
+## Repository Operations Template
+This repository follows the standard operating files: STATUS.md, ROADMAP.md, CHANGELOG.md, CONTRIBUTING.md, SECURITY.md, GOVERNANCE.md, and REPO_TEMPLATE.md.

@@ -41,8 +41,18 @@
     "files": [
       "dist/**/*",
       "electron/main.cjs",
+      "electron/preload.cjs",
+      "electron/tfLaunch.cjs",
+      "electron/inboundAllowlist.cjs",
+      "electron/inboundAnswerKeys.cjs",
       "package.json",
       "!node_modules/**"
+    ],
+    "protocols": [
+      {
+        "name": "Terminal Forge",
+        "schemes": ["terminalforge"]
+      }
     ],
     "win": {
       "target": [

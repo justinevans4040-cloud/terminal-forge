@@ -5,6 +5,8 @@ import { matchCommand } from './utils/commands.js';
 import SymbolIndex from './SymbolIndex.jsx';
 import CommandReference from './CommandReference.jsx';
 import OperatorGym from './OperatorGym.jsx';
+import InboundLab from './InboundLab.jsx';
+import SuiteNotepad from './SuiteNotepad.jsx';
 import { SYMBOLS, TERM_LINKS, LEVEL_LABELS } from './data/symbols.js';
 
 const MODE_LABEL_KEY = {
@@ -51,6 +53,7 @@ export default function App() {
   const [checkChoice, setCheckChoice] = useState(null);
   const [checkMsg, setCheckMsg] = useState('');
   const [openTermKey, setOpenTermKey] = useState(null);
+  const [inboundClaims, setInboundClaims] = useState(null);
 
   const X = STR[lang];
   const trackLessons = useMemo(() => lessonsForTrack(trackId), [trackId]);
@@ -117,6 +120,12 @@ export default function App() {
       }
     }
     setReady(true);
+  }, []);
+
+  useEffect(() => {
+    const api = window.forgefrontInbound;
+    if (!api?.onLaunch) return undefined;
+    return api.onLaunch((claims) => setInboundClaims(claims));
   }, []);
 
   useEffect(() => {
@@ -845,7 +854,10 @@ export default function App() {
 
   return (
     <>
-      {body}
+      <div className={onboarded ? 'tf-shell-with-pad' : undefined}>
+        <div className={onboarded ? 'tf-shell-main' : undefined}>{body}</div>
+        {onboarded ? <SuiteNotepad lang={lang} /> : null}
+      </div>
 
       {!onboarded && (
         <div className="onboarding">
@@ -888,6 +900,16 @@ export default function App() {
           </div>
         </div>
       )}
+
+      {inboundClaims ? (
+        <div className="inbound-overlay">
+          <InboundLab
+            claims={inboundClaims}
+            lang={lang}
+            onDismiss={() => setInboundClaims(null)}
+          />
+        </div>
+      ) : null}
     </>
   );
 }

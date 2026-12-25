@@ -84,7 +84,7 @@ export function gradeLessonPractice(session, line, shellResult, lesson, lab, lan
   }
 
   const stringFallback = matchCommand(line, lesson.practice.accept, lang, { lesson });
-  if (!stringFallback.ok && !goal) return stringFallback;
+  if (!stringFallback.ok) return stringFallback;
 
   return {
     ok: true,

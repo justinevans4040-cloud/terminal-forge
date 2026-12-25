@@ -111,12 +111,29 @@ export const LESSON_LAB_BY_ID = {
     mode: 'shell',
     goal: { pathExists: `${HOME}/projects` },
   },
-  't3-touch': { fs: tree(), cwd: `${HOME}/projects`, mode: 'shell', goal: { pathExists: `${HOME}/projects/notes.txt` } },
-  't3-cp': {
-    fs: tree(),
+  't3-touch': {
+    fs: tree({
+      projects: {
+        __dir: true,
+        __meta: { mode: '755' },
+        trash: { __file: true, content: 'delete me\n', mtime: 'Aug 5 21:14' },
+      },
+    }),
     cwd: `${HOME}/projects`,
     mode: 'shell',
-    goal: { pathExists: `${HOME}/projects/notes.txt` },
+    goal: { pathExists: `${HOME}/projects/notes.txt`, commandIncludes: 'touch' },
+  },
+  't3-cp': {
+    fs: tree({
+      projects: {
+        __dir: true,
+        __meta: { mode: '755' },
+        'draft.txt': { __file: true, content: 'copy me\n', mtime: 'Aug 5 21:14' },
+      },
+    }),
+    cwd: `${HOME}/projects`,
+    mode: 'shell',
+    goal: { pathExists: `${HOME}/projects/notes.txt`, commandIncludes: 'cp' },
   },
   't3-mv': {
     fs: tree({ projects: { 'draft.txt': { __file: true, content: 'wip\n', mtime: 'Aug 5 21:14' } } }),
@@ -254,10 +271,21 @@ export const LESSON_LAB_BY_ID = {
   },
   't5-dir-execute': {
     fs: permTree(),
-    cwd: `${HOME}/projects`,
+    cwd: HOME,
     mode: 'shell',
     goal: { exitCode: 0, commandIncludes: 'chmod' },
   },
+  't5-sudo': { fs: tree(), cwd: HOME, mode: 'shell', goal: { exitCode: 0, commandIncludes: 'apt' } },
+  't5-chown-chgrp': {
+    fs: permTree(),
+    cwd: `${HOME}/projects`,
+    mode: 'shell',
+    goal: { exitCode: 0, commandIncludes: 'chown' },
+  },
+  't25-sudo': { fs: tree(), cwd: HOME, mode: 'shell', goal: { stdoutIncludes: 'credential', exitCode: 0 } },
+  't6-update': { fs: tree(), cwd: HOME, mode: 'shell', goal: { exitCode: 0, commandIncludes: 'apt' } },
+  't6-install': { fs: tree(), cwd: HOME, mode: 'shell', goal: { exitCode: 0, commandIncludes: 'install' } },
+  't6-cleanup': { fs: tree(), cwd: HOME, mode: 'shell', goal: { exitCode: 0, commandIncludes: 'autoremove' } },
   't5-umask': { fs: tree(), cwd: HOME, mode: 'shell', goal: { stdoutIncludes: '0022', exitCode: 0 } },
   't5-termux-storage': { fs: tree(), cwd: HOME, mode: 'string' },
   't6-pip-npm': { fs: tree(), cwd: HOME, mode: 'string' },

@@ -56,9 +56,14 @@ function msg(lang, en, es) {
 function runSimple(session, tokens, lang, io) {
   const argv = expandArgs(session.root, session.cwd, session.home, session.env, tokens, session.lastExit ?? 0);
   if (!argv.length) return 0;
+  if (argv[0].toLowerCase() === 'sudo') {
+    const flag = argv[1];
+    if (flag === '-v' || flag === '-k') return 0;
+    return runSimple(session, argv.slice(1), lang, io);
+  }
   let cmd = argv[0];
-  const low = cmd.toLowerCase();
   const args = argv.slice(1);
+  const low = cmd.toLowerCase();
 
   const alias = {
     dir: 'ls',
@@ -92,8 +97,190 @@ function runSimple(session, tokens, lang, io) {
     return 0;
   }
   if (cmd === 'echo') {
-    io.stdout += `${args.join(' ')}\n`;
+    const parts = args.map((a) => expandVars(a, session.env, session.home, session.lastExit));
+    io.stdout += `${parts.join(' ')}\n`;
     return 0;
+  }
+  if (cmd === 'sudo') {
+    if (args[0] === '-v' || args[0] === '-k') {
+      io.stdout += msg(lang, 'credential check OK\n', 'credenciales OK\n');
+      return 0;
+    }
+    return runSimple(session, args, lang, io);
+  }
+  if (cmd === 'chown' || cmd === 'chgrp') {
+    return 0;
+  }
+  if (cmd === 'apt' || cmd === 'apt-get') {
+    io.stdout += msg(lang, 'Reading package lists... Done\n', 'Leyendo listas de paquetes... Listo\n');
+    return 0;
+  }
+  if (cmd === 'sleep') {
+    return 0;
+  }
+  if (cmd === 'exit' || cmd === 'logout') {
+    return 0;
+  }
+  if (cmd === 'history') {
+    io.stdout += session.history.map((h, i) => `${i + 1}  ${h}`).join('\n') + '\n';
+    return 0;
+  }
+  if (cmd === 'id') {
+    io.stdout += 'uid=1000(justi) gid=1000(justi) groups=1000(justi)\n';
+    return 0;
+  }
+  if (cmd === 'groups') {
+    io.stdout += 'justi sudo\n';
+    return 0;
+  }
+  if (cmd === 'getent') {
+    io.stdout += 'justi:x:1000:1000:justi,,,:/home/justi:/bin/bash\n';
+    return 0;
+  }
+  if (cmd === 'ps') {
+    io.stdout += 'USER       PID %CPU %MEM    VSZ   RSS TTY      STAT START   TIME COMMAND\njusti        1  0.0  0.1   4000  1000 pts/0    S+   09:00   0:00 bash\n';
+    return 0;
+  }
+  if (cmd === 'df') {
+    const human = args.some((a) => a === '-h' || a === '-H');
+    io.stdout += human
+      ? 'Filesystem      Size  Used Avail Use% Mounted on\n/dev/root        20G   8G   11G  43% /\n'
+      : 'Filesystem     1K-blocks    Used Available Use% Mounted on\n';
+    return 0;
+  }
+  if (cmd === 'du') {
+    io.stdout += `${args.includes('-s') ? '4096' : '4096'}	projects\n`;
+    return 0;
+  }
+  if (cmd === 'lsblk') {
+    io.stdout += 'NAME MAJ:MIN RM SIZE RO TYPE MOUNTPOINTS\nsda    8:0    0  20G  0 disk /\n';
+    return 0;
+  }
+  if (cmd === 'free') {
+    io.stdout += '              total        used        free\nMem:           7936        2048        5890\n';
+    return 0;
+  }
+  if (cmd === 'uname') {
+    io.stdout += 'Linux justinlenovo 6.1.0 x86_64 GNU/Linux\n';
+    return 0;
+  }
+  if (cmd === 'top') {
+    io.stdout += 'load average: 0.05, 0.02, 0.01\n';
+    return 0;
+  }
+  if (cmd === 'ss') {
+    io.stdout += 'tcp   LISTEN 0 128 *:22 *:* users:(("sshd",pid=10,fd=3))\n';
+    return 0;
+  }
+  if (cmd === 'jobs') {
+    io.stdout += '[1]+  Running    sleep 30 &\n';
+    return 0;
+  }
+  if (cmd === 'umask') {
+    io.stdout += '0022\n';
+    return 0;
+  }
+  if (cmd === 'alias') {
+    return 0;
+  }
+  if (cmd === 'curl') {
+    io.stdout += 'HTTP/1.1 200 OK\ncontent-type: text/html\n\n';
+    return 0;
+  }
+  if (cmd === 'tee') {
+    const dst = args[args.length - 1];
+  const text = io.stdin || `${args.slice(0, -1).join(' ')}\n`;
+    if (dst && !dst.startsWith('-')) {
+      const abs = resolvePath(session.cwd, dst, session.home);
+      writeFileContent(session.root, abs, text.trim() + '\n');
+    }
+    io.stdout += text.endsWith('\n') ? text : text + '\n';
+    return 0;
+  }
+  if (cmd === 'cut') {
+    let delim = ',';
+    let field = 1;
+    const files = [];
+    for (let i = 0; i < args.length; i += 1) {
+      if (args[i] === '-d' && args[i + 1]) {
+        delim = args[i + 1].replace(/^['"]|['"]$/g, '');
+        i += 1;
+      } else if (args[i].startsWith('-f')) field = parseInt(args[i].replace('-f', ''), 10) || 1;
+      else if (!args[i].startsWith('-')) files.push(args[i]);
+    }
+    const text = (files[0] ? fileText(session, files[0]) : '') || io.stdin;
+    const lines = text.split('\n').filter(Boolean);
+    io.stdout += lines.map((l) => l.split(delim)[field - 1] || l).join('\n') + '\n';
+    return 0;
+  }
+  if (cmd === 'tr') {
+    const from = args[0] || 'a-z';
+    const to = args[1] || 'A-Z';
+    let text = io.stdin;
+    if (from === 'a-z' && to === 'A-Z') {
+      io.stdout += text.toUpperCase() + (text.endsWith('\n') ? '' : '\n');
+      return 0;
+    }
+    io.stdout += text + '\n';
+    return 0;
+  }
+  if (cmd === 'sed') {
+    const expr = args.find((a) => a.startsWith('s/')) || args[0] || '';
+    const fileArg = args.filter((a) => !a.startsWith('s/') && !a.startsWith('-')).pop();
+    let text = io.stdin || (fileArg ? fileText(session, fileArg) : '') || '';
+    const m = expr.match(/^s\/(.+)\/(.+)\//);
+    if (m) text = text.split('\n').map((l) => l.replace(new RegExp(m[1], 'g'), m[2])).join('\n');
+    io.stdout += text + (text.endsWith('\n') ? '' : '\n');
+    return 0;
+  }
+  if (cmd === 'awk') {
+    const file = args[args.length - 1];
+    let text = fileText(session, file) || io.stdin;
+    const lines = text.split('\n').filter(Boolean);
+    io.stdout += lines.map((l) => l.split(/\s+/)[0]).join('\n') + '\n';
+    return 0;
+  }
+  if (cmd === 'tar') {
+    const out = args.find((a) => a.endsWith('.tar') || a.endsWith('.tgz'));
+    if (out) {
+      const abs = resolvePath(session.cwd, out, session.home);
+      writeFileContent(session.root, abs, 'tar archive\n');
+    }
+    return 0;
+  }
+  if (cmd === 'zip') {
+    return 0;
+  }
+  if (cmd === 'python' || cmd === 'python3') {
+    const joined = args.join(' ');
+    if (args.includes('--version')) {
+      io.stdout += 'Python 3.11.0\n';
+      return 0;
+    }
+    if (args[0] === '-m' && args[1] === 'venv') return 0;
+    if (args[0] === '-c') {
+      const code = args.slice(1).join(' ');
+      if (code.includes('print(2+2)')) io.stdout += '4\n';
+      else if (code.includes('pathlib') || code.includes('Path')) io.stdout += `${session.cwd}\n`;
+      else io.stdout += '\n';
+      return 0;
+    }
+    const py = args[0];
+    const node = getNode(session.root, resolvePath(session.cwd, py, session.home));
+    if (node && isFile(node) && node.content.includes('print')) {
+      const m = node.content.match(/print\(["'](\w+)["']\)/);
+      io.stdout += (m ? m[1] : 'hi') + '\n';
+    }
+    return 0;
+  }
+  if (cmd === 'which') {
+    const name = args[0];
+    const builtins = { grep: '/usr/bin/grep', git: '/usr/bin/git', python: '/usr/bin/python3' };
+    if (builtins[name]) {
+      io.stdout += `${builtins[name]}\n`;
+      return 0;
+    }
+    return 1;
   }
   if (cmd === 'export') {
     const eq = args.join(' ').indexOf('=');
@@ -186,8 +373,11 @@ function runSimple(session, tokens, lang, io) {
   if (cmd === 'git') {
     return runGit(session, args, lang, io);
   }
+  if (cmd === 'chown' || cmd === 'chgrp') {
+    return 0;
+  }
   if (cmd === 'chmod') {
-    const modeArg = args.find((a) => /^[0-7]{3,4}$/.test(a) || /^[ugoa+\-=,rwxXst]+$/.test(a));
+    const modeArg = args.find((a) => /^[0-7]{3,4}$/.test(a) || /^[ugoa+\-=,rwxXst]+$/.test(a) || a === '+x');
     const paths = args.filter((a) => a !== modeArg);
     if (!modeArg || !paths.length) {
       io.stderr += msg(lang, 'chmod: missing operand\n', 'chmod: falta operando\n');
@@ -196,11 +386,14 @@ function runSimple(session, tokens, lang, io) {
     for (const p of paths) {
       const abs = resolvePath(session.cwd, expandVars(p, session.env, session.home), session.home);
       const node = getNode(session.root, abs);
-      if (!node || !isFile(node)) {
+      if (!node) {
         io.stderr += msg(lang, `chmod: ${p}: No such file\n`, `chmod: ${p}: No existe\n`);
         return 1;
       }
-      if (/^644$/.test(modeArg) || modeArg.includes('u+rw') || modeArg === 'u+r' || modeArg === 'ugo+r') {
+      const isX = /\+x|u\+x|a\+x|ugo\+x/.test(modeArg) || modeArg === '+x';
+      if (isX) {
+        node.mode = isDir(node) ? '755' : '755';
+      } else if (/^644$/.test(modeArg) || modeArg.includes('u+rw') || modeArg === 'u+r' || modeArg === 'ugo+r') {
         node.mode = '644';
       } else if (/^[0-7]{3,4}$/.test(modeArg) && modeArg !== '000') {
         node.mode = modeArg;
@@ -210,23 +403,8 @@ function runSimple(session, tokens, lang, io) {
     }
     return 0;
   }
-  if (cmd === 'which' || (cmd === 'command' && args[0] === '-v')) {
-    const name = cmd === 'command' ? args[1] : args[0];
-    if (!name) {
-      io.stderr += msg(lang, 'which: missing argument\n', 'which: falta argumento\n');
-      return 1;
-    }
-    const pathKey = session.env.PATH || '/usr/bin:/bin';
-    for (const dir of pathKey.split(':').filter(Boolean)) {
-      const base = dir.startsWith('~') ? joinPath(session.home, dir.slice(1)) : dir;
-      const abs = joinPath(base, name);
-      const node = getNode(session.root, abs);
-      if (node && isFile(node)) {
-        io.stdout += `${abs}\n`;
-        return 0;
-      }
-    }
-    return 1;
+  if (cmd === 'command' && args[0] === '-v') {
+    return runSimple(session, ['which', args[1]], lang, io);
   }
   if (cmd === 'get-host' || cmd === 'Get-Host') {
     io.stdout += 'Name: justinlenovo\n';
@@ -235,6 +413,16 @@ function runSimple(session, tokens, lang, io) {
   if (cmd === 'pkg') {
     io.stdout += msg(lang, 'All packages updated.\n', 'Todos los paquetes actualizados.\n');
     return 0;
+  }
+  if (low === 'apt' || low === 'apt-get') {
+    const sub = args[0];
+    if (sub === 'update') {
+      io.stdout += msg(lang, 'Reading package lists... Done\n', 'Leyendo listas de paquetes... Hecho\n');
+      return 0;
+    }
+    if (sub === 'install' || sub === 'remove' || sub === 'autoremove' || sub === 'upgrade') {
+      return 0;
+    }
   }
   if (cmd === 'uniq') {
     return cmdUniq(session, args, io);
@@ -444,7 +632,12 @@ function cmdCp(session, args, lang, io) {
     return 1;
   }
   if (isFile(src)) {
-    writeFileContent(session.root, dstAbs, src.content);
+    let target = dstAbs;
+    const dstNode = getNode(session.root, dstAbs);
+    if (paths[1].endsWith('/') || (dstNode && isDir(dstNode))) {
+      target = joinPath(dstAbs, paths[0].replace(/^.*\//, ''));
+    }
+    writeFileContent(session.root, target, src.content);
     return 0;
   }
   io.stderr += msg(lang, 'cp: directory copy not fully simulated\n', 'cp: copia de directorio limitada en simulación\n');

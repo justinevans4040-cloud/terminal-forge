@@ -4,6 +4,8 @@ import { useMotionActive, useReducedMotion } from './motion.js';
 /** Density-ordered ramp (sourcebook-style ASCII render). */
 const RAMP = ' .\'`^",:;Il!i><~+_-?][}{1)(|\\/tfjrxnuvczXYUJCLQ0OZmwqpdbkhxayv*#MW&8%B@$';
 
+const REVEAL_MS = 1400;
+
 function drawMaskTF(ctx, w, h) {
   ctx.fillStyle = '#000';
   ctx.fillRect(0, 0, w, h);
@@ -26,7 +28,7 @@ function sampleAsciiFromMask(maskCtx, w, h, cols, rows) {
       const sx = Math.min(w - 1, Math.floor((col + 0.5) * cellW));
       const sy = Math.min(h - 1, Math.floor((row + 0.5) * cellH));
       const i = (sy * w + sx) * 4;
-      const lum = data[i]; // white TF on black
+      const lum = data[i];
       const t = lum / 255;
       const idx = Math.min(RAMP.length - 1, Math.floor(t * (RAMP.length - 1)));
       line += RAMP[idx];
@@ -36,12 +38,14 @@ function sampleAsciiFromMask(maskCtx, w, h, cols, rows) {
   return lines;
 }
 
-/** Machined TF mark — ASCII ramp from vector mask, static when reduced motion. */
+/** Machined TF mark — ASCII ramp from vector mask; reveal once then hold. */
 export default function AsciiRender({ className = '' }) {
   const wrapRef = useRef(null);
   const canvasRef = useRef(null);
   const reduced = useReducedMotion();
   const active = useMotionActive(wrapRef, !reduced);
+  const linesRef = useRef([]);
+  const startRef = useRef(performance.now());
 
   useEffect(() => {
     const wrap = wrapRef.current;
@@ -49,7 +53,7 @@ export default function AsciiRender({ className = '' }) {
     if (!wrap || !canvas) return undefined;
     const ctx = canvas.getContext('2d');
     const mask = document.createElement('canvas');
-    const mctx = mask.getContext('2d');
+    const mctx = mask.getContext('2d', { willReadFrequently: true });
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
 
     const layout = () => {
@@ -66,7 +70,9 @@ export default function AsciiRender({ className = '' }) {
       drawMaskTF(mctx, mask.width, mask.height);
       const cols = Math.max(28, Math.floor(w / 7));
       const rows = Math.max(10, Math.floor(h / 9));
-      return { w, h, cols, rows };
+      linesRef.current = sampleAsciiFromMask(mctx, mask.width, mask.height, cols, rows);
+      startRef.current = performance.now();
+      return { w, h };
     };
 
     let geom = layout();
@@ -76,23 +82,24 @@ export default function AsciiRender({ className = '' }) {
     ro.observe(wrap);
 
     let raf = 0;
-    const start = performance.now();
 
     const draw = (now) => {
       if (!active && !reduced) {
         raf = requestAnimationFrame(draw);
         return;
       }
-      const { w, h, cols, rows } = geom;
-      const lines = sampleAsciiFromMask(mctx, mask.width, mask.height, cols, rows);
+      const { w, h } = geom;
+      const lines = linesRef.current;
+      const rowCount = lines.length || 1;
       ctx.clearRect(0, 0, w, h);
-      const lh = Math.max(8, Math.floor(h / (rows + 1)));
+      const lh = Math.max(8, Math.floor(h / (rowCount + 1)));
       const font = `${lh}px "Cascadia Mono", Consolas, monospace`;
       ctx.font = font;
       ctx.textBaseline = 'top';
+      const elapsed = now - startRef.current;
       const reveal = reduced
-        ? lines.length
-        : Math.max(1, Math.floor(((now - start) % 2400) / 2400) * lines.length);
+        ? rowCount
+        : Math.min(rowCount, Math.ceil((Math.min(elapsed, REVEAL_MS) / REVEAL_MS) * rowCount));
       lines.forEach((line, i) => {
         if (i >= reveal) return;
         for (let c = 0; c < line.length; c += 1) {
@@ -111,7 +118,7 @@ export default function AsciiRender({ className = '' }) {
         }
       });
       ctx.shadowBlur = 0;
-      if (!reduced) {
+      if (!reduced && reveal < rowCount) {
         const scanY = 6 + reveal * (lh + 1);
         ctx.fillStyle = 'rgba(255, 255, 255, 0.12)';
         ctx.fillRect(4, scanY, w - 8, 2);

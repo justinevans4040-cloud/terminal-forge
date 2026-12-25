@@ -21,6 +21,9 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: No legacy green accent grep
+        run: node scripts/grep-no-green.mjs
+
       - name: Placeholder grep (app code, excluding lesson bodies)
         run: |
           set -e

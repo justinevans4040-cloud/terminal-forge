@@ -301,7 +301,7 @@
 
 .titan-shell.with-nav-rail {
   display: grid;
-  grid-template-columns: 58px 1fr;
+  grid-template-columns: 76px 1fr;
   min-height: 100vh;
 }
 
@@ -362,9 +362,12 @@ html.tf-smoke .titan-shell.with-nav-rail {
 }
 
 .nav-rail-label {
-  max-width: 52px;
+  max-width: 100%;
   text-align: center;
-  word-break: break-word;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  word-break: keep-all;
 }
 
 .nav-rail-btn.active {
@@ -447,7 +450,26 @@ html.tf-smoke .titan-shell.with-nav-rail {
   z-index: 110;
 }
 
-.rubber-stamp-overlay--pass {
+.rubber-stamp-embedded {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  z-index: 2;
+  padding: 12px;
+}
+
+.assessment-panel {
+  position: relative;
+}
+
+.assessment-results {
+  position: relative;
+  min-height: 140px;
+  padding-top: 8px;
+}
+
+.rubber-stamp-overlay--pass:not(.rubber-stamp-embedded) {
   place-items: start end;
   padding: 72px 20px 20px;
 }

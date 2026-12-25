@@ -117,19 +117,34 @@ async function runCapture() {
   const page = await browser.newPage();
   await page.setViewportSize({ width: 1280, height: 800 });
 
-  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.addInitScript(() => {
+    try {
+      sessionStorage.removeItem('terminal-forge-boot-v1');
+    } catch {
+      /* */
+    }
+  });
 
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto(base, { waitUntil: 'domcontentloaded' });
-  await page.locator('.boot-sequence').waitFor({ timeout: 8000 }).catch(() => {});
+  await page.locator('.boot-sequence').waitFor({ timeout: 8000 });
+  await page.waitForTimeout(400);
+  await shot(page, '00-boot-mid.png');
+  await page.waitForTimeout(1200);
+  await shot(page, '00-boot-late.png');
   await shot(page, '00-boot-sequence.png');
   await page.locator('.boot-skip').click({ timeout: 3000 }).catch(() => page.keyboard.press('Escape'));
   await page.locator('.boot-sequence').waitFor({ state: 'hidden', timeout: 5000 }).catch(() => {});
   await shot(page, '00-onboarding.png');
   await focusShot(page, page.locator('.onboard-card .btn.start'), '01-onboarding-focus.png');
 
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.getByRole('button', { name: /Start learning/i }).click();
   await page.getByRole('heading', { name: 'Terminal Forge' }).waitFor({ timeout: 10000 });
   await shot(page, '02-hub.png');
+  await page.locator('.nav-rail').screenshot({ path: path.join(OUT, '02c-nav-rail.png') });
+  console.log('saved', path.join(OUT, '02c-nav-rail.png'));
+  await focusShot(page, page.locator('.nav-rail-btn').first(), '02d-nav-rail-focus.png');
   await page.locator('.hub-hero').screenshot({ path: path.join(OUT, '02a-hub-hero-dither.png') });
   console.log('saved', path.join(OUT, '02a-hub-hero-dither.png'));
   await focusShot(
@@ -169,8 +184,9 @@ async function runCapture() {
         await qs.nth(q).locator('.choice').first().click();
       }
       await page.getByRole('button', { name: /Submit answers/i }).click();
-      await page.locator('.rubber-stamp').waitFor({ timeout: 8000 });
-      await shot(page, `${i}-tool-assessments-stamp.png`);
+      await page.locator('.assessment-results .rubber-stamp').waitFor({ timeout: 8000 });
+      await page.locator('.assessment-panel').screenshot({ path: path.join(OUT, `${i}-tool-assessments-stamp.png`) });
+      console.log('saved', path.join(OUT, `${i}-tool-assessments-stamp.png`));
     }
     await shot(page, `${i}-tool-${label.toLowerCase()}.png`);
     i += 1;

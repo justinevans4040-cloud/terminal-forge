@@ -37,6 +37,35 @@ const MODE_LABEL_KEY = {
   recovery: 'modeRecovery',
 };
 
+const NAV_SHORT = {
+  en: {
+    hub: 'HUB',
+    track: 'LEARN',
+    symbols: 'SYMBOLS',
+    reference: 'REF',
+    challenges: 'DRILLS',
+    troubleshoot: 'DIAG',
+    projects: 'BUILD',
+    scenarios: 'SCENES',
+    assessments: 'ASSESS',
+    recovery: 'RECOVER',
+    gym: 'GYM',
+  },
+  es: {
+    hub: 'INICIO',
+    track: 'APRENDER',
+    symbols: 'SÍMBOLOS',
+    reference: 'REF',
+    challenges: 'RETOS',
+    troubleshoot: 'DIAG',
+    projects: 'PROY',
+    scenarios: 'ESCENA',
+    assessments: 'EVAL',
+    recovery: 'RECUP',
+    gym: 'GYM',
+  },
+};
+
 function escapeRegExp(value) {
   return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
@@ -598,14 +627,16 @@ export default function App() {
       {
         id: 'hub',
         num: '01',
-        label: lang === 'en' ? 'Hub' : 'Inicio',
+        label: NAV_SHORT[lang].hub,
+        fullLabel: lang === 'en' ? 'Hub' : 'Inicio',
         active: surface === 'hub',
         action: goHub,
       },
       {
         id: 'track',
         num: '02',
-        label: lang === 'en' ? 'Learn' : 'Aprender',
+        label: NAV_SHORT[lang].track,
+        fullLabel: lang === 'en' ? 'Guided lessons' : 'Lecciones guiadas',
         active: surface === 'track',
         disabled: false,
         action: () => {
@@ -617,7 +648,8 @@ export default function App() {
       items.push({
         id: m.id,
         num: String(3 + idx).padStart(2, '0'),
-        label: X[MODE_LABEL_KEY[m.id]],
+        label: NAV_SHORT[lang][m.id] || X[MODE_LABEL_KEY[m.id]],
+        fullLabel: X[MODE_LABEL_KEY[m.id]],
         active: surface === 'tool' && mode === m.id,
         action: () => openTool(m.id, 'hub'),
       });
@@ -625,7 +657,8 @@ export default function App() {
     items.push({
       id: 'gym',
       num: String(3 + liveTools.length).padStart(2, '0'),
-      label: lang === 'en' ? 'Gym' : 'Gym',
+      label: NAV_SHORT[lang].gym,
+      fullLabel: lang === 'en' ? 'Operator gym' : 'Gym del operador',
       active: surface === 'gym',
       action: enterGym,
     });
@@ -853,13 +886,7 @@ export default function App() {
               scores={assessmentScores}
               onSaveScore={saveAssessmentScore}
               onOpenLesson={openLessonFromReference}
-              onPass={({ pct }) =>
-                setStamp({
-                  show: true,
-                  variant: 'pass',
-                  text: lang === 'en' ? `PASS ${pct}%` : `APTO ${pct}%`,
-                })
-              }
+              onPass={() => {}}
             />
           ) : mode === 'recovery' ? (
             <RecoveryMode

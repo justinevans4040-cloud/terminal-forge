@@ -175,8 +175,9 @@ select:focus-visible,
 .linkish:focus-visible,
 .lang:focus-visible,
 .lang-pick:focus-visible,
+.nav-rail-btn:focus-visible,
 details.lesson-step > summary:focus-visible {
-  outline: 2px solid var(--green);
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 
@@ -188,12 +189,12 @@ details.lesson-step > summary:focus-visible {
 .chip:focus-visible,
 .lang-pick:focus-visible {
   outline-offset: 3px;
-  box-shadow: inset 0 0 0 2px rgba(111, 212, 40, 0.35);
+  box-shadow: inset 0 0 0 2px rgba(232, 134, 58, 0.35);
 }
 
 .hub-card.ff-plate:focus-visible,
 .btn.ff-plate:focus-visible {
-  box-shadow: inset 0 0 0 2px var(--green), inset 0 0 0 5px rgba(111, 212, 40, 0.2);
+  box-shadow: inset 0 0 0 2px var(--accent), inset 0 0 0 5px rgba(232, 134, 58, 0.2);
   outline-offset: 4px;
 }
 
@@ -205,7 +206,7 @@ details.lesson-step > summary:focus-visible {
 input:focus-visible,
 select:focus-visible {
   outline-offset: 1px;
-  box-shadow: inset 0 0 0 2px rgba(111, 212, 40, 0.45);
+  box-shadow: inset 0 0 0 2px rgba(232, 134, 58, 0.45);
 }
 
 .onboard-card .btn:focus-visible,

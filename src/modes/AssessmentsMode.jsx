@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { LESSONS, TRACKS, lessonsForTrack } from '../data/curriculum.js';
 import { MODE_COPY } from '../data/modeCopy.js';
 import ToolPageHeader from '../components/ToolPageHeader.jsx';
+import RubberStamp from '../effects/RubberStamp.jsx';
 
 export default function AssessmentsMode({ lang, scores, onSaveScore, onOpenLesson, onPass }) {
   const C = MODE_COPY.assessments;
@@ -9,6 +10,7 @@ export default function AssessmentsMode({ lang, scores, onSaveScore, onOpenLesso
   const [answers, setAnswers] = useState({});
   const [submitted, setSubmitted] = useState(false);
   const [lastScore, setLastScore] = useState(null);
+  const [stamp, setStamp] = useState({ show: false, text: '' });
 
   const questions = lessonsForTrack(trackId).map((l) => {
     const lesson = LESSONS.find((x) => x.id === l.id);
@@ -27,13 +29,20 @@ export default function AssessmentsMode({ lang, scores, onSaveScore, onOpenLesso
     setLastScore({ right, total, pct });
     setSubmitted(true);
     onSaveScore(trackId, { right, total, pct, at: Date.now() });
-    if (pct >= 50) onPass?.({ pct, right, total });
+    if (pct >= 50) {
+      setStamp({
+        show: true,
+        text: lang === 'en' ? `PASS ${pct}%` : `APTO ${pct}%`,
+      });
+      onPass?.({ pct, right, total });
+    }
   }
 
   function reset() {
     setAnswers({});
     setSubmitted(false);
     setLastScore(null);
+    setStamp({ show: false, text: '' });
   }
 
   return (
@@ -59,7 +68,7 @@ export default function AssessmentsMode({ lang, scores, onSaveScore, onOpenLesso
           {C.saved[lang]}: {saved.pct}% ({saved.right}/{saved.total})
         </p>
       ) : null}
-      <section className="ff-plate reg-marks mode-panel">
+      <section className="ff-plate reg-marks mode-panel assessment-panel">
         {!submitted ? (
           <>
             {questions.map((q) => (
@@ -85,7 +94,14 @@ export default function AssessmentsMode({ lang, scores, onSaveScore, onOpenLesso
             </button>
           </>
         ) : (
-          <>
+          <div className="assessment-results">
+            <RubberStamp
+              embedded
+              show={stamp.show}
+              variant="pass"
+              text={stamp.text}
+              onDone={() => setStamp({ show: false, text: '' })}
+            />
             <h3>
               {lastScore.right}/{lastScore.total} · {lastScore.pct}%
             </h3>
@@ -95,7 +111,7 @@ export default function AssessmentsMode({ lang, scores, onSaveScore, onOpenLesso
             <button type="button" className="btn" onClick={() => onOpenLesson(questions[0].id, trackId)}>
               {lang === 'en' ? 'Review first lesson' : 'Revisar primera lección'}
             </button>
-          </>
+          </div>
         )}
       </section>
     </div>

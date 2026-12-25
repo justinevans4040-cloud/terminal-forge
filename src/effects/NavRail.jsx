@@ -9,16 +9,16 @@ export default function NavRail({ items, onSelect }) {
           <li key={item.id}>
             <button
               type="button"
-              className={`nav-rail-btn liquid-nav${item.active ? ' active' : ''}${item.locked ? ' hazard-locked' : ''}`}
+              className={`nav-rail-btn snap-focus liquid-nav${item.active ? ' active' : ''}${item.locked ? ' hazard-locked' : ''}`}
               onClick={() => onSelect(item)}
               disabled={item.disabled}
+              aria-label={item.fullLabel || item.label}
+              title={item.fullLabel || item.label}
             >
               <span className="nav-rail-num">
                 <ScrambleText text={item.num} trigger="hover" />
               </span>
-              <span className="nav-rail-label">
-                <ScrambleText text={item.label} trigger="hover" />
-              </span>
+              <span className="nav-rail-label">{item.label}</span>
             </button>
           </li>
         ))}

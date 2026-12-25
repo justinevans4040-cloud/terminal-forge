@@ -327,9 +327,23 @@ const MODE_PLAYERS = {
   Recuperación: playRecovery,
 };
 
+async function dumpSmokeDebug(page, label) {
+  try {
+    console.error(`[smoke debug] ${label}`);
+    console.error('[smoke debug] url:', page.url());
+    const text = await page.locator('body').innerText();
+    console.error('[smoke debug] body:', text.slice(0, 4000));
+    await page.screenshot({ path: 'smoke-fail.png', fullPage: true });
+    console.error('[smoke debug] wrote smoke-fail.png');
+  } catch (e) {
+    console.error('[smoke debug] dump failed:', e);
+  }
+}
+
 async function runBrowserChecks(baseUrl) {
   const browser = await chromium.launch({ headless: true });
   const page = await browser.newPage();
+  page.on('pageerror', (err) => console.error('[smoke pageerror]', err));
   try {
   await armBootSkip(page);
 
@@ -401,20 +415,27 @@ async function runBrowserChecks(baseUrl) {
         : /Start quick path|Continue quick path/i,
   }).click();
   await page.getByRole('heading', { name: LESSON_HEADING }).waitFor({ timeout: 10000 });
-  await page.waitForFunction(() => {
-    try {
-      const raw = localStorage.getItem('terminal-forge-state-v2');
-      if (!raw) return false;
-      const s = JSON.parse(raw);
-      return s.surface === 'track' && s.lessonId;
-    } catch {
-      return false;
-    }
-  });
+  await page.waitForFunction(
+    () => {
+      try {
+        const raw = localStorage.getItem('terminal-forge-state-v2');
+        if (!raw) return false;
+        const s = JSON.parse(raw);
+        return s.surface === 'track' && s.lessonId;
+      } catch {
+        return false;
+      }
+    },
+    undefined,
+    { timeout: 15000 },
+  );
   await armBootSkip(page);
   await page.reload({ waitUntil: 'domcontentloaded' });
   await skipBootOverlay(page);
   await page.getByRole('heading', { name: LESSON_HEADING }).waitFor({ timeout: 10000 });
+  } catch (err) {
+    await dumpSmokeDebug(page, err?.message || String(err));
+    throw err;
   } finally {
     await Promise.race([
       browser.close(),

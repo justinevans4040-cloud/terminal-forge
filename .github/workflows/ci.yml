@@ -2,9 +2,11 @@ name: CI
 
 on:
   pull_request:
-    branches: [main, master]
   push:
-    branches: [main, master]
+    branches:
+      - main
+      - master
+      - 'cursor/**'
 
 jobs:
   build-and-smoke:
@@ -67,4 +69,11 @@ jobs:
         with:
           name: after-screenshots
           path: redesign/terminal-forge/after/
+          if-no-files-found: ignore
+
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: smoke-debug
+          path: smoke-fail.png
           if-no-files-found: ignore

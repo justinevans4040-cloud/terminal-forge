@@ -166,14 +166,14 @@ async function runBrowserChecks(baseUrl) {
     name: TARGET_LANG === 'es' ? 'Referencia de comandos' : 'Command reference',
     exact: true,
   }).click();
-  await page.getByPlaceholder(/Search a command|Busca un comando/i).waitFor({ timeout: 10000 });
+  await page.locator('.reference-search').waitFor({ timeout: 10000 });
   await page.getByRole('button', { name: /Home|Inicio/i }).click();
 
   await page.locator('.hub-tools').getByRole('button', {
     name: TARGET_LANG === 'es' ? 'Índice de símbolos' : 'Symbol index',
     exact: true,
   }).click();
-  await page.getByPlaceholder(/Search a mark|Busca una marca/i).waitFor({ timeout: 10000 });
+  await page.locator('.symbol-search').first().waitFor({ timeout: 10000 });
   await page.getByRole('button', { name: /Home|Inicio/i }).click();
 
   // Persistence: open track, reload, still on track

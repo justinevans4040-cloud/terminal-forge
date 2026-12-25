@@ -170,7 +170,13 @@ export const TRACK1 = [
       },
       accept: [
         'whoami',
-        { cmd: 'echo %USERNAME%', note: { en: 'Windows cmd-style username.', es: 'Nombre de usuario estilo cmd de Windows.' } },
+        {
+          cmd: 'echo %USERNAME%',
+          note: {
+            en: 'cmd.exe only — use whoami in bash/PowerShell/WSL.',
+            es: 'Solo cmd.exe — usa whoami en bash/PowerShell/WSL.',
+          },
+        },
       ],
       output: 'justi',
       hint: { en: 'One word: whoami', es: 'Una palabra: whoami' },

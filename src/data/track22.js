@@ -8,7 +8,7 @@ export const TRACK22 = [
     xp: 58,
     title: {
       en: "Tape archives with tar",
-      es: "Archivos tar con tar"
+      es: "Empaquetar archivos con tar"
     },
     subtitle: {
       en: "create · extract · list",

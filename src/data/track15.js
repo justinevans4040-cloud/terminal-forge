@@ -278,7 +278,7 @@ export const TRACK15 = [
     platforms: {
       windows: { en: 'Get-ScheduledTask | Select-Object TaskName,State', es: 'Get-ScheduledTask | Select-Object TaskName,State' },
       linux: { en: 'crontab -l', es: 'crontab -l' },
-      termux: { en: 'termux-job-scheduler / cron depending on setup', es: 'termux-job-scheduler / cron según setup' },
+      termux: { en: 'termux-job-scheduler / cron depending on setup', es: 'termux-job-scheduler / cron según tu configuración' },
     },
     breakdown: [
       { part: 'Get-ScheduledTask', meaning: { en: 'list Windows scheduled tasks', es: 'listar tareas programadas de Windows' } },

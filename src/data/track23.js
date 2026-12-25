@@ -86,16 +86,16 @@ export const TRACK23 = [
       },
       "choices": [
         {
-          "en": "Ctrl+Alt+Delete only",
-          "es": "Solo Ctrl+Alt+Delete"
+          "en": ":q!",
+          "es": ":q!"
         },
         {
           "en": "Ctrl+O then confirm filename",
           "es": "Ctrl+O y confirmar nombre"
         },
         {
-          "en": "Reboot the router",
-          "es": "Reiniciar el router"
+          "en": ":wq!",
+          "es": ":wq!"
         }
       ],
       "answer": 1

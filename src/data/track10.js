@@ -52,7 +52,7 @@ export const TRACK10 = [
     mistakes: [{ en: 'Thinking Git automatically uploads to GitHub without a remote.', es: 'Pensar que Git sube solo a GitHub sin remoto.' }],
     practice: {
       prompt: { en: 'Confirm Git with git --version', es: 'Confirma Git con git --version' },
-      accept: ['git --version', 'git -v'],
+      accept: ['git --version'],
       output: 'git version 2.45.0',
       hint: { en: 'git --version', es: 'git --version' },
     },

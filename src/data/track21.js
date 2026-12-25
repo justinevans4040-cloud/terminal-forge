@@ -519,7 +519,7 @@ export const TRACK21 = [
     },
     what: {
       en: "alias ll=\"ls -la\" defines a shorthand the shell expands before running. Good for muscle memory; bad when they hide real flags you need in scripts.",
-      es: "alias ll=\"ls -la\" define un atajo que el shell expande antes de ejecutar. Bueno para memoria muscular; malo cuando ocultan flags reales que necesitas en scripts."
+      es: "alias ll=\"ls -la\" define un atajo que el shell expande antes de ejecutar. Bueno para memoria muscular; malo cuando esconden las opciones reales que necesitas en scripts."
     },
     why: {
       en: "Operators save keystrokes; scripts should use real commands, not aliases.",
@@ -802,7 +802,7 @@ export const TRACK21 = [
         example: "alias gs=\"git status\"",
         purpose: {
           en: "alias ll=\"ls -la\" defines a shorthand the shell expands before running. Good for muscle memory; bad when they hide real flags you need in scripts.",
-          es: "alias ll=\"ls -la\" define un atajo que el shell expande antes de ejecutar. Bueno para memoria muscular; malo cuando ocultan flags reales que necesitas en scripts."
+          es: "alias ll=\"ls -la\" define un atajo que el shell expande antes de ejecutar. Bueno para memoria muscular; malo cuando esconden las opciones reales que necesitas en scripts."
         },
         syntax: {
           en: "alias [options] [arguments]",

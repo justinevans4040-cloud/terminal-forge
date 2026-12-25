@@ -705,7 +705,7 @@ export const TRACK20 = [
       }
     ],
     example: "awk '{print $1}' notes.txt",
-    expectedOutput: "alpha\n",
+    expectedOutput: "alpha\nbeta\n",
     mistakes: [
       {
         en: "Quoting the awk program wrong — single quotes protect $ from the shell.",
@@ -721,7 +721,7 @@ export const TRACK20 = [
         "awk '{print $1}' notes.txt",
         "awk \"{print \\$1}\" notes.txt"
       ],
-      output: "alpha\nbeta",
+      output: "alpha\nbeta\n",
       hint: {
         en: "awk '{print $1}' notes.txt",
         es: "awk '{print $1}' notes.txt"

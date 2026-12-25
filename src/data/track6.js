@@ -367,7 +367,6 @@ export const TRACK6 = [
       },
       accept: [
         'git --version',
-        'git -v',
         {
           cmd: 'Get-Command git',
           note: { en: 'PowerShell location check.', es: 'Comprobación de ubicación en PowerShell.' },
@@ -418,8 +417,8 @@ export const TRACK6 = [
     },
     platforms: {
       windows: {
-        en: 'python -m pip install requests   ;   npm install -g npm',
-        es: 'python -m pip install requests   ;   npm install -g npm',
+        en: 'python -m pip install requests',
+        es: 'python -m pip install requests',
       },
       linux: {
         en: 'python3 -m pip install requests',
@@ -476,10 +475,6 @@ export const TRACK6 = [
             en: 'npm installs Node packages — example only; this lesson targets pip + requests.',
             es: 'npm instala paquetes de Node — solo ejemplo; esta lección apunta a pip + requests.',
           },
-        },
-        {
-          cmd: 'npm install -g npm',
-          note: { en: 'npm updating itself — Node ecosystem, not Python.', es: 'npm actualizándose — ecosistema Node, no Python.' },
         },
       ],
       output: '(simulated) Successfully installed requests',

@@ -18,7 +18,7 @@
     "verify:links": "node scripts/verify-term-links.mjs",
     "electron:dev": "concurrently \"vite\" \"wait-on http://127.0.0.1:5174 && electron .\"",
     "dist:appx": "vite build --base ./ && electron-builder --win appx",
-    "dist:win": "vite build --base ./ && electron-builder --win nsis portable zip",
+    "dist:win": "vite build --base ./ && electron-builder --win nsis portable zip -p never",
     "assets:store": "python store-submission/_generate_store_assets.py"
   },
   "dependencies": {
@@ -35,6 +35,7 @@
     "wait-on": "^8.0.5"
   },
   "build": {
+    "publish": null,
     "appId": "ForgeFrontSystems.TerminalForge",
     "productName": "Terminal Forge",
     "copyright": "Copyright © 2026 ForgeFront Systems",

@@ -2,6 +2,8 @@
  * Capture 1280x800 AFTER screenshots for PR (run after npm run build && preview).
  */
 import { chromium } from 'playwright';
+import { bankQuestionsForTrack } from '../src/data/assessmentBanks.js';
+import { shuffledCheck } from '../src/utils/checkShuffle.js';
 import { spawn, execSync } from 'node:child_process';
 import net from 'node:net';
 import path from 'node:path';
@@ -177,14 +179,24 @@ async function runCapture() {
     await page.locator('.hub-tools').getByRole('button', { name: label, exact: true }).click();
     await page.locator('header.track-bar button.back-btn').waitFor({ timeout: 10000 });
     if (label === 'Assessments') {
+      const bank = bankQuestionsForTrack(1);
       const qs = page.locator('.assessment-q');
       const n = await qs.count();
       for (let q = 0; q < n; q += 1) {
+        const item = bank[q];
+        const display = item
+          ? shuffledCheck(item.id, {
+              question: item.question,
+              choices: item.choices,
+              answer: item.answer,
+              explain: item.explain,
+            })
+          : { answer: 0 };
         // eslint-disable-next-line no-await-in-loop
-        await qs.nth(q).locator('.choice').first().click();
+        await qs.nth(q).locator('.choice').nth(display.answer).click();
       }
       await page.getByRole('button', { name: /Submit answers/i }).click();
-      await page.locator('.assessment-results .rubber-stamp').waitFor({ timeout: 8000 });
+      await page.locator('.assessment-results .rubber-stamp').waitFor({ timeout: 15000 });
       await page.locator('.assessment-panel').screenshot({ path: path.join(OUT, `${i}-tool-assessments-stamp.png`) });
       console.log('saved', path.join(OUT, `${i}-tool-assessments-stamp.png`));
     }

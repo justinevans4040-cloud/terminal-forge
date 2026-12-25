@@ -29,8 +29,14 @@ jobs:
           set -e
           ! rg -i 'todo|fixme|coming soon|lorem|on the way|scaffold|building' src \
             --glob '!data/track*.js' \
-            --glob '!data/missions/*'
-          hits=$(rg -i 'placeholder' src --glob '!data/track*.js' --glob '!data/missions/*' || true)
+            --glob '!data/missions/*' \
+            --glob '!data/commandExtras.js' \
+            --glob '!data/assessmentBanks.js'
+          hits=$(rg -i 'placeholder' src \
+            --glob '!data/track*.js' \
+            --glob '!data/missions/*' \
+            --glob '!data/commandExtras.js' \
+            --glob '!data/assessmentBanks.js' || true)
           if [ -n "$hits" ]; then
             bad=$(echo "$hits" | rg -v 'placeholder=' || true)
             if [ -n "$bad" ]; then

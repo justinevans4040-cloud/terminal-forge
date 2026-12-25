@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createLabSession, runLabCommand } from '../lab/shell.js';
+import PhosphorTrace from '../effects/PhosphorTrace.jsx';
 
 /** Shared mission shell UI (Troubleshooting scenarios, project finales). */
 export default function MissionLab({ mission, lang, onWin, compact = false }) {
@@ -98,6 +99,7 @@ export default function MissionLab({ mission, lang, onWin, compact = false }) {
           })}
         </ul>
       </div>
+      <PhosphorTrace className="mission-lab-term-wrap">
       <div className="mission-lab-term ff-plate pointer-glow reg-marks" onClick={() => inputRef.current?.focus()}>
         <div className="mission-lab-toolbar">
           <button type="button" className="btn" onClick={revealHint} disabled={hintLevel >= mission.hints.length || won}>
@@ -134,6 +136,7 @@ export default function MissionLab({ mission, lang, onWin, compact = false }) {
           </div>
         </div>
       </div>
+      </PhosphorTrace>
     </div>
   );
 }

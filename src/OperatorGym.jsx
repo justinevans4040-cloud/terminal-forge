@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { LOST_BRIEF } from './data/missions/lostBrief.js';
 import { createLabSession, runLabCommand } from './lab/shell.js';
+import PhosphorTrace from './effects/PhosphorTrace.jsx';
 
 /**
  * Operator Gym — one mission owns the screen.
@@ -187,6 +188,7 @@ export default function OperatorGym({ lang, onExit }) {
           </p>
         </aside>
 
+        <PhosphorTrace>
         <section className="gym-term" onClick={() => inputRef.current?.focus()}>
           <div className="gym-term-scroll">
             {lines.map((line, idx) => (
@@ -229,6 +231,7 @@ export default function OperatorGym({ lang, onExit }) {
             </div>
           )}
         </section>
+        </PhosphorTrace>
       </div>
     </div>
   );

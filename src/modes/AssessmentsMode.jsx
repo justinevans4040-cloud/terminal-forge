@@ -3,7 +3,7 @@ import { LESSONS, TRACKS, lessonsForTrack } from '../data/curriculum.js';
 import { MODE_COPY } from '../data/modeCopy.js';
 import ToolPageHeader from '../components/ToolPageHeader.jsx';
 
-export default function AssessmentsMode({ lang, scores, onSaveScore, onOpenLesson }) {
+export default function AssessmentsMode({ lang, scores, onSaveScore, onOpenLesson, onPass }) {
   const C = MODE_COPY.assessments;
   const [trackId, setTrackId] = useState(1);
   const [answers, setAnswers] = useState({});
@@ -27,6 +27,7 @@ export default function AssessmentsMode({ lang, scores, onSaveScore, onOpenLesso
     setLastScore({ right, total, pct });
     setSubmitted(true);
     onSaveScore(trackId, { right, total, pct, at: Date.now() });
+    if (pct >= 50) onPass?.({ pct, right, total });
   }
 
   function reset() {

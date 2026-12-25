@@ -17,6 +17,26 @@ const TOOL_LABELS =
 const LESSON_HEADING =
   TARGET_LANG === 'es' ? 'Leer la línea que espera' : 'Reading the waiting line';
 
+const BOOT_SESSION_KEY = 'terminal-forge-boot-v1';
+
+async function armBootSkip(page) {
+  await page.addInitScript((key) => {
+    try {
+      sessionStorage.setItem(key, '1');
+    } catch {
+      /* */
+    }
+  }, BOOT_SESSION_KEY);
+}
+
+async function skipBootOverlay(page) {
+  const skip = page.locator('.boot-skip, .boot-sequence');
+  if (await skip.first().isVisible().catch(() => false)) {
+    await page.locator('.boot-skip').click({ timeout: 2000 }).catch(() => page.keyboard.press('Escape'));
+    await page.locator('.boot-sequence').waitFor({ state: 'hidden', timeout: 5000 }).catch(() => {});
+  }
+}
+
 function runCommand(commandLine, opts = {}) {
   return new Promise((resolve, reject) => {
     const child = spawn(commandLine, {
@@ -143,7 +163,9 @@ async function completeLessonEitherOrder(page) {
   await markDone();
 
   await page.evaluate(() => localStorage.clear());
+  await armBootSkip(page);
   await page.reload({ waitUntil: 'domcontentloaded' });
+  await skipBootOverlay(page);
   await startFromOnboarding(page);
   await page
     .getByRole('button', {
@@ -172,6 +194,7 @@ async function openHubTool(page, exactName) {
 async function playChallenges(page) {
   const start = page.getByRole('button', { name: /Start round|Empezar ronda/i });
   await start.click();
+  await page.locator('.challenge-active').waitFor({ timeout: 10000 });
   const input = page.locator('.challenge-active input').first();
   const runBtn = page.locator('.challenge-active .btn.primary');
   const tries = ['whoami', 'pwd', 'date', 'ls', 'echo hello'];
@@ -218,9 +241,9 @@ async function playAssessments(page) {
     // eslint-disable-next-line no-await-in-loop
     await page.locator('.assessment-q').nth(i).locator('.choice').first().click();
   }
-  const submit = page.locator('.mode-panel > .btn.primary');
-  await submit.waitFor({ state: 'visible', timeout: 10000 });
-  await submit.click();
+  await page
+    .getByRole('button', { name: /Submit answers|Enviar respuestas/i })
+    .click();
   await page.locator('.mode-panel h3').waitFor({ timeout: 15000 });
 }
 
@@ -252,8 +275,10 @@ const MODE_PLAYERS = {
 async function runBrowserChecks(baseUrl) {
   const browser = await chromium.launch({ headless: true });
   const page = await browser.newPage();
+  await armBootSkip(page);
 
   await page.goto(baseUrl, { waitUntil: 'domcontentloaded' });
+  await skipBootOverlay(page);
   await startFromOnboarding(page);
   await page.getByRole('heading', { name: 'Terminal Forge' }).waitFor({ timeout: 10000 });
 
@@ -277,7 +302,9 @@ async function runBrowserChecks(baseUrl) {
   await completeLessonEitherOrder(page);
 
   await page.evaluate(() => localStorage.clear());
+  await armBootSkip(page);
   await page.reload({ waitUntil: 'domcontentloaded' });
+  await skipBootOverlay(page);
   await startFromOnboarding(page);
 
   for (const name of TOOL_LABELS) {
@@ -312,7 +339,9 @@ async function runBrowserChecks(baseUrl) {
 
   await quickPathBtn.click();
   await page.getByRole('heading', { name: LESSON_HEADING }).waitFor({ timeout: 10000 });
+  await armBootSkip(page);
   await page.reload({ waitUntil: 'domcontentloaded' });
+  await skipBootOverlay(page);
   await page.getByRole('heading', { name: LESSON_HEADING }).waitFor({ timeout: 10000 });
 
   await browser.close();

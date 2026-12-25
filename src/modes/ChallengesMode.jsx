@@ -15,7 +15,7 @@ function pickDeck(size = 8) {
   return copy.slice(0, size);
 }
 
-export default function ChallengesMode({ lang }) {
+export default function ChallengesMode({ lang, onScored }) {
   const C = MODE_COPY.challenges;
   const [round, setRound] = useState(null);
   const [idx, setIdx] = useState(0);
@@ -63,8 +63,10 @@ export default function ChallengesMode({ lang }) {
     const result = matchCommand(command, current.practice.accept, lang);
     if (result.ok) {
       const bonus = Math.min(15, Math.floor(timeLeft / 5));
-      setScore((s) => s + 10 + bonus);
+      const nextScore = score + 10 + bonus;
+      setScore(nextScore);
       setStreak((s) => s + 1);
+      onScored?.({ score: nextScore });
       setStatus(lang === 'en' ? 'Correct — next.' : 'Correcto — siguiente.');
       const next = idx + 1;
       if (next >= round.length) {

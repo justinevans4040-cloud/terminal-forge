@@ -13,6 +13,17 @@ import AssessmentsMode from './modes/AssessmentsMode.jsx';
 import RecoveryMode from './modes/RecoveryMode.jsx';
 import { SYMBOLS, TERM_LINKS, LEVEL_LABELS } from './data/symbols.js';
 import { symbolIdForLesson, totalXpEarned } from './utils/lessonSymbol.js';
+import BootSequence from './effects/BootSequence.jsx';
+import ShutterTransition from './effects/ShutterTransition.jsx';
+import HubHeroDither from './effects/HubHeroDither.jsx';
+import PhosphorTrace from './effects/PhosphorTrace.jsx';
+import MagneticReticle from './effects/MagneticReticle.jsx';
+import ScanlineOverlay from './effects/ScanlineOverlay.jsx';
+import NavRail from './effects/NavRail.jsx';
+import TicketToast from './effects/TicketToast.jsx';
+import RubberStamp from './effects/RubberStamp.jsx';
+import ScrambleText from './effects/ScrambleText.jsx';
+import { bootSeenThisSession } from './effects/motion.js';
 
 const MODE_LABEL_KEY = {
   lessons: 'modeLessons',
@@ -63,6 +74,9 @@ export default function App() {
   const appShellRef = useRef(null);
   const onboardCardRef = useRef(null);
   const preOnboardFocusRef = useRef(null);
+  const [booting, setBooting] = useState(() => !bootSeenThisSession());
+  const [tickets, setTickets] = useState([]);
+  const [stamp, setStamp] = useState({ show: false, text: '' });
 
   const X = STR[lang];
   const trackLessons = useMemo(() => lessonsForTrack(trackId), [trackId]);
@@ -311,6 +325,16 @@ export default function App() {
     return { regex, lookup };
   }, [lang]);
 
+  function pushTicket(title, body, perf = 'TF-OPS') {
+    setTickets((prev) =>
+      [...prev, { id: `${Date.now()}-${prev.length}`, title, body, perf }].slice(-3),
+    );
+  }
+
+  function dismissTicket(id) {
+    setTickets((prev) => prev.filter((t) => t.id !== id));
+  }
+
   function goHub() {
     setOpenTermKey(null);
     setMode('lessons');
@@ -518,8 +542,16 @@ export default function App() {
       setStatus(lang === 'en' ? 'Pass the knowledge check first.' : 'Supera primero la comprobación.');
       return;
     }
+    const wasDone = completed.has(lesson.id);
     setCompleted((prev) => new Set(prev).add(lesson.id));
     setStatus(X.completed);
+    if (!wasDone) {
+      pushTicket(
+        lang === 'en' ? 'Lesson complete' : 'Lección completada',
+        `+${lesson.xp} XP · ${lesson.title[lang]}`,
+        'LESSON-DONE',
+      );
+    }
   }
 
   function goNext() {
@@ -561,6 +593,50 @@ export default function App() {
   }
 
   const liveTools = LEARNING_MODES.filter((m) => m.id !== 'lessons' && m.status === 'live');
+  const viewKey = `${surface}-${mode}-${trackId}-${lesson?.id || 'none'}`;
+
+  const navItems = useMemo(() => {
+    const items = [
+      {
+        id: 'hub',
+        num: '01',
+        label: lang === 'en' ? 'Hub' : 'Inicio',
+        active: surface === 'hub',
+        action: goHub,
+      },
+      {
+        id: 'track',
+        num: '02',
+        label: lang === 'en' ? 'Learn' : 'Aprender',
+        active: surface === 'track',
+        disabled: false,
+        action: () => {
+          if (surface !== 'track') selectTrack(trackId || 1);
+        },
+      },
+    ];
+    liveTools.forEach((m, idx) => {
+      items.push({
+        id: m.id,
+        num: String(3 + idx).padStart(2, '0'),
+        label: X[MODE_LABEL_KEY[m.id]],
+        active: surface === 'tool' && mode === m.id,
+        action: () => openTool(m.id, 'hub'),
+      });
+    });
+    items.push({
+      id: 'gym',
+      num: '08',
+      label: lang === 'en' ? 'Gym' : 'Gym',
+      active: surface === 'gym',
+      action: enterGym,
+    });
+    return items;
+  }, [lang, liveTools, mode, surface, trackId, X]);
+
+  function onNavSelect(item) {
+    item.action?.();
+  }
   const lessonSymbolId = lesson ? symbolIdForLesson(lesson) : 'dollar-prompt';
   const trackDoneCount = trackLessons.filter((l) => completed.has(l.id)).length;
 
@@ -605,9 +681,9 @@ export default function App() {
           <div className="brand">
             <div className="mark" aria-hidden="true">
             <svg viewBox="0 0 64 64" fill="none">
-              <path d="M10 13h44v38H10z" stroke="#67f52f" strokeWidth="3" />
+              <path d="M10 13h44v38H10z" stroke="#E8863A" strokeWidth="3" />
               <path d="M18 23l10 9-10 9" stroke="#d9e2dc" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
-              <path d="M34 42h12" stroke="#67f52f" strokeWidth="5" strokeLinecap="round" />
+              <path d="M34 42h12" stroke="#E8863A" strokeWidth="5" strokeLinecap="round" />
             </svg>
           </div>
             <div>
@@ -620,6 +696,7 @@ export default function App() {
 
         <main className="hub-main">
           <section className="hub-hero">
+            <HubHeroDither />
             <span className="eyebrow">{X.training}</span>
             <h2>{X.hubTitle}</h2>
             <p>{X.hubSub}</p>
@@ -661,7 +738,9 @@ export default function App() {
           <section className="hub-disciplines" aria-label={X.paths}>
             <div className="hub-section-head">
               <h3>{X.paths}</h3>
-              <span>{TRACKS.length}</span>
+              <span>
+                <ScrambleText text={String(TRACKS.length).padStart(2, '0')} trigger="hover" />
+              </span>
             </div>
             <div className="hub-grid">
               {TRACKS.map((t) => {
@@ -742,9 +821,26 @@ export default function App() {
           ) : mode === 'reference' ? (
             <CommandReference lang={lang} X={X} onOpenLesson={openLessonFromReference} />
           ) : mode === 'challenges' ? (
-            <ChallengesMode lang={lang} />
+            <ChallengesMode
+              lang={lang}
+              onScored={({ score }) =>
+                pushTicket(
+                  lang === 'en' ? 'Challenge scored' : 'Desafío anotado',
+                  `${score} ${lang === 'en' ? 'pts' : 'pts'}`,
+                  'CHALLENGE',
+                )
+              }
+            />
           ) : mode === 'troubleshoot' ? (
-            <TroubleshootingMode lang={lang} />
+            <TroubleshootingMode
+              lang={lang}
+              onMissionWin={() =>
+                setStamp({
+                  show: true,
+                  text: lang === 'en' ? 'MISSION CLEAR' : 'MISIÓN OK',
+                })
+              }
+            />
           ) : mode === 'projects' ? (
             <ProjectsMode lang={lang} />
           ) : mode === 'assessments' ? (
@@ -753,6 +849,12 @@ export default function App() {
               scores={assessmentScores}
               onSaveScore={saveAssessmentScore}
               onOpenLesson={openLessonFromReference}
+              onPass={({ pct }) =>
+                setStamp({
+                  show: true,
+                  text: lang === 'en' ? `PASS ${pct}%` : `APTO ${pct}%`,
+                })
+              }
             />
           ) : mode === 'recovery' ? (
             <RecoveryMode
@@ -915,30 +1017,32 @@ export default function App() {
                     </button>
                   </p>
 
-                  <div className="terminal">
-                    <div className="termbar">
-                      <span className="dot" />
-                      <span className="dot" />
-                      <span className="dot" />
-                      <span className="host">justi@justinlenovo:~</span>
-                    </div>
-                    <div className="termbody">
-                      <div className="prompt">
-                        <b>$</b>
-                        <input
-                          value={command}
-                          onChange={(e) => setCommand(e.target.value)}
-                          onKeyDown={(e) => {
-                            if (e.key === 'Enter') runCommand();
-                          }}
-                          spellCheck={false}
-                          autoComplete="off"
-                          aria-label={lang === 'en' ? 'Type command in practice lab' : 'Escribe el comando en el laboratorio'}
-                        />
+                  <PhosphorTrace>
+                    <div className="terminal">
+                      <div className="termbar">
+                        <span className="dot" />
+                        <span className="dot" />
+                        <span className="dot" />
+                        <span className="host">justi@justinlenovo:~</span>
                       </div>
-                      <pre>{output}</pre>
+                      <div className="termbody">
+                        <div className="prompt">
+                          <b>$</b>
+                          <input
+                            value={command}
+                            onChange={(e) => setCommand(e.target.value)}
+                            onKeyDown={(e) => {
+                              if (e.key === 'Enter') runCommand();
+                            }}
+                            spellCheck={false}
+                            autoComplete="off"
+                            aria-label={lang === 'en' ? 'Type command in practice lab' : 'Escribe el comando en el laboratorio'}
+                          />
+                        </div>
+                        <pre>{output}</pre>
+                      </div>
                     </div>
-                  </div>
+                  </PhosphorTrace>
 
                   <div className="actions">
                     <button
@@ -1003,11 +1107,26 @@ export default function App() {
 
   return (
     <>
-      <div ref={appShellRef} className="app-shell">
-        {body}
+      <ScanlineOverlay />
+      <MagneticReticle />
+      {booting ? <BootSequence onComplete={() => setBooting(false)} /> : null}
+      <TicketToast tickets={tickets} onDismiss={dismissTicket} />
+      <RubberStamp
+        show={stamp.show}
+        text={stamp.text}
+        onDone={() => setStamp({ show: false, text: '' })}
+      />
+      <div
+        ref={appShellRef}
+        className={`app-shell titan-shell${surface === 'gym' ? '' : ' with-nav-rail'}`}
+      >
+        {surface !== 'gym' ? <NavRail items={navItems} onSelect={onNavSelect} /> : null}
+        <ShutterTransition viewKey={viewKey} className="titan-stage">
+          {body}
+        </ShutterTransition>
       </div>
 
-      {!onboarded && (
+      {!onboarded && booting === false && (
         <div className="onboarding" role="presentation">
           <div
             ref={onboardCardRef}

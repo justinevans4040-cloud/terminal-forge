@@ -4,7 +4,7 @@ import { MODE_COPY } from '../data/modeCopy.js';
 import MissionLab from '../components/MissionLab.jsx';
 import ToolPageHeader from '../components/ToolPageHeader.jsx';
 
-export default function TroubleshootingMode({ lang }) {
+export default function TroubleshootingMode({ lang, onMissionWin }) {
   const C = MODE_COPY.troubleshoot;
   const [active, setActive] = useState(null);
 
@@ -13,7 +13,7 @@ export default function TroubleshootingMode({ lang }) {
       <div className="mode-page">
         <ToolPageHeader eyebrow={C.title[lang]} title={active.title[lang]} subtitle={active.stakes[lang]} />
         <p className="mission-brief">{active.briefing[lang]}</p>
-        <MissionLab mission={active} lang={lang} onWin={() => {}} />
+        <MissionLab mission={active} lang={lang} onWin={() => onMissionWin?.()} />
         <button type="button" className="btn" onClick={() => setActive(null)}>
           ← {C.pick[lang]}
         </button>

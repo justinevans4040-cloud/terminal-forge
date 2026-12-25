@@ -1,0 +1,436 @@
+/* TITAN v4 motion layer — graphite + ForgeFront orange accent */
+
+:root {
+  --accent: #e8863a;
+  --accent-bright: #ff9b4a;
+  --accent-dim: #b86528;
+  --accent-glow: rgba(232, 134, 58, 0.45);
+  --green: var(--accent);
+  --green-dim: var(--accent-dim);
+  --focus-ring: 0 0 0 2px var(--bg), 0 0 0 4px var(--accent);
+}
+
+.scanline-overlay {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 90;
+  background: repeating-linear-gradient(
+    0deg,
+    rgba(0, 0, 0, 0) 0,
+    rgba(0, 0, 0, 0) 2px,
+    rgba(0, 0, 0, 0.06) 3px
+  );
+}
+
+.scanline-vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at center, transparent 55%, rgba(0, 0, 0, 0.45) 100%);
+}
+
+.magnetic-reticle {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 95;
+  pointer-events: none;
+  margin: -18px 0 0 -18px;
+}
+
+.reticle-ring {
+  display: block;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--accent);
+  border-radius: 50%;
+  box-shadow: 0 0 12px var(--accent-glow);
+}
+
+.reticle-readout {
+  position: absolute;
+  top: 40px;
+  left: 0;
+  font: 10px/1 var(--mono);
+  color: var(--accent-bright);
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}
+
+.brushed-metal {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background: linear-gradient(135deg, #2a2e33 0%, #16191c 50%, #23282e 100%);
+}
+
+.brushed-metal-spin {
+  position: absolute;
+  inset: -40%;
+  background: conic-gradient(from 0deg, transparent, rgba(255, 255, 255, 0.07), transparent 30%);
+  animation: metal-spin 6s linear infinite;
+}
+
+@keyframes metal-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.boot-sequence {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: grid;
+  place-items: center;
+  gap: 16px;
+  padding: 24px;
+  background: rgba(4, 5, 6, 0.96);
+  cursor: pointer;
+}
+
+.boot-metal-plate {
+  width: min(420px, 92vw);
+  height: 200px;
+  padding: 12px;
+}
+
+.boot-ascii,
+.ascii-render {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.ascii-render-fallback {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  font-size: 11px;
+  color: var(--accent-bright);
+  line-height: 1.15;
+}
+
+.boot-log {
+  width: min(420px, 92vw);
+  padding: 14px 16px;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.boot-log-line {
+  margin: 0 0 4px;
+}
+
+.boot-skip {
+  margin-top: 8px;
+}
+
+.hub-hero {
+  position: relative;
+  overflow: hidden;
+}
+
+.hub-hero-dither {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.85;
+}
+
+.hub-hero > *:not(.hub-hero-dither) {
+  position: relative;
+  z-index: 1;
+}
+
+.shutter-wrap {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.shutter-content {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.shutter-panel {
+  position: fixed;
+  left: 0;
+  right: 0;
+  height: 52%;
+  background: var(--bg);
+  z-index: 85;
+  pointer-events: none;
+  transition: transform 0.18s ease-in-out;
+}
+
+.shutter-top {
+  top: 0;
+  transform: translateY(-102%);
+}
+
+.shutter-bottom {
+  bottom: 0;
+  transform: translateY(102%);
+}
+
+.shutter-wrap.shutter-closing .shutter-top,
+.shutter-wrap.shutter-closing .shutter-bottom {
+  transform: translateY(0);
+}
+
+.shutter-wrap.shutter-opening .shutter-top {
+  transform: translateY(-102%);
+}
+
+.shutter-wrap.shutter-opening .shutter-bottom {
+  transform: translateY(102%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shutter-panel,
+  .brushed-metal-spin {
+    display: none !important;
+    animation: none !important;
+  }
+}
+
+.phosphor-trace {
+  position: relative;
+}
+
+.phosphor-glow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 30% 20%, rgba(232, 134, 58, 0.12), transparent 55%);
+  mix-blend-mode: screen;
+  animation: phosphor-pulse 4s ease-in-out infinite;
+}
+
+.phosphor-trace .termbody,
+.phosphor-trace .mission-body {
+  text-shadow: 0 0 6px var(--accent-glow);
+}
+
+.phosphor-static .phosphor-glow {
+  animation: none;
+  opacity: 0.5;
+}
+
+@keyframes phosphor-pulse {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 0.85;
+  }
+}
+
+.btn.primary,
+.liquid-nav.active {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(120deg, var(--accent-dim), var(--accent-bright), var(--accent-dim));
+  background-size: 200% 200%;
+  animation: liquid-metal 5s ease infinite;
+  color: #140c06;
+  border-color: var(--accent-bright);
+}
+
+@keyframes liquid-metal {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn.primary,
+  .liquid-nav.active {
+    animation: none;
+    background: var(--accent);
+  }
+}
+
+.titan-shell.with-nav-rail {
+  display: grid;
+  grid-template-columns: 72px 1fr;
+  min-height: 100vh;
+}
+
+.titan-stage {
+  min-width: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.titan-stage .app {
+  flex: 1;
+  min-height: 100vh;
+}
+
+.nav-rail {
+  border-right: 1px solid var(--line);
+  background: rgba(8, 10, 12, 0.96);
+  padding: 12px 6px;
+  position: sticky;
+  top: 0;
+  align-self: start;
+  height: 100vh;
+  z-index: 25;
+}
+
+.nav-rail ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.nav-rail-btn {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 8px 4px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.nav-rail-btn.active {
+  color: var(--accent-bright);
+  border-color: var(--accent-dim);
+}
+
+.nav-rail-num {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--accent);
+}
+
+.hazard-locked {
+  background: repeating-linear-gradient(
+    -45deg,
+    rgba(232, 134, 58, 0.08),
+    rgba(232, 134, 58, 0.08) 6px,
+    rgba(0, 0, 0, 0.12) 6px,
+    rgba(0, 0, 0, 0.12) 12px
+  );
+}
+
+.level-row:not(.earned) {
+  background: repeating-linear-gradient(
+    -45deg,
+    transparent,
+    transparent 8px,
+    rgba(232, 134, 58, 0.06) 8px,
+    rgba(232, 134, 58, 0.06) 16px
+  );
+}
+
+.ticket-stack {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ticket-toast {
+  width: min(280px, 70vw);
+  padding: 12px 14px;
+  border: 1px dashed var(--accent-dim);
+  background: #f4efe6;
+  color: #1a140f;
+  font-family: var(--mono);
+  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.35);
+  transform: rotate(-1.5deg);
+  animation: ticket-in 0.35s ease-out;
+}
+
+.ticket-perf {
+  display: block;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  opacity: 0.65;
+}
+
+@keyframes ticket-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) rotate(-4deg);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) rotate(-1.5deg);
+  }
+}
+
+.rubber-stamp-overlay {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  z-index: 110;
+}
+
+.rubber-stamp {
+  padding: 18px 28px;
+  border: 4px solid #8b2e2e;
+  color: #8b2e2e;
+  font-weight: 900;
+  font-size: clamp(28px, 6vw, 48px);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transform: rotate(-12deg) scale(1.4);
+  opacity: 0;
+  animation: stamp-slam 0.55s ease-out forwards;
+}
+
+@keyframes stamp-slam {
+  0% {
+    opacity: 0;
+    transform: rotate(-18deg) scale(2.2);
+  }
+  70% {
+    opacity: 0.92;
+    transform: rotate(-10deg) scale(1);
+  }
+  100% {
+    opacity: 0.75;
+    transform: rotate(-12deg) scale(1.05);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ticket-toast,
+  .rubber-stamp,
+  .phosphor-glow {
+    animation: none !important;
+  }
+}

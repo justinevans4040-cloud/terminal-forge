@@ -120,6 +120,10 @@ async function runCapture() {
   await page.emulateMedia({ reducedMotion: 'reduce' });
 
   await page.goto(base, { waitUntil: 'domcontentloaded' });
+  await page.locator('.boot-sequence').waitFor({ timeout: 8000 }).catch(() => {});
+  await shot(page, '00-boot-sequence.png');
+  await page.locator('.boot-skip').click({ timeout: 3000 }).catch(() => page.keyboard.press('Escape'));
+  await page.locator('.boot-sequence').waitFor({ state: 'hidden', timeout: 5000 }).catch(() => {});
   await shot(page, '00-onboarding.png');
   await focusShot(page, page.locator('.onboard-card .btn.start'), '01-onboarding-focus.png');
 
@@ -160,6 +164,7 @@ async function runCapture() {
   await shot(page, '17-symbol-index.png');
   await page.locator('header.track-bar button.back-btn').click();
 
+  await page.evaluate(() => sessionStorage.setItem('terminal-forge-boot-v1', '1'));
   await page.getByRole('button', { name: /Enter operator gym/i }).click();
   await page.getByRole('button', { name: /Enter the machine/i }).click();
   await shot(page, '18-gym-terminal.png');

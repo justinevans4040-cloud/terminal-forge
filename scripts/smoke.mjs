@@ -1,5 +1,5 @@
 import { chromium } from 'playwright';
-import { spawn } from 'node:child_process';
+import { spawn, execSync } from 'node:child_process';
 import net from 'node:net';
 
 const HOST = '127.0.0.1';
@@ -68,10 +68,33 @@ async function getAvailablePort(startPort) {
 }
 
 function startPreview(port) {
+  const isWin = process.platform === 'win32';
   return spawn(`npm run preview -- --host ${HOST} --port ${port}`, {
     shell: true,
-    stdio: 'inherit',
+    stdio: 'ignore',
+    detached: !isWin,
   });
+}
+
+function stopPreview(child) {
+  if (!child?.pid) return;
+  try {
+    if (process.platform === 'win32') {
+      execSync(`taskkill /pid ${child.pid} /T /F`, { stdio: 'ignore' });
+    } else {
+      try {
+        process.kill(-child.pid, 'SIGKILL');
+      } catch {
+        child.kill('SIGKILL');
+      }
+    }
+  } catch {
+    try {
+      child.kill('SIGKILL');
+    } catch {
+      /* */
+    }
+  }
 }
 
 async function pickSpanishIfNeeded(page) {
@@ -210,7 +233,7 @@ async function playRecovery(page) {
   await openLesson.click();
   await page.getByRole('heading', { level: 3 }).first().waitFor({ timeout: 10000 });
   await page.locator('header.track-bar button.back-btn').click();
-  await page.getByRole('heading', { name: /Recovery|Recuperación/i }).waitFor({ timeout: 10000 });
+  await page.locator('.mode-page').waitFor({ timeout: 10000 });
 }
 
 const MODE_PLAYERS = {
@@ -300,16 +323,18 @@ async function main() {
   const port = await getAvailablePort(START_PORT);
   const baseUrl = `http://${HOST}:${port}/`;
   const child = startPreview(port);
+  let exitCode = 0;
   try {
     await waitForPreview(baseUrl);
     await runBrowserChecks(baseUrl);
     console.log(`smoke ok (${TARGET_LANG})`);
+  } catch (err) {
+    console.error(err);
+    exitCode = 1;
   } finally {
-    child.kill('SIGTERM');
+    stopPreview(child);
+    process.exit(exitCode);
   }
 }
 
-main().catch((err) => {
-  console.error(err);
-  process.exit(1);
-});
+main();

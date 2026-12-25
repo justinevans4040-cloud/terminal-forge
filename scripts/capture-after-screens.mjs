@@ -2,7 +2,7 @@
  * Capture 1280x800 AFTER screenshots for PR (run after npm run build && preview).
  */
 import { chromium } from 'playwright';
-import { spawn } from 'node:child_process';
+import { spawn, execSync } from 'node:child_process';
 import net from 'node:net';
 import path from 'node:path';
 import fs from 'node:fs';
@@ -10,6 +10,9 @@ import fs from 'node:fs';
 const HOST = '127.0.0.1';
 const START_PORT = 4185;
 const OUT = path.join('redesign', 'terminal-forge', 'after');
+
+let previewChild = null;
+let browser = null;
 
 async function waitForPreview(url, timeoutMs = 30000) {
   const started = Date.now();
@@ -38,6 +41,59 @@ async function getAvailablePort(startPort) {
   throw new Error('no port');
 }
 
+function startPreview(port) {
+  const isWin = process.platform === 'win32';
+  previewChild = spawn(`npm run preview -- --host ${HOST} --port ${port}`, {
+    shell: true,
+    stdio: 'ignore',
+    detached: !isWin,
+  });
+  return previewChild;
+}
+
+function stopPreview() {
+  const child = previewChild;
+  previewChild = null;
+  if (!child?.pid) return;
+  try {
+    if (process.platform === 'win32') {
+      execSync(`taskkill /pid ${child.pid} /T /F`, { stdio: 'ignore' });
+    } else {
+      try {
+        process.kill(-child.pid, 'SIGKILL');
+      } catch {
+        child.kill('SIGKILL');
+      }
+    }
+  } catch {
+    try {
+      child.kill('SIGKILL');
+    } catch {
+      /* already dead */
+    }
+  }
+}
+
+async function closeBrowser() {
+  const b = browser;
+  browser = null;
+  if (!b) return;
+  try {
+    await Promise.race([
+      b.close(),
+      new Promise((_, reject) => {
+        setTimeout(() => reject(new Error('browser.close timeout')), 8000);
+      }),
+    ]);
+  } catch {
+    try {
+      await b.close();
+    } catch {
+      /* force exit below */
+    }
+  }
+}
+
 async function shot(page, name, fullPage = false) {
   const file = path.join(OUT, name);
   await page.screenshot({ path: file, fullPage });
@@ -50,17 +106,14 @@ async function focusShot(page, locator, filename) {
   await shot(page, filename);
 }
 
-async function main() {
+async function runCapture() {
   fs.mkdirSync(OUT, { recursive: true });
   const port = await getAvailablePort(START_PORT);
   const base = `http://${HOST}:${port}/`;
-  const child = spawn(`npm run preview -- --host ${HOST} --port ${port}`, {
-    shell: true,
-    stdio: 'pipe',
-  });
+  startPreview(port);
   await waitForPreview(base);
 
-  const browser = await chromium.launch({ headless: true });
+  browser = await chromium.launch({ headless: true });
   const page = await browser.newPage();
   await page.setViewportSize({ width: 1280, height: 800 });
 
@@ -123,11 +176,17 @@ async function main() {
   await page.setViewportSize({ width: 420, height: 800 });
   await shot(page, '21-layout-420.png', true);
 
-  await browser.close();
-  child.kill('SIGTERM');
+  console.log('capture complete');
 }
 
-main().catch((e) => {
-  console.error(e);
-  process.exit(1);
-});
+let exitCode = 0;
+try {
+  await runCapture();
+} catch (err) {
+  console.error(err);
+  exitCode = 1;
+} finally {
+  await closeBrowser();
+  stopPreview();
+  process.exit(exitCode);
+}

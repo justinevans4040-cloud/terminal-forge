@@ -130,6 +130,8 @@ async function runCapture() {
   await page.getByRole('button', { name: /Start learning/i }).click();
   await page.getByRole('heading', { name: 'Terminal Forge' }).waitFor({ timeout: 10000 });
   await shot(page, '02-hub.png');
+  await page.locator('.hub-hero').screenshot({ path: path.join(OUT, '02a-hub-hero-dither.png') });
+  console.log('saved', path.join(OUT, '02a-hub-hero-dither.png'));
   await focusShot(
     page,
     page.getByRole('button', { name: /Start quick path|Continue quick path/i }),
@@ -143,6 +145,14 @@ async function runCapture() {
   await page.locator('.practice-card').scrollIntoViewIfNeeded();
   await shot(page, '04-lesson-lab.png');
 
+  await page.locator('.practice-card input').first().fill('whoami');
+  await page.locator('.practice-card').getByRole('button', { name: /Run/i }).click();
+  await page.locator('.lesson-apply .choices button.choice').first().click();
+  await page.locator('.lesson-apply .check-msg').filter({ hasText: /check passed|knowledge check passed/i }).waitFor({ timeout: 5000 });
+  await page.locator('.practice-card').getByRole('button', { name: /Mark complete/i }).click();
+  await page.locator('.ticket-toast').waitFor({ timeout: 5000 });
+  await shot(page, '04d-ticket-lesson-complete.png');
+
   await page.locator('header.track-bar button.back-btn').click();
   await page.getByRole('heading', { name: /Choose a discipline/i }).waitFor({ timeout: 10000 });
 
@@ -151,6 +161,17 @@ async function runCapture() {
   for (const label of tools) {
     await page.locator('.hub-tools').getByRole('button', { name: label, exact: true }).click();
     await page.locator('header.track-bar button.back-btn').waitFor({ timeout: 10000 });
+    if (label === 'Assessments') {
+      const qs = page.locator('.assessment-q');
+      const n = await qs.count();
+      for (let q = 0; q < n; q += 1) {
+        // eslint-disable-next-line no-await-in-loop
+        await qs.nth(q).locator('.choice').first().click();
+      }
+      await page.getByRole('button', { name: /Submit answers/i }).click();
+      await page.locator('.rubber-stamp').waitFor({ timeout: 8000 });
+      await shot(page, `${i}-tool-assessments-stamp.png`);
+    }
     await shot(page, `${i}-tool-${label.toLowerCase()}.png`);
     i += 1;
     await page.locator('header.track-bar button.back-btn').click();

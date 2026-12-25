@@ -1,67 +1,120 @@
 import { useEffect, useRef } from 'react';
 import { useMotionActive, useReducedMotion } from './motion.js';
 
-const TF_ASCII = `
- ████████╗███████╗
- ███████████████╗
- ███████╔╝╚════██║
- ╚════██║     ██╔╝
-      ██║    ██╔╝
-      ╚═╝    ╚═╝`.trim();
+/** Density-ordered ramp (sourcebook-style ASCII render). */
+const RAMP = ' .\'`^",:;Il!i><~+_-?][}{1)(|\\/tfjrxnuvczXYUJCLQ0OZmwqpdbkhxayv*#MW&8%B@$';
 
-/** Machined TF mark — animated scan reveal, static when reduced motion. */
+function drawMaskTF(ctx, w, h) {
+  ctx.fillStyle = '#000';
+  ctx.fillRect(0, 0, w, h);
+  ctx.fillStyle = '#fff';
+  const size = Math.floor(Math.min(w, h) * 0.62);
+  ctx.font = `900 ${size}px "Segoe UI", system-ui, sans-serif`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('TF', w / 2, h / 2 + size * 0.04);
+}
+
+function sampleAsciiFromMask(maskCtx, w, h, cols, rows) {
+  const { data } = maskCtx.getImageData(0, 0, w, h);
+  const lines = [];
+  const cellW = w / cols;
+  const cellH = h / rows;
+  for (let row = 0; row < rows; row += 1) {
+    let line = '';
+    for (let col = 0; col < cols; col += 1) {
+      const sx = Math.min(w - 1, Math.floor((col + 0.5) * cellW));
+      const sy = Math.min(h - 1, Math.floor((row + 0.5) * cellH));
+      const i = (sy * w + sx) * 4;
+      const lum = data[i]; // white TF on black
+      const t = lum / 255;
+      const idx = Math.min(RAMP.length - 1, Math.floor(t * (RAMP.length - 1)));
+      line += RAMP[idx];
+    }
+    lines.push(line);
+  }
+  return lines;
+}
+
+/** Machined TF mark — ASCII ramp from vector mask, static when reduced motion. */
 export default function AsciiRender({ className = '' }) {
-  const ref = useRef(null);
-  const reduced = useReducedMotion();
-  const active = useMotionActive(ref, !reduced);
+  const wrapRef = useRef(null);
   const canvasRef = useRef(null);
+  const reduced = useReducedMotion();
+  const active = useMotionActive(wrapRef, !reduced);
 
   useEffect(() => {
-    const wrap = ref.current;
+    const wrap = wrapRef.current;
     const canvas = canvasRef.current;
     if (!wrap || !canvas) return undefined;
     const ctx = canvas.getContext('2d');
+    const mask = document.createElement('canvas');
+    const mctx = mask.getContext('2d');
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
 
-    const resize = () => {
+    const layout = () => {
       const { width, height } = wrap.getBoundingClientRect();
-      canvas.width = Math.max(1, Math.floor(width * dpr));
-      canvas.height = Math.max(1, Math.floor(height * dpr));
-      canvas.style.width = `${width}px`;
-      canvas.style.height = `${height}px`;
+      const w = Math.max(1, Math.floor(width));
+      const h = Math.max(1, Math.floor(height));
+      canvas.width = Math.floor(w * dpr);
+      canvas.height = Math.floor(h * dpr);
+      canvas.style.width = `${w}px`;
+      canvas.style.height = `${h}px`;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      mask.width = Math.max(64, Math.floor(w * 0.5));
+      mask.height = Math.max(64, Math.floor(h * 0.85));
+      drawMaskTF(mctx, mask.width, mask.height);
+      const cols = Math.max(28, Math.floor(w / 7));
+      const rows = Math.max(10, Math.floor(h / 9));
+      return { w, h, cols, rows };
     };
-    resize();
-    const ro = new ResizeObserver(resize);
+
+    let geom = layout();
+    const ro = new ResizeObserver(() => {
+      geom = layout();
+    });
     ro.observe(wrap);
 
     let raf = 0;
-    const lines = TF_ASCII.split('\n');
+    const start = performance.now();
 
-    const draw = (t) => {
-      if (!active) {
+    const draw = (now) => {
+      if (!active && !reduced) {
         raf = requestAnimationFrame(draw);
         return;
       }
-      const w = canvas.clientWidth;
-      const h = canvas.clientHeight;
+      const { w, h, cols, rows } = geom;
+      const lines = sampleAsciiFromMask(mctx, mask.width, mask.height, cols, rows);
       ctx.clearRect(0, 0, w, h);
-      const lh = Math.min(14, Math.floor(h / (lines.length + 1)));
+      const lh = Math.max(8, Math.floor(h / (rows + 1)));
       const font = `${lh}px "Cascadia Mono", Consolas, monospace`;
       ctx.font = font;
-      ctx.fillStyle = 'rgba(232, 134, 58, 0.92)';
-      ctx.shadowColor = 'rgba(232, 134, 58, 0.45)';
-      ctx.shadowBlur = 8;
-      const progress = reduced ? 1 : (t % 2200) / 2200;
-      const reveal = Math.floor(progress * lines.length);
+      ctx.textBaseline = 'top';
+      const reveal = reduced
+        ? lines.length
+        : Math.max(1, Math.floor(((now - start) % 2400) / 2400) * lines.length);
       lines.forEach((line, i) => {
-        if (i > reveal) return;
-        ctx.fillText(line, 12, 20 + i * (lh + 2));
+        if (i >= reveal) return;
+        for (let c = 0; c < line.length; c += 1) {
+          const ch = line[c];
+          if (ch === ' ') continue;
+          const lum = RAMP.indexOf(ch) / (RAMP.length - 1);
+          const alpha = 0.35 + lum * 0.65;
+          ctx.fillStyle = `rgba(232, 134, 58, ${alpha})`;
+          if (lum > 0.55) {
+            ctx.shadowColor = 'rgba(255, 155, 74, 0.35)';
+            ctx.shadowBlur = 6;
+          } else {
+            ctx.shadowBlur = 0;
+          }
+          ctx.fillText(ch, 8 + c * (lh * 0.58), 6 + i * (lh + 1));
+        }
       });
+      ctx.shadowBlur = 0;
       if (!reduced) {
-        const y = 18 + reveal * (lh + 2);
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.15)';
-        ctx.fillRect(8, y, w - 16, 2);
+        const scanY = 6 + reveal * (lh + 1);
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.12)';
+        ctx.fillRect(4, scanY, w - 8, 2);
       }
       raf = requestAnimationFrame(draw);
     };
@@ -74,9 +127,9 @@ export default function AsciiRender({ className = '' }) {
   }, [active, reduced]);
 
   return (
-    <div ref={ref} className={`ascii-render ${className}`.trim()}>
-      <canvas ref={canvasRef} className="ascii-render-canvas" />
-      {reduced ? <pre className="ascii-render-fallback" aria-hidden="true">{TF_ASCII}</pre> : null}
+    <div ref={wrapRef} className={`ascii-render ${className}`.trim()}>
+      <canvas ref={canvasRef} className="ascii-render-canvas" aria-hidden="true" />
+      <span className="sr-only">TF</span>
     </div>
   );
 }

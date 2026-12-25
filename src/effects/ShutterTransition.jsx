@@ -3,14 +3,9 @@ import { useReducedMotion } from './motion.js';
 
 export default function ShutterTransition({ viewKey, children, className = '' }) {
   const reduced = useReducedMotion();
-  const [rendered, setRendered] = useState(children);
   const [phase, setPhase] = useState('open');
   const first = useRef(true);
   const prevKey = useRef(viewKey);
-
-  useEffect(() => {
-    setRendered(children);
-  }, [children]);
 
   useEffect(() => {
     if (prevKey.current === viewKey) return;
@@ -18,12 +13,12 @@ export default function ShutterTransition({ viewKey, children, className = '' })
 
     if (reduced) {
       setPhase('open');
-      return;
+      return undefined;
     }
     if (first.current) {
       first.current = false;
       setPhase('open');
-      return;
+      return undefined;
     }
     setPhase('closing');
     const t1 = setTimeout(() => setPhase('opening'), 180);
@@ -38,7 +33,7 @@ export default function ShutterTransition({ viewKey, children, className = '' })
     <div className={`shutter-wrap ${className} shutter-${phase}`.trim()} data-view={viewKey}>
       <div className="shutter-panel shutter-top" aria-hidden="true" />
       <div className="shutter-panel shutter-bottom" aria-hidden="true" />
-      <div className="shutter-content">{rendered}</div>
+      <div className="shutter-content">{children}</div>
     </div>
   );
 }

@@ -141,8 +141,21 @@ async function startFromOnboarding(page) {
   await page.getByRole('button', { name: /Start learning|Empezar a aprender/i }).click();
 }
 
+async function assertLessonFastTyping(page, text) {
+  const input = page.locator('.practice-card input').first();
+  await input.waitFor({ state: 'visible', timeout: 10000 });
+  await input.fill('');
+  await input.click();
+  await page.keyboard.type(text, { delay: 0 });
+  const value = await input.inputValue();
+  if (value !== text) {
+    throw new Error(`Lesson lab fast typing lost characters: expected "${text}", got "${value}"`);
+  }
+}
+
 async function completeLessonEitherOrder(page) {
   await page.getByRole('heading', { name: LESSON_HEADING }).waitFor({ timeout: 15000 });
+  await assertLessonFastTyping(page, 'whoami');
 
   async function runPractice() {
     const input = page.locator('.practice-card input').first();

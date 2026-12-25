@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 
-export default function RubberStamp({ show, text, onDone }) {
+export default function RubberStamp({ show, text, variant = 'mission', onDone }) {
   useEffect(() => {
     if (!show) return undefined;
     const t = setTimeout(() => onDone?.(), 1600);
@@ -10,8 +10,11 @@ export default function RubberStamp({ show, text, onDone }) {
   if (!show) return null;
 
   return (
-    <div className="rubber-stamp-overlay" aria-hidden="true">
-      <div className="rubber-stamp">{text}</div>
+    <div
+      className={`rubber-stamp-overlay rubber-stamp-overlay--${variant}`}
+      aria-hidden="true"
+    >
+      <div className={`rubber-stamp rubber-stamp--${variant}`}>{text}</div>
     </div>
   );
 }

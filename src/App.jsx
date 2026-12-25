@@ -78,7 +78,7 @@ export default function App() {
     () => !(bootSeenThisSession() || (typeof window !== 'undefined' && window.__TF_SMOKE__)),
   );
   const [tickets, setTickets] = useState([]);
-  const [stamp, setStamp] = useState({ show: false, text: '' });
+  const [stamp, setStamp] = useState({ show: false, text: '', variant: 'mission' });
 
   const X = STR[lang];
   const trackLessons = useMemo(() => lessonsForTrack(trackId), [trackId]);
@@ -624,7 +624,7 @@ export default function App() {
     });
     items.push({
       id: 'gym',
-      num: '08',
+      num: String(3 + liveTools.length).padStart(2, '0'),
       label: lang === 'en' ? 'Gym' : 'Gym',
       active: surface === 'gym',
       action: enterGym,
@@ -724,7 +724,7 @@ export default function App() {
             </div>
             <div className="hub-quick">
               {!quickDone && nextQuickLesson ? (
-                <button type="button" className="btn primary snap-focus" onClick={jumpToQuickStep}>
+                <button type="button" className="btn primary liquid-cta snap-focus" onClick={jumpToQuickStep}>
                   {nextQuickIndex === 0 ? X.quickStart : X.quickContinue} — {nextQuickLesson.title[lang]}
                 </button>
               ) : (
@@ -840,6 +840,7 @@ export default function App() {
               onMissionWin={() =>
                 setStamp({
                   show: true,
+                  variant: 'mission',
                   text: lang === 'en' ? 'MISSION CLEAR' : 'MISIÓN OK',
                 })
               }
@@ -855,6 +856,7 @@ export default function App() {
               onPass={({ pct }) =>
                 setStamp({
                   show: true,
+                  variant: 'pass',
                   text: lang === 'en' ? `PASS ${pct}%` : `APTO ${pct}%`,
                 })
               }
@@ -1117,11 +1119,12 @@ export default function App() {
       <RubberStamp
         show={stamp.show}
         text={stamp.text}
-        onDone={() => setStamp({ show: false, text: '' })}
+        variant={stamp.variant}
+        onDone={() => setStamp({ show: false, text: '', variant: 'mission' })}
       />
       <div
         ref={appShellRef}
-        className={`app-shell titan-shell${surface === 'gym' ? '' : ' with-nav-rail'}`}
+        className={`app-shell titan-shell titan-surface-${surface}${surface === 'gym' ? '' : ' with-nav-rail'}`}
       >
         {surface !== 'gym' ? <NavRail items={navItems} onSelect={onNavSelect} /> : null}
         <ShutterTransition viewKey={viewKey} className="titan-stage">
@@ -1140,9 +1143,9 @@ export default function App() {
           >
             <div className="onboard-logo" aria-hidden="true">
               <svg viewBox="0 0 64 64" fill="none">
-                <path d="M10 13h44v38H10z" stroke="#67f52f" strokeWidth="3" />
+                <path d="M10 13h44v38H10z" stroke="#E8863A" strokeWidth="3" />
                 <path d="M18 23l10 9-10 9" stroke="#d9e2dc" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
-                <path d="M34 42h12" stroke="#67f52f" strokeWidth="5" strokeLinecap="round" />
+                <path d="M34 42h12" stroke="#E8863A" strokeWidth="5" strokeLinecap="round" />
               </svg>
             </div>
             <span className="eyebrow">ENGLISH · ESPAÑOL</span>
@@ -1170,7 +1173,7 @@ export default function App() {
                 </button>
               ))}
             </div>
-            <button type="button" className="btn primary start snap-focus" onClick={finishOnboard}>
+            <button type="button" className="btn primary liquid-cta start snap-focus" onClick={finishOnboard}>
               {STR[onboardLang].start} →
             </button>
             <small className="privacy-line">✓ {STR[onboardLang].noAccount}</small>

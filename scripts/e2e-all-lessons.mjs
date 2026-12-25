@@ -208,10 +208,11 @@ async function runLessonPractice(page, lesson, cmd) {
 }
 
 async function runCapstone(page, lessonId, commands) {
+  await page.locator('.practice-card .dim-line').first().waitFor({ timeout: 15000 });
   for (let i = 0; i < commands.length; i += 1) {
     const cmd = commands[i];
     if (!cmd) continue;
-    const stepLine = page.locator('.practice-card .dim-line');
+    const stepLine = page.locator('.practice-card .dim-line').first();
     const stepBefore = (await stepLine.textContent().catch(() => '')) || '';
     await runPracticeInput(page, cmd);
     const last = i >= commands.length - 1;

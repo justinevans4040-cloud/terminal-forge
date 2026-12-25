@@ -753,8 +753,45 @@ export default function App() {
       return;
     }
     if (/^nano(\s|$)/i.test(command.trim())) {
+      const stages = lesson.practice?.fadedStages;
+      const stage = stages?.length ? stages[Math.min(fadedStage, stages.length - 1)] : null;
+      const accept = stage?.accept ?? lesson.practice.accept;
+      result = matchCommand(command, accept, lang, { lesson });
+      if (!result.ok) {
+        let note = result.note || X.try;
+        const diag = lesson.practice?.diagnostic;
+        if (Array.isArray(diag)) {
+          for (const d of diag) {
+            try {
+              if (new RegExp(d.wrongPattern, 'i').test(command)) {
+                note = d.feedback?.[lang] || d.feedback?.en || note;
+                break;
+              }
+            } catch {
+              /* invalid pattern */
+            }
+          }
+        }
+        setOutput(note);
+        setStatus(X.try);
+        setPracticeOk(false);
+        return;
+      }
+      const moreFaded = stages && fadedStage < stages.length - 1;
+      if (moreFaded) {
+        setFadedStage((s) => s + 1);
+        setPracticeOk(false);
+        setStatus(
+          lang === 'en' ? 'Good — now try without the scaffold.' : 'Bien — ahora sin la guía.',
+        );
+        return;
+      }
       setNanoOpen(true);
-      setStatus(lang === 'en' ? 'Nano editor open — edit, then save (Ctrl+O) or exit (Ctrl+X).' : 'Editor nano abierto — edita, guarda (Ctrl+O) o sal (Ctrl+X).');
+      setStatus(
+        lang === 'en'
+          ? 'Nano editor open — edit, then save (Ctrl+O) or exit (Ctrl+X).'
+          : 'Editor nano abierto — edita, guarda (Ctrl+O) o sal (Ctrl+X).',
+      );
       return;
     }
     const stages = lesson.practice?.fadedStages;
@@ -1663,9 +1700,12 @@ export default function App() {
               className="btn primary"
               onClick={() => {
                 setNanoOpen(false);
-                setOutput(nanoDraft);
+                setOutput(
+                  (lesson?.practice?.output || nanoDraft) +
+                    (lang === 'en' ? '\n\n(file saved in lab)' : '\n\n(archivo guardado en el lab)'),
+                );
                 setPracticeOk(true);
-                setStatus(lang === 'en' ? 'File saved (simulated).' : 'Archivo guardado (simulado).');
+                setStatus(X.correct);
               }}
             >
               {lang === 'en' ? 'Save (Ctrl+O)' : 'Guardar (Ctrl+O)'}

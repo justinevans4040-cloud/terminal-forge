@@ -477,6 +477,14 @@ function runSimple(session, tokens, lang, io) {
     io.stdout += msg(lang, 'All packages updated.\n', 'Todos los paquetes actualizados.\n');
     return 0;
   }
+  if (cmd === 'ping') {
+    io.stdout += msg(
+      lang,
+      'PING 1.1.1.1 (1.1.1.1): 56 data bytes\n64 bytes from 1.1.1.1: icmp_seq=1 ttl=57 time=12.3 ms\n',
+      'PING 1.1.1.1 (1.1.1.1): 56 bytes de datos\n64 bytes desde 1.1.1.1: icmp_seq=1 ttl=57 tiempo=12.3 ms\n',
+    );
+    return 0;
+  }
   if (low === 'apt' || low === 'apt-get') {
     const sub = args[0];
     if (sub === 'update') {

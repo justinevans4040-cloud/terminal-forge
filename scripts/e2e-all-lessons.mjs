@@ -8,7 +8,7 @@ import net from 'node:net';
 import { LESSONS, TRACKS } from '../src/data/curriculum.js';
 import { ALL_MISSIONS } from '../src/data/missions/index.js';
 import { primaryTaughtCommand } from '../src/utils/taughtCommand.js';
-import { CAPSTONE_LABS } from '../src/data/capstoneLabs.js';
+import { CAPSTONE_LABS, capstoneStepCommandsForLesson } from '../src/data/capstoneLabs.js';
 import { lessonUsesShell } from '../src/data/lessonLabs.js';
 
 const HOST = '127.0.0.1';
@@ -26,15 +26,8 @@ function primaryAccept(lesson) {
   }
 }
 
-function capstoneStepCommands(lessonId) {
-  const lab = CAPSTONE_LABS[lessonId];
-  if (!lab?.steps?.length) return [];
-  return lab.steps.map((step) => {
-    if (step.goal?.commandOneOf?.[0]) return step.goal.commandOneOf[0];
-    const en = step.prompt?.en || '';
-    const m = en.match(/:\s*([A-Za-z][^\s]+(?:\s+[^\s]+)*)\s*$/);
-    return m?.[1] || primaryAccept({ practice: { accept: [] }, example: '' });
-  });
+function lessonUsesNano(cmd) {
+  return cmd && /^nano(\s|$)/i.test(cmd.trim());
 }
 
 async function getPort() {
@@ -162,7 +155,24 @@ async function expectPracticeFailure(page) {
     .waitFor({ timeout: 12000 });
 }
 
+async function runNanoLessonPractice(page, cmd) {
+  await runPracticeInput(page, cmd);
+  const good = page.locator('.practice-card .status').filter({ hasText: /Good —|Bien —/i });
+  if (await good.isVisible({ timeout: 4000 }).catch(() => false)) {
+    await runPracticeInput(page, cmd);
+  }
+  const save = page.getByRole('button', { name: /Save \(Ctrl\+O\)|Guardar \(Ctrl\+O\)/i });
+  if (await save.isVisible({ timeout: 5000 }).catch(() => false)) {
+    await save.click();
+  }
+  await expectPracticeSuccess(page);
+}
+
 async function runLessonPractice(page, lesson, cmd) {
+  if (lessonUsesNano(cmd)) {
+    await runNanoLessonPractice(page, cmd);
+    return;
+  }
   const stages = lesson.practice?.fadedStages;
   // Faded stages apply to string-mode practice only; shell labs grade in one shot.
   const count =
@@ -219,7 +229,7 @@ async function main() {
           await runPracticeInput(page, '__terminal_forge_wrong__');
           await expectPracticeFailure(page);
           await seedLesson(page, lesson, lang);
-          const steps = capstoneStepCommands(lesson.id);
+          const steps = capstoneStepCommandsForLesson(lesson.id);
           if (steps.length) {
             await runCapstone(page, lesson.id, steps);
           } else {

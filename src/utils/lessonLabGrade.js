@@ -93,7 +93,8 @@ export function gradeLessonPractice(session, line, shellResult, lesson, lab, lan
   }
 
   if (goal) {
-    if (!goal.allowAnyCommand) {
+    const capstoneSteps = lab?.steps?.length > 1;
+    if (!goal.allowAnyCommand && !capstoneSteps) {
       const m = matchCommand(line, lesson.practice.accept, lang, { lesson });
       if (!m.ok) return fail(lang, m.note || '');
       return {

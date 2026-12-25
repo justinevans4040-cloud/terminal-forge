@@ -8,6 +8,7 @@ import { matchCommand } from '../src/utils/commands.js';
 import { ALL_MISSIONS } from '../src/data/missions/index.js';
 import { createLabSession, runLabCommand } from '../src/lab/shell.js';
 import { primaryTaughtCommand } from '../src/utils/taughtCommand.js';
+import { CAPSTONE_LABS, capstoneStepRunCommand } from '../src/data/capstoneLabs.js';
 
 test('every lesson taught answer passes grading', async (t) => {
   for (const lesson of LESSONS) {
@@ -54,6 +55,28 @@ test('every lesson taught answer passes grading', async (t) => {
         assert.equal(bad.ok, false, `${lesson.id} wrong command string fail`);
       }
     });
+  }
+});
+
+test('capstone steps grade with their run command', () => {
+  for (const lesson of LESSONS) {
+    const lab = getLessonLab(lesson.id);
+    if (!CAPSTONE_LABS[lesson.id]?.steps?.length) continue;
+    for (const step of lab.steps) {
+      const cmd = capstoneStepRunCommand(step);
+      assert.ok(cmd, `${lesson.id} step needs run command`);
+      const session = createLessonLabSession({
+        fs: lab.fs,
+        cwd: step.cwd ?? lab.cwd,
+        home: lab.home || '/home/justi',
+        env: lab.env,
+        gitSeed: step.gitSeed ?? lab.gitSeed,
+      });
+      const gradingLab = { ...lab, goal: step.goal };
+      const shellResult = runLessonLabCommand(session, cmd, 'en');
+      const graded = gradeLessonPractice(session, cmd, shellResult, lesson, gradingLab, 'en');
+      assert.equal(graded.ok, true, `${lesson.id} capstone cmd ${cmd}: ${graded.note || shellResult.stdout}`);
+    }
   }
 });
 

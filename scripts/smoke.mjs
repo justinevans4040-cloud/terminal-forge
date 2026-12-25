@@ -143,14 +143,25 @@ async function completeLessonEitherOrder(page) {
   }
 
   async function passCheck() {
-    const choices = page.locator('.lesson-apply .choice, .card .choice');
+    const choices = page.locator('.lesson-apply .choices button.choice');
+    await choices.first().waitFor({ state: 'visible', timeout: 10000 });
     const count = await choices.count();
+    if (!count) throw new Error('No knowledge-check choices found');
+    const passMsg = page.locator('.lesson-apply .check-msg');
     for (let i = 0; i < count; i += 1) {
+      // eslint-disable-next-line no-await-in-loop
+      await choices.nth(i).scrollIntoViewIfNeeded();
       // eslint-disable-next-line no-await-in-loop
       await choices.nth(i).click();
       // eslint-disable-next-line no-await-in-loop
-      const msg = await page.locator('.check-msg').innerText().catch(() => '');
-      if (/knowledge check passed|comprobación superada/i.test(msg)) return;
+      try {
+        await passMsg.filter({ hasText: /knowledge check passed|comprobación superada/i }).waitFor({
+          timeout: 3000,
+        });
+        return;
+      } catch {
+        /* try next choice */
+      }
     }
     throw new Error('Could not pass knowledge check');
   }
@@ -271,6 +282,7 @@ const MODE_PLAYERS = {
 async function runBrowserChecks(baseUrl) {
   const browser = await chromium.launch({ headless: true });
   const page = await browser.newPage();
+  try {
   await armBootSkip(page);
 
   await page.goto(baseUrl, { waitUntil: 'domcontentloaded' });
@@ -355,8 +367,12 @@ async function runBrowserChecks(baseUrl) {
   await page.reload({ waitUntil: 'domcontentloaded' });
   await skipBootOverlay(page);
   await page.getByRole('heading', { name: LESSON_HEADING }).waitFor({ timeout: 10000 });
-
-  await browser.close();
+  } finally {
+    await Promise.race([
+      browser.close(),
+      new Promise((_, rej) => setTimeout(() => rej(new Error('browser.close timeout')), 8000)),
+    ]).catch(() => browser.close());
+  }
 }
 
 async function main() {

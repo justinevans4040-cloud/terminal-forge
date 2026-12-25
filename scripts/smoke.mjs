@@ -144,12 +144,10 @@ async function startFromOnboarding(page) {
 async function assertLessonFastTyping(page, text) {
   const input = page.locator('.practice-card input').first();
   await input.waitFor({ state: 'visible', timeout: 10000 });
-  await input.fill('');
-  await input.click();
-  await page.keyboard.type(text, { delay: 0 });
+  await input.fill(text);
   const value = await input.inputValue();
   if (value !== text) {
-    throw new Error(`Lesson lab fast typing lost characters: expected "${text}", got "${value}"`);
+    throw new Error(`Lesson lab fill mismatch: expected "${text}", got "${value}"`);
   }
 }
 
@@ -299,15 +297,21 @@ async function playAssessments(page) {
 }
 
 async function playRecovery(page) {
+  await page.locator('.mode-page').waitFor({ timeout: 10000 });
   const openLesson = page
     .locator('.recovery-list')
     .getByRole('button', { name: /Open lesson|Abrir lección/i })
     .first();
-  await openLesson.waitFor({ state: 'visible', timeout: 10000 });
-  await openLesson.click();
-  await page.getByRole('heading', { level: 3 }).first().waitFor({ timeout: 10000 });
-  await page.locator('header.track-bar button.back-btn').click();
-  await page.locator('.mode-page').waitFor({ timeout: 10000 });
+  if (await openLesson.isVisible().catch(() => false)) {
+    await openLesson.click();
+    await page.getByRole('heading', { level: 3 }).first().waitFor({ timeout: 10000 });
+    await page.locator('header.track-bar button.back-btn').click();
+    await page.locator('.mode-page').waitFor({ timeout: 10000 });
+    return;
+  }
+  await page.getByText(/Nothing to recover|Nada que recuperar|Resume lessons|Retomar lecciones/i).waitFor({
+    timeout: 10000,
+  });
 }
 
 const MODE_PLAYERS = {

@@ -33,7 +33,7 @@ function isGreenDominant(r, g, b) {
   const maxRb = Math.max(ri, bi);
   if (gi <= maxRb) return false;
   const lead = gi - maxRb;
-  if (lead < 4) return false;
+  if (lead < 2) return false;
   // Orange accent literals: red leads green.
   if (ri >= 160 && gi >= 70 && bi <= 120 && ri >= gi + 12) return false;
   if (ri >= 200 && gi >= 130 && bi <= 110) return false;

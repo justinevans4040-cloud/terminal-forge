@@ -76,7 +76,7 @@ button {
   gap: 16px;
   padding: 16px 22px;
   border-bottom: 1px solid var(--line);
-  background: rgba(7, 11, 8, 0.96);
+  background: rgba(8, 10, 12, 0.96);
   position: sticky;
   top: 0;
   z-index: 20;
@@ -381,7 +381,7 @@ button {
   gap: 16px;
   padding: 14px 20px;
   border-bottom: 1px solid var(--line);
-  background: rgba(7, 11, 8, 0.96);
+  background: rgba(8, 10, 12, 0.96);
   position: sticky;
   top: 0;
   z-index: 20;
@@ -521,7 +521,7 @@ button {
   overflow: auto;
   border: 1px solid var(--line);
   border-radius: 14px 14px 0 0;
-  background: #020403;
+  background: var(--void);
   padding: 14px;
   font-family: var(--mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace);
   font-size: 13px;
@@ -613,7 +613,7 @@ button {
 .side {
   padding: 24px 18px;
   border-right: 1px solid var(--line);
-  background: rgba(7, 11, 8, 0.94);
+  background: rgba(8, 10, 12, 0.94);
   backdrop-filter: blur(14px);
   position: sticky;
   top: 0;
@@ -931,7 +931,7 @@ h1 {
   max-width: 88px;
   padding: 6px;
   border-radius: 10px;
-  background: #020403;
+  background: var(--void);
   border: 1px solid var(--line);
   color: var(--green);
   font-family: var(--mono);
@@ -1254,7 +1254,7 @@ h1 {
   padding: 14px;
   border: 1px solid var(--line);
   border-radius: 14px;
-  background: #070b08;
+  background: var(--well);
 }
 
 .card h4 {
@@ -1321,7 +1321,7 @@ pre.code {
   min-height: 0;
   padding: 10px;
   border-radius: 10px;
-  background: #020403;
+  background: var(--void);
   border: 1px solid var(--line);
   color: var(--text);
 }
@@ -1414,7 +1414,7 @@ main {
   padding: 22px;
   border: 1px solid var(--line);
   border-radius: 22px;
-  background: linear-gradient(135deg, var(--panel), #080c09);
+  background: linear-gradient(135deg, var(--panel), var(--void));
   box-shadow: var(--shadow);
 }
 
@@ -1612,7 +1612,7 @@ main {
   border: 1px solid var(--line);
   border-radius: 16px;
   overflow: hidden;
-  background: #020403;
+  background: var(--void);
 }
 
 .termbar {
@@ -1726,7 +1726,7 @@ pre {
   display: grid;
   place-items: center;
   padding: 20px;
-  background: rgba(2, 4, 3, 0.88);
+  background: rgba(8, 10, 12, 0.88);
   backdrop-filter: blur(10px);
 }
 

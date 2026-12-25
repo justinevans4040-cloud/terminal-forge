@@ -73,7 +73,7 @@ async function main() {
   await page.locator('.practice-card').scrollIntoViewIfNeeded();
   await shot(page, '04-lesson-lab.png');
 
-  await page.getByRole('button', { name: /All disciplines|Home/i }).first().click();
+  await page.locator('header.track-bar button.back-btn').click();
   await page.getByRole('heading', { name: /Choose a discipline/i }).waitFor({ timeout: 10000 });
 
   const tools = ['Challenges', 'Troubleshooting', 'Projects', 'Assessments', 'Recovery'];

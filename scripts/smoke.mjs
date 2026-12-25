@@ -147,6 +147,7 @@ async function completeLessonEitherOrder(page) {
     await choices.first().waitFor({ state: 'visible', timeout: 10000 });
     const count = await choices.count();
     if (!count) throw new Error('No knowledge-check choices found');
+    const passedRe = /knowledge check passed|check passed|comprobación superada/i;
     const passMsg = page.locator('.lesson-apply .check-msg');
     for (let i = 0; i < count; i += 1) {
       // eslint-disable-next-line no-await-in-loop
@@ -155,7 +156,7 @@ async function completeLessonEitherOrder(page) {
       await choices.nth(i).click();
       // eslint-disable-next-line no-await-in-loop
       try {
-        await passMsg.filter({ hasText: /knowledge check passed|comprobación superada/i }).waitFor({
+        await passMsg.filter({ hasText: passedRe }).waitFor({
           timeout: 3000,
         });
         return;

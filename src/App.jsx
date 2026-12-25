@@ -326,7 +326,6 @@ export default function App() {
     );
     setStatus(completed.has(lesson.id) ? X.completed : '');
     setHintOpen(false);
-    setShowTarget(false);
     setPracticeOk(completed.has(lesson.id));
     setCheckChoice(null);
     setCheckMsg(checks.has(lesson.id) ? (lang === 'en' ? 'Check passed.' : 'Comprobación superada.') : '');

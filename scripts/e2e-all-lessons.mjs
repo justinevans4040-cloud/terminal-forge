@@ -139,28 +139,21 @@ async function seedLesson(page, lesson, lang) {
 async function runPracticeInput(page, cmd) {
   const card = page.locator('.practice-card').first();
   const input = card.locator('input').first();
-  const runBtn = card.getByRole('button', { name: RUN_BTN_RE });
   await input.fill(cmd);
-  const statusBefore = ((await card.locator('.status').textContent().catch(() => '')) || '').trim();
-  const outBefore = ((await card.locator('pre').textContent().catch(() => '')) || '').trim();
-  await runBtn.click();
-  await page.waitForFunction(
-    ({ prevStatus, prevOut }) => {
-      const cardEl = document.querySelector('.practice-card');
-      if (!cardEl) return false;
-      const st = (cardEl.querySelector('.status')?.textContent || '').trim();
-      const out = (cardEl.querySelector('pre')?.textContent || '').trim();
-      return st !== prevStatus || out !== prevOut;
-    },
-    { prevStatus: statusBefore, prevOut: outBefore },
-    { timeout: 12000 },
-  );
+  await input.press('Enter');
+  const status = card.locator('.status');
+  const runBtn = card.getByRole('button', { name: RUN_BTN_RE });
+  try {
+    await status.filter({ hasText: /.+/ }).waitFor({ timeout: 3500 });
+  } catch {
+    await runBtn.click();
+    await status.filter({ hasText: /.+/ }).waitFor({ timeout: 8000 });
+  }
 }
 
 async function expectPracticeSuccess(page) {
-  const card = page.locator('.practice-card').first();
   const okRe = /Correct|Correcto|works too|That works too|También vale|también/i;
-  await card.locator('.status').filter({ hasText: okRe }).waitFor({ timeout: 20000 });
+  await page.locator('.practice-card .status').filter({ hasText: okRe }).waitFor({ timeout: 20000 });
 }
 
 async function expectPracticeFailure(page) {

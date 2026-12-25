@@ -12,7 +12,7 @@
     "preview": "vite preview",
     "test": "node --test test/**/*.test.js",
     "test:content": "node scripts/lint-content.mjs && node scripts/lint-reference.mjs",
-    "smoketest": "node scripts/verify-term-links.mjs && node scripts/lint-content.mjs && node scripts/smoke.mjs",
+    "smoketest": "node scripts/verify-term-links.mjs && node scripts/lint-content.mjs && node scripts/smoke-lab.mjs && node scripts/smoke.mjs",
     "smoketest:es": "node scripts/verify-term-links.mjs && node scripts/smoke.mjs --lang=es",
     "verify:links": "node scripts/verify-term-links.mjs",
     "electron:dev": "concurrently \"vite\" \"wait-on http://127.0.0.1:5174 && electron .\"",

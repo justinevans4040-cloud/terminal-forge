@@ -452,7 +452,8 @@ function cmdFind(session, args, lang, io) {
     } else if (a === '-type' && args[i + 1] === 'f') {
       i += 1;
     } else if (!a.startsWith('-') && pattern === null && i === 0) {
-      start = resolvePath(session.cwd, a, session.home);
+      const raw = expandVars(a, session.env, session.home);
+      start = resolvePath(session.cwd, raw, session.home);
     }
   }
   if (!pattern) {

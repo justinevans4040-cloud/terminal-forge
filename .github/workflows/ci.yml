@@ -45,6 +45,9 @@ jobs:
       - name: Content lint
         run: npm run test:content
 
+      - name: Mission lab smoke
+        run: node scripts/smoke-lab.mjs
+
       - name: Build
         run: npm run build
 

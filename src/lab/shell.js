@@ -123,6 +123,34 @@ export function runLabCommand(session, mission, line, lang = 'en') {
   const ok = result.exitCode === 0;
   if (mission) {
     markLocatedIfPath(session, mission, session.cwd);
+    if (mission.targetName && out.includes(mission.targetName)) {
+      session.flags.located = true;
+    }
+    if (mission.targetLostPath && out.includes(mission.targetLostPath)) {
+      session.flags.located = true;
+    }
+    const parts = raw.split(/\s+/);
+    const verb = (parts[0] || '').toLowerCase();
+    if (['cat', 'type', 'get-content', 'gc'].includes(verb) && parts[1]) {
+      const abs = resolvePath(session.cwd, parts[1], session.home);
+      markLocatedIfPath(session, mission, abs);
+      if (abs === mission.targetRestoredPath) {
+        const node = getNode(session.root, abs);
+        if (node && isFile(node) && String(node.content).includes(mission.contentMustInclude || '')) {
+          session.flags.verified = true;
+          session.flags.located = true;
+        }
+      }
+      if (abs === mission.targetLostPath) {
+        session.flags.located = true;
+      }
+    }
+    if (mission.targetRestoredPath && getNode(session.root, mission.targetRestoredPath)) {
+      const node = getNode(session.root, mission.targetRestoredPath);
+      if (node && isFile(node) && String(node.content).includes(mission.contentMustInclude || '')) {
+        session.flags.restored = true;
+      }
+    }
   }
   const won = mission ? afterCommand(session, mission, lang) : false;
   return { output: out, ok, won, prompt: result.prompt, exitCode: result.exitCode };

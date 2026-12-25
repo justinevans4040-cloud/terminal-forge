@@ -2,7 +2,12 @@
  * Prove the lost-brief mission is solvable via real FS state — not string matching.
  */
 import { LOST_BRIEF } from '../src/data/missions/lostBrief.js';
-import { WRONG_CWD } from '../src/data/missions/troubleshootPack.js';
+import {
+  WRONG_CWD,
+  BAD_REDIRECT,
+  PORT_CONFLICT,
+  MERGE_CONFLICT,
+} from '../src/data/missions/troubleshootPack.js';
 import { createLabSession, runLabCommand } from '../src/lab/shell.js';
 import { getNode, isFile } from '../src/lab/fsTree.js';
 
@@ -66,3 +71,28 @@ if (wcEarlyRes.won) {
 }
 
 console.log('OK wrong-cwd lab smoke');
+
+const cron = createLabSession(BAD_REDIRECT);
+runLabCommand(cron, BAD_REDIRECT, 'crontab -l', 'en');
+runLabCommand(cron, BAD_REDIRECT, 'cp inventory.json.bak inventory.json', 'en');
+if (!runLabCommand(cron, BAD_REDIRECT, 'cat inventory.json', 'en').won) {
+  console.error('FAIL: bad-redirect cron mission');
+  process.exit(1);
+}
+
+const port = createLabSession(PORT_CONFLICT);
+runLabCommand(port, PORT_CONFLICT, 'ss -tlnp', 'en');
+runLabCommand(port, PORT_CONFLICT, 'echo PORT=3000 > service.env', 'en');
+if (!runLabCommand(port, PORT_CONFLICT, 'cat service.env', 'en').won) {
+  console.error('FAIL: port-conflict mission');
+  process.exit(1);
+}
+
+const merge = createLabSession(MERGE_CONFLICT);
+runLabCommand(merge, MERGE_CONFLICT, 'printf "CLIENT_OK\\n" > README.md', 'en');
+if (!runLabCommand(merge, MERGE_CONFLICT, 'git commit -m "Resolve README"', 'en').won) {
+  console.error('FAIL: merge-conflict mission');
+  process.exit(1);
+}
+
+console.log('OK cron, port, merge mission smoke');

@@ -1,5 +1,7 @@
 const KEY = 'terminal-forge-state-v2';
 
+import { normalizeToolReturn } from './toolReturn.js';
+
 const VALID_MODES = new Set([
   'lessons',
   'symbols',
@@ -41,7 +43,7 @@ export function loadState() {
       userName: typeof parsed.userName === 'string' ? parsed.userName : '',
       mode,
       surface,
-      toolReturn: parsed.toolReturn === 'track' ? 'track' : 'hub',
+      toolReturn: normalizeToolReturn(parsed.toolReturn),
       definitionMode:
         parsed.definitionMode === 'light' || parsed.definitionMode === 'off'
           ? parsed.definitionMode

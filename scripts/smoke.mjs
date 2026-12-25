@@ -4,7 +4,18 @@ import net from 'node:net';
 
 const HOST = '127.0.0.1';
 const START_PORT = 4175;
-const TARGET_LANG = process.env.SMOKE_LANG === 'es' ? 'es' : 'en';
+
+const langArg = process.argv.find((a) => a.startsWith('--lang='));
+const TARGET_LANG =
+  langArg?.split('=')[1] === 'es' || process.env.SMOKE_LANG === 'es' ? 'es' : 'en';
+
+const TOOL_LABELS =
+  TARGET_LANG === 'es'
+    ? ['Desafíos', 'Diagnóstico', 'Proyectos', 'Evaluaciones', 'Recuperación']
+    : ['Challenges', 'Troubleshooting', 'Projects', 'Assessments', 'Recovery'];
+
+const LESSON_HEADING =
+  TARGET_LANG === 'es' ? 'Leer la línea que espera' : 'Reading the waiting line';
 
 function runCommand(commandLine, opts = {}) {
   return new Promise((resolve, reject) => {
@@ -63,10 +74,21 @@ function startPreview(port) {
   });
 }
 
-async function completeLessonEitherOrder(page, lessonHeading) {
-  await page
-    .getByRole('heading', { name: lessonHeading })
-    .waitFor({ timeout: 15000 });
+async function pickSpanishIfNeeded(page) {
+  if (TARGET_LANG !== 'es') return;
+  const esBtn = page.locator('.onboard-card').getByRole('button', { name: 'Español' });
+  if (await esBtn.isVisible().catch(() => false)) {
+    await esBtn.click();
+  }
+}
+
+async function startFromOnboarding(page) {
+  await pickSpanishIfNeeded(page);
+  await page.getByRole('button', { name: /Start learning|Empezar a aprender/i }).click();
+}
+
+async function completeLessonEitherOrder(page) {
+  await page.getByRole('heading', { name: LESSON_HEADING }).waitFor({ timeout: 15000 });
 
   async function runPractice() {
     const input = page.locator('.practice-card input').first();
@@ -93,18 +115,23 @@ async function completeLessonEitherOrder(page, lessonHeading) {
     await page.getByText(/Lesson completed|Lección completada/i).first().waitFor({ timeout: 10000 });
   }
 
-  // Order A: practice then check
   await runPractice();
   await passCheck();
   await markDone();
 
   await page.evaluate(() => localStorage.clear());
   await page.reload({ waitUntil: 'domcontentloaded' });
-  await page.getByRole('button', { name: /Start learning|Empezar a aprender/i }).click();
-  await page.getByRole('button', { name: /Start quick path|Iniciar ruta rápida/i }).click();
-  await page.getByRole('heading', { name: lessonHeading }).waitFor({ timeout: 15000 });
+  await startFromOnboarding(page);
+  await page
+    .getByRole('button', {
+      name:
+        TARGET_LANG === 'es'
+          ? /Iniciar ruta rápida|Continuar ruta rápida/i
+          : /Start quick path|Continue quick path/i,
+    })
+    .click();
+  await page.getByRole('heading', { name: LESSON_HEADING }).waitFor({ timeout: 15000 });
 
-  // Order B: check then practice
   await passCheck();
   await runPractice();
   await markDone();
@@ -119,17 +146,83 @@ async function openHubTool(page, exactName) {
   await page.locator('header.track-bar button.back-btn').waitFor({ timeout: 10000 });
 }
 
+async function playChallenges(page) {
+  const start = page.locator('.mode-panel').getByRole('button', { name: /→/ }).first();
+  await start.click();
+  const input = page.locator('.challenge-active input').first();
+  const runBtn = page.locator('.challenge-active .btn.primary');
+  const tries = ['whoami', 'pwd', 'date', 'ls', 'echo hello'];
+  for (const cmd of tries) {
+    // eslint-disable-next-line no-await-in-loop
+    await input.fill(cmd);
+    // eslint-disable-next-line no-await-in-loop
+    await runBtn.click();
+    // eslint-disable-next-line no-await-in-loop
+    const status = (await page.locator('.challenge-active .status').textContent()) || '';
+    if (/Correct|Correcto|siguiente|next/i.test(status)) return;
+  }
+  throw new Error('Challenges mode: could not score a drill');
+}
+
+async function playTroubleshooting(page) {
+  await page.locator('.mode-card-stack, .mode-card').first().getByRole('button').click();
+  await page.locator('.mission-lab-term input').waitFor({ timeout: 10000 });
+  await page.locator('.mission-lab-term input').fill('pwd');
+  await page.keyboard.press('Enter');
+  await page
+    .locator('.mission-objectives li.tab-shape.done, .mission-objectives li.done')
+    .first()
+    .waitFor({ timeout: 15000 });
+  await page.getByRole('button', { name: /←/ }).first().click();
+}
+
+async function playProjects(page) {
+  const input = page.locator('.mode-panel .prompt input').first();
+  await input.fill('mkdir notes');
+  await page.locator('.mode-panel .btn.primary').click();
+  await page.getByText(/Step complete|Paso completo/i).waitFor({ timeout: 10000 });
+}
+
+async function playAssessments(page) {
+  const count = await page.locator('.assessment-q').count();
+  for (let i = 0; i < count; i += 1) {
+    // eslint-disable-next-line no-await-in-loop
+    await page.locator('.assessment-q').nth(i).locator('.choice').first().click();
+  }
+  await page.locator('.mode-panel > .btn.primary').click();
+  await page.locator('.mode-panel h3').waitFor({ timeout: 10000 });
+}
+
+async function playRecovery(page) {
+  const openLesson = page
+    .locator('.recovery-list')
+    .getByRole('button', { name: /Open lesson|Abrir lección/i })
+    .first();
+  await openLesson.click();
+  await page.getByRole('heading', { level: 3 }).first().waitFor({ timeout: 10000 });
+  await page.locator('header.track-bar button.back-btn').click();
+  await page.locator('header.track-bar button.back-btn').waitFor({ timeout: 10000 });
+}
+
+const MODE_PLAYERS = {
+  Challenges: playChallenges,
+  Desafíos: playChallenges,
+  Troubleshooting: playTroubleshooting,
+  Diagnóstico: playTroubleshooting,
+  Projects: playProjects,
+  Proyectos: playProjects,
+  Assessments: playAssessments,
+  Evaluaciones: playAssessments,
+  Recovery: playRecovery,
+  Recuperación: playRecovery,
+};
+
 async function runBrowserChecks(baseUrl) {
   const browser = await chromium.launch({ headless: true });
   const page = await browser.newPage();
 
   await page.goto(baseUrl, { waitUntil: 'domcontentloaded' });
-
-  if (TARGET_LANG === 'es') {
-    await page.locator('.onboard-card').getByRole('button', { name: 'Español' }).click();
-  }
-
-  await page.getByRole('button', { name: /Start learning|Empezar a aprender/i }).click();
+  await startFromOnboarding(page);
   await page.getByRole('heading', { name: 'Terminal Forge' }).waitFor({ timeout: 10000 });
 
   if (TARGET_LANG === 'es') {
@@ -143,48 +236,52 @@ async function runBrowserChecks(baseUrl) {
   }
 
   const quickPathBtn = page.getByRole('button', {
-    name: TARGET_LANG === 'es' ? /Iniciar ruta rápida|Continuar ruta rápida/i : /Start quick path|Continue quick path/i,
+    name:
+      TARGET_LANG === 'es'
+        ? /Iniciar ruta rápida|Continuar ruta rápida/i
+        : /Start quick path|Continue quick path/i,
   });
   await quickPathBtn.click();
-
-  const lessonHeading = TARGET_LANG === 'es' ? 'Leer la línea que espera' : 'Reading the waiting line';
-  await completeLessonEitherOrder(page, lessonHeading);
+  await completeLessonEitherOrder(page);
 
   await page.evaluate(() => localStorage.clear());
   await page.reload({ waitUntil: 'domcontentloaded' });
-  await page.getByRole('button', { name: /Start learning|Empezar a aprender/i }).click();
+  await startFromOnboarding(page);
 
-  const toolLabels =
-    TARGET_LANG === 'es'
-      ? ['Desafíos', 'Diagnóstico', 'Proyectos', 'Evaluaciones', 'Recuperación']
-      : ['Challenges', 'Troubleshooting', 'Projects', 'Assessments', 'Recovery'];
-
-  for (const name of toolLabels) {
+  for (const name of TOOL_LABELS) {
+    const play = MODE_PLAYERS[name];
     // eslint-disable-next-line no-await-in-loop
     await openHubTool(page, name);
+    // eslint-disable-next-line no-await-in-loop
+    await play(page);
     // eslint-disable-next-line no-await-in-loop
     await goToolHome(page);
   }
 
-  await page.locator('.hub-tools').getByRole('button', {
-    name: TARGET_LANG === 'es' ? 'Referencia de comandos' : 'Command reference',
-    exact: true,
-  }).click();
+  await page
+    .locator('.hub-tools')
+    .getByRole('button', {
+      name: TARGET_LANG === 'es' ? 'Referencia de comandos' : 'Command reference',
+      exact: true,
+    })
+    .click();
   await page.locator('.reference-search').waitFor({ timeout: 10000 });
   await goToolHome(page);
 
-  await page.locator('.hub-tools').getByRole('button', {
-    name: TARGET_LANG === 'es' ? 'Índice de símbolos' : 'Symbol index',
-    exact: true,
-  }).click();
+  await page
+    .locator('.hub-tools')
+    .getByRole('button', {
+      name: TARGET_LANG === 'es' ? 'Índice de símbolos' : 'Symbol index',
+      exact: true,
+    })
+    .click();
   await page.locator('.symbol-search').first().waitFor({ timeout: 10000 });
   await goToolHome(page);
 
-  // Persistence: open track, reload, still on track
   await quickPathBtn.click();
-  await page.getByRole('heading', { name: lessonHeading }).waitFor({ timeout: 10000 });
+  await page.getByRole('heading', { name: LESSON_HEADING }).waitFor({ timeout: 10000 });
   await page.reload({ waitUntil: 'domcontentloaded' });
-  await page.getByRole('heading', { name: lessonHeading }).waitFor({ timeout: 10000 });
+  await page.getByRole('heading', { name: LESSON_HEADING }).waitFor({ timeout: 10000 });
 
   await browser.close();
 }
@@ -197,7 +294,7 @@ async function main() {
   try {
     await waitForPreview(baseUrl);
     await runBrowserChecks(baseUrl);
-    console.log('smoke ok');
+    console.log(`smoke ok (${TARGET_LANG})`);
   } finally {
     child.kill('SIGTERM');
   }

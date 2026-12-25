@@ -10,6 +10,7 @@ export default function ProjectsMode({ lang }) {
   const [stepIndex, setStepIndex] = useState(0);
   const [command, setCommand] = useState('');
   const [status, setStatus] = useState('');
+  const [hintOpen, setHintOpen] = useState(false);
   const [doneProjects, setDoneProjects] = useState(() => new Set());
 
   const project = GUIDED_PROJECTS.find((p) => p.id === projectId) || GUIDED_PROJECTS[0];
@@ -29,6 +30,7 @@ export default function ProjectsMode({ lang }) {
       }
       setStepIndex(next);
       setCommand('');
+      setHintOpen(false);
       setStatus(lang === 'en' ? 'Step complete.' : 'Paso completo.');
     } else {
       setStatus(result.note || (lang === 'en' ? 'Try again.' : 'Intenta de nuevo.'));
@@ -51,6 +53,7 @@ export default function ProjectsMode({ lang }) {
               setStepIndex(0);
               setCommand('');
               setStatus('');
+              setHintOpen(false);
             }}
           >
             {p.title[lang]}
@@ -82,12 +85,21 @@ export default function ProjectsMode({ lang }) {
               </div>
             </div>
             <div className="actions">
+              <button type="button" className="btn" onClick={() => setHintOpen((v) => !v)}>
+                {hintOpen
+                  ? lang === 'en'
+                    ? 'Hide hint'
+                    : 'Ocultar pista'
+                  : lang === 'en'
+                    ? 'Show hint'
+                    : 'Mostrar pista'}
+              </button>
               <button type="button" className="btn primary" onClick={submit}>
                 {lang === 'en' ? 'Run' : 'Ejecutar'}
               </button>
               <span className="status">{status}</span>
             </div>
-            <p className="hint-text">{step.hint[lang]}</p>
+            {hintOpen ? <p className="hint-text">{step.hint[lang]}</p> : null}
           </>
         )}
       </section>

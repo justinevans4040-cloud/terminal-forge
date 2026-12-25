@@ -77,13 +77,33 @@ body {
   --gy: 50%;
 }
 
-.pointer-glow::after {
+.pointer-glow:not(.reg-marks)::after {
   content: '';
   position: absolute;
   inset: 0;
   background: radial-gradient(circle at var(--gx) var(--gy), rgba(111, 212, 40, 0.12), transparent 55%);
   pointer-events: none;
   opacity: 0.9;
+  z-index: 0;
+}
+
+.reg-marks.pointer-glow {
+  background-image:
+    radial-gradient(circle at var(--gx) var(--gy), rgba(111, 212, 40, 0.12), transparent 55%),
+    linear-gradient(145deg, var(--panel-top), var(--panel));
+}
+
+.reg-marks.pointer-glow::after {
+  bottom: 8px;
+  right: 8px;
+  inset: auto;
+  width: 14px;
+  height: 14px;
+  border: 1px solid var(--green-dim);
+  border-left: none;
+  border-top: none;
+  background: none;
+  opacity: 0.55;
 }
 
 .dim-line {
@@ -148,39 +168,49 @@ body {
 .tab:focus-visible,
 .choice:focus-visible,
 input:focus-visible,
+select:focus-visible,
+.chip:focus-visible,
+.term-link:focus-visible,
+.linkish:focus-visible,
+.lang:focus-visible,
+.lang-pick:focus-visible,
+details.lesson-step > summary:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 2px;
+}
+
+.btn:focus-visible,
+.back-btn:focus-visible,
+.hub-tool:focus-visible,
+.tab:focus-visible,
+.choice:focus-visible,
+.chip:focus-visible,
+.lang-pick:focus-visible {
+  outline-offset: 3px;
+  box-shadow: inset 0 0 0 2px rgba(111, 212, 40, 0.35);
+}
+
+.hub-card.ff-plate:focus-visible,
+.btn.ff-plate:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--green), inset 0 0 0 5px rgba(111, 212, 40, 0.2);
+  outline-offset: 4px;
+}
+
+.tab:focus-visible {
+  outline-offset: 2px;
+  box-shadow: inset 0 0 0 2px var(--green);
+}
+
+input:focus-visible,
 select:focus-visible {
-  outline: none;
-  box-shadow: var(--focus-ring);
+  outline-offset: 1px;
+  box-shadow: inset 0 0 0 2px rgba(111, 212, 40, 0.45);
 }
 
-.snap-focus:focus-visible::before,
-.snap-focus:focus-visible::after,
-.btn:focus-visible::before,
-.btn:focus-visible::after,
-.hub-card:focus-visible::before,
-.hub-card:focus-visible::after {
-  content: '';
-  position: absolute;
-  width: 10px;
-  height: 10px;
-  border: 2px solid var(--green);
-  pointer-events: none;
-}
-
-.btn:focus-visible::before,
-.hub-card:focus-visible::before {
-  top: 4px;
-  left: 4px;
-  border-right: none;
-  border-bottom: none;
-}
-
-.btn:focus-visible::after,
-.hub-card:focus-visible::after {
-  bottom: 4px;
-  right: 4px;
-  border-left: none;
-  border-top: none;
+.onboard-card .btn:focus-visible,
+.onboard-card .lang-pick:focus-visible,
+.onboard-card input:focus-visible {
+  outline-offset: 3px;
 }
 
 .tab-shape.done::before {
@@ -275,6 +305,21 @@ select:focus-visible {
   grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
 }
 
+.mode-card-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 16px 18px;
+  text-align: left;
+}
+
+.mode-card-stack h3,
+.mode-card-stack p {
+  width: 100%;
+  margin: 0;
+}
+
 .hub-grid .hub-card {
   text-align: left;
 }
@@ -310,8 +355,12 @@ select:focus-visible {
     scroll-behavior: auto !important;
   }
 
-  .pointer-glow::after {
+  .pointer-glow:not(.reg-marks)::after {
     opacity: 0.35;
     background: none;
+  }
+
+  .reg-marks.pointer-glow {
+    background-image: linear-gradient(145deg, var(--panel-top), var(--panel));
   }
 }

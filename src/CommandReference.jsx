@@ -64,7 +64,8 @@ export default function CommandReference({ lang, X, onOpenLesson }) {
             className="symbol-search reference-search"
             value={q}
             onChange={(e) => setQ(e.target.value)}
-          aria-label={X.referenceSearch}
+            aria-label={X.referenceSearch}
+            placeholder={X.referenceSearch}
           />
           <div className="reference-list">
             {filtered.map((e) => (

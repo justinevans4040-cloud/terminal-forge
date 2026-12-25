@@ -23,9 +23,18 @@ jobs:
 
       - name: Placeholder grep (app code, excluding lesson bodies)
         run: |
-          ! rg -i 'todo|fixme|placeholder|coming soon|lorem|on the way|scaffold|building' src \
+          set -e
+          ! rg -i 'todo|fixme|coming soon|lorem|on the way|scaffold|building' src \
             --glob '!data/track*.js' \
             --glob '!data/missions/*'
+          hits=$(rg -i 'placeholder' src --glob '!data/track*.js' --glob '!data/missions/*' || true)
+          if [ -n "$hits" ]; then
+            bad=$(echo "$hits" | rg -v 'placeholder=' || true)
+            if [ -n "$bad" ]; then
+              echo "$bad"
+              exit 1
+            fi
+          fi
 
       - name: Build
         run: npm run build
@@ -33,8 +42,11 @@ jobs:
       - name: Install Playwright Chromium
         run: npx playwright install chromium --with-deps
 
-      - name: Smoke test
+      - name: Smoke test (English)
         run: npm run smoketest
+
+      - name: Smoke test (Spanish)
+        run: npm run smoketest:es
 
       - name: Capture after screenshots
         run: node scripts/capture-after-screens.mjs

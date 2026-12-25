@@ -1,4 +1,5 @@
-﻿import { useEffect, useMemo, useState } from 'react';
+﻿import { useEffect, useMemo, useRef, useState } from 'react';
+import { TOOL_SURFACE_MODES } from './utils/toolReturn.js';
 import { TRACKS, STR, LESSONS, lessonsForTrack, allLessons, LEARNING_MODES } from './data/curriculum.js';
 import { loadState, saveState } from './utils/storage.js';
 import { matchCommand } from './utils/commands.js';
@@ -59,6 +60,9 @@ export default function App() {
   const [checkChoice, setCheckChoice] = useState(null);
   const [checkMsg, setCheckMsg] = useState('');
   const [openTermKey, setOpenTermKey] = useState(null);
+  const appShellRef = useRef(null);
+  const onboardCardRef = useRef(null);
+  const preOnboardFocusRef = useRef(null);
 
   const X = STR[lang];
   const trackLessons = useMemo(() => lessonsForTrack(trackId), [trackId]);
@@ -121,7 +125,7 @@ export default function App() {
         setLessonId(saved.lessonId);
       }
       if (saved.symbolFocus) setSymbolFocus(saved.symbolFocus);
-      if (saved.toolReturn === 'track') setToolReturn('track');
+      if (saved.toolReturn) setToolReturn(saved.toolReturn);
       if (saved.surface === 'hub' || saved.surface === 'track' || saved.surface === 'tool' || saved.surface === 'gym') {
         setSurface(saved.surface);
       } else if (saved.mode === 'scenarios') {
@@ -136,6 +140,55 @@ export default function App() {
     }
     setReady(true);
   }, []);
+
+  useEffect(() => {
+    const shell = appShellRef.current;
+    if (!shell) return;
+    if (!onboarded) shell.setAttribute('inert', '');
+    else shell.removeAttribute('inert');
+  }, [onboarded, ready]);
+
+  useEffect(() => {
+    if (!ready || onboarded) return undefined;
+    preOnboardFocusRef.current = document.activeElement;
+    const card = onboardCardRef.current;
+    if (!card) return undefined;
+
+    const selector = 'button, input, select, textarea, [tabindex]:not([tabindex="-1"])';
+    const getFocusables = () => [...card.querySelectorAll(selector)].filter((el) => !el.disabled);
+
+    const focusFirst = () => {
+      const list = getFocusables();
+      list[0]?.focus();
+    };
+    focusFirst();
+
+    function onKeyDown(event) {
+      if (event.key !== 'Tab') return;
+      const list = getFocusables();
+      if (list.length === 0) return;
+      const first = list[0];
+      const last = list[list.length - 1];
+      if (event.shiftKey) {
+        if (document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        }
+      } else if (document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    }
+
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('keydown', onKeyDown);
+      const prev = preOnboardFocusRef.current;
+      if (prev && typeof prev.focus === 'function' && document.contains(prev)) {
+        prev.focus();
+      }
+    };
+  }, [ready, onboarded]);
 
   useEffect(() => {
     if (!ready) return;
@@ -263,6 +316,7 @@ export default function App() {
     setMode('lessons');
     setSurface('hub');
     setSymbolFocus(null);
+    setToolReturn('hub');
   }
 
   function enterGym() {
@@ -289,6 +343,18 @@ export default function App() {
     if (toolReturn === 'track') {
       setMode('lessons');
       setSurface('track');
+      return;
+    }
+    goHub();
+  }
+
+  function leaveTrack() {
+    setOpenTermKey(null);
+    if (TOOL_SURFACE_MODES.has(toolReturn)) {
+      const returnMode = toolReturn;
+      setToolReturn('hub');
+      setMode(returnMode);
+      setSurface('tool');
       return;
     }
     goHub();
@@ -469,6 +535,13 @@ export default function App() {
   }
 
   function openLessonFromReference(id, track) {
+    if (surface === 'tool' && TOOL_SURFACE_MODES.has(mode)) {
+      setToolReturn(mode);
+    } else if (surface === 'track') {
+      setToolReturn('track');
+    } else {
+      setToolReturn('hub');
+    }
     setTrackId(track);
     setLessonId(id);
     setMode('lessons');
@@ -698,8 +771,8 @@ export default function App() {
     body = (
       <div className="app surface-track">
         <header className="track-bar">
-          <button type="button" className="back-btn" onClick={goHub}>
-            ← {X.hubBack}
+          <button type="button" className="back-btn snap-focus" onClick={leaveTrack}>
+            ← {TOOL_SURFACE_MODES.has(toolReturn) ? X.hubHome : X.hubBack}
           </button>
           <div className="track-identity">
             <span className="track-num">{trackMeta.icon}</span>
@@ -737,7 +810,7 @@ export default function App() {
                     type="button"
                     role="tab"
                     aria-selected={x.id === lesson.id}
-                    className={`tab snap-focus${x.id === lesson.id ? ' active' : ''}${completed.has(x.id) ? ' done' : ''}`}
+                    className={`tab${x.id === lesson.id ? ' active' : ''}${completed.has(x.id) ? ' done' : ''}`}
                     onClick={() => setLessonId(x.id)}
                   >
                     {x.title[lang]}
@@ -930,11 +1003,19 @@ export default function App() {
 
   return (
     <>
-      {body}
+      <div ref={appShellRef} className="app-shell">
+        {body}
+      </div>
 
       {!onboarded && (
-        <div className="onboarding">
-          <div className="onboard-card">
+        <div className="onboarding" role="presentation">
+          <div
+            ref={onboardCardRef}
+            className="onboard-card"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="onboard-title"
+          >
             <div className="onboard-logo" aria-hidden="true">
               <svg viewBox="0 0 64 64" fill="none">
                 <path d="M10 13h44v38H10z" stroke="#67f52f" strokeWidth="3" />
@@ -943,13 +1024,14 @@ export default function App() {
               </svg>
             </div>
             <span className="eyebrow">ENGLISH · ESPAÑOL</span>
-            <h1>{STR[onboardLang].welcome}</h1>
+            <h1 id="onboard-title">{STR[onboardLang].welcome}</h1>
             <p>{STR[onboardLang].welcomeSub}</p>
             <label htmlFor="name">{STR[onboardLang].namePrompt}</label>
             <input
               id="name"
               className="name-input"
               aria-label={STR[onboardLang].nameFieldHint}
+              placeholder={STR[onboardLang].nameFieldHint}
               value={nameInput}
               onChange={(e) => setNameInput(e.target.value)}
             />
@@ -959,14 +1041,14 @@ export default function App() {
                 <button
                   key={l}
                   type="button"
-                  className={onboardLang === l ? 'active' : ''}
+                  className={`lang-pick${onboardLang === l ? ' active' : ''}`}
                   onClick={() => setOnboardLang(l)}
                 >
                   {l === 'en' ? 'English' : 'Español'}
                 </button>
               ))}
             </div>
-            <button type="button" className="btn primary start" onClick={finishOnboard}>
+            <button type="button" className="btn primary start snap-focus" onClick={finishOnboard}>
               {STR[onboardLang].start} →
             </button>
             <small className="privacy-line">✓ {STR[onboardLang].noAccount}</small>

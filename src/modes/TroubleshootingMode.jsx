@@ -26,7 +26,7 @@ export default function TroubleshootingMode({ lang }) {
       <ToolPageHeader title={C.title[lang]} subtitle={C.sub[lang]} />
       <div className="mode-card-grid">
         {TROUBLESHOOT_MISSIONS.map((m) => (
-          <article key={m.id} className="ff-plate reg-marks pointer-glow hub-card mode-card">
+          <article key={m.id} className="ff-plate reg-marks pointer-glow mode-card mode-card-stack">
             <h3>{m.title[lang]}</h3>
             <p>{m.stakes[lang]}</p>
             <button type="button" className="btn primary" onClick={() => setActive(m)}>

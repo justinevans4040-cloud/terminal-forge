@@ -14,6 +14,10 @@ body,
   min-height: 100%;
 }
 
+.app-shell {
+  min-height: 100%;
+}
+
 body {
   color: var(--text);
   font-family: var(--font);
@@ -1789,7 +1793,8 @@ pre {
   margin-top: 10px;
 }
 
-.language-choice button {
+.language-choice button,
+.language-choice .lang-pick {
   padding: 12px;
   border-radius: 12px;
   border: 1px solid var(--line);
@@ -1798,7 +1803,8 @@ pre {
   font-weight: 800;
 }
 
-.language-choice button.active {
+.language-choice button.active,
+.language-choice .lang-pick.active {
   border-color: #4c874f;
   color: var(--text);
   background: #16311a;

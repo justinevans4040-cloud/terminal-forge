@@ -44,6 +44,12 @@ async function shot(page, name, fullPage = false) {
   console.log('saved', file);
 }
 
+async function focusShot(page, locator, filename) {
+  await locator.focus();
+  await page.waitForTimeout(120);
+  await shot(page, filename);
+}
+
 async function main() {
   fs.mkdirSync(OUT, { recursive: true });
   const port = await getAvailablePort(START_PORT);
@@ -62,14 +68,21 @@ async function main() {
 
   await page.goto(base, { waitUntil: 'domcontentloaded' });
   await shot(page, '00-onboarding.png');
+  await focusShot(page, page.locator('.onboard-card .btn.start'), '01-onboarding-focus.png');
 
   await page.getByRole('button', { name: /Start learning/i }).click();
   await page.getByRole('heading', { name: 'Terminal Forge' }).waitFor({ timeout: 10000 });
   await shot(page, '02-hub.png');
+  await focusShot(
+    page,
+    page.getByRole('button', { name: /Start quick path|Continue quick path/i }),
+    '02b-hub-focus.png',
+  );
 
   await page.getByRole('button', { name: /Start quick path|Continue quick path/i }).click();
   await page.getByRole('heading', { name: /Reading the waiting line/i }).waitFor({ timeout: 10000 });
   await shot(page, '03-lesson-top.png');
+  await focusShot(page, page.locator('.tabs .tab').first(), '03b-lesson-tab-focus.png');
   await page.locator('.practice-card').scrollIntoViewIfNeeded();
   await shot(page, '04-lesson-lab.png');
 
@@ -101,9 +114,7 @@ async function main() {
 
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.locator('.hub-tools').getByRole('button', { name: 'Symbol index', exact: true }).click();
-  const focusTarget = page.locator('.symbol-search, input.symbol-search').first();
-  await focusTarget.focus();
-  await shot(page, '19-keyboard-focus.png');
+  await focusShot(page, page.locator('.symbol-search').first(), '19-keyboard-focus-symbol.png');
   await page.locator('header.track-bar button.back-btn').click();
 
   await page.emulateMedia({ reducedMotion: 'reduce' });

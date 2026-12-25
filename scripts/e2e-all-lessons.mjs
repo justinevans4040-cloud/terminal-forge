@@ -12,6 +12,8 @@ import { CAPSTONE_LABS, capstoneStepCommandsForLesson } from '../src/data/capsto
 import { lessonUsesShell } from '../src/data/lessonLabs.js';
 
 const HOST = '127.0.0.1';
+/** Practice lab Run button (EN / ES). */
+const RUN_BTN_RE = /^(Run|Ejecutar)$/;
 const START_PORT = 4195;
 const BOOT_KEY = 'terminal-forge-boot-v1';
 const STATE_KEY = 'terminal-forge-state-v2';

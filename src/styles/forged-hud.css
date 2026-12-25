@@ -2,11 +2,16 @@
 
 :root {
   --bg: #121416;
+  --void: #08090c;
+  --well: #0e1014;
   --bg-grid-major: rgba(90, 110, 130, 0.14);
   --bg-grid-minor: rgba(90, 110, 130, 0.06);
   --panel: #1a1e22;
   --panel-top: #22282e;
   --line: #3d4a54;
+  --surface-active: #241c16;
+  --locked-surface: #2c3238;
+  --on-accent-ink: #140e0a;
   --green: #e8863a;
   --green2: #ff9b4a;
   --green-dim: #b86528;

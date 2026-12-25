@@ -718,7 +718,7 @@ export default function App() {
             <div className="mark" aria-hidden="true">
             <svg viewBox="0 0 64 64" fill="none">
               <path d="M10 13h44v38H10z" stroke="#E8863A" strokeWidth="3" />
-              <path d="M18 23l10 9-10 9" stroke="#d9e2dc" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
+              <path d="M18 23l10 9-10 9" stroke="#e8ecef" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
               <path d="M34 42h12" stroke="#E8863A" strokeWidth="5" strokeLinecap="round" />
             </svg>
           </div>
@@ -1171,7 +1171,7 @@ export default function App() {
             <div className="onboard-logo" aria-hidden="true">
               <svg viewBox="0 0 64 64" fill="none">
                 <path d="M10 13h44v38H10z" stroke="#E8863A" strokeWidth="3" />
-                <path d="M18 23l10 9-10 9" stroke="#d9e2dc" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
+                <path d="M18 23l10 9-10 9" stroke="#e8ecef" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
                 <path d="M34 42h12" stroke="#E8863A" strokeWidth="5" strokeLinecap="round" />
               </svg>
             </div>

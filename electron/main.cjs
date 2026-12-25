@@ -10,7 +10,7 @@ function createWindow() {
     minHeight: 680,
     titleBarStyle: process.platform === 'darwin' ? 'hiddenInset' : 'default',
     icon: path.join(__dirname, '../public/icon.ico'),
-    backgroundColor: '#050806',
+    backgroundColor: '#08090c',
     webPreferences: {
       contextIsolation: true,
       nodeIntegration: false,

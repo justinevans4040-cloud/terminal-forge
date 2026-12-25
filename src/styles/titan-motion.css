@@ -301,7 +301,7 @@
 
 .titan-shell.with-nav-rail {
   display: grid;
-  grid-template-columns: 76px 1fr;
+  grid-template-columns: 104px 1fr;
   min-height: 100vh;
 }
 
@@ -365,9 +365,11 @@ html.tf-smoke .titan-shell.with-nav-rail {
   max-width: 100%;
   text-align: center;
   white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  overflow: visible;
+  text-overflow: clip;
   word-break: keep-all;
+  font-size: 11px;
+  letter-spacing: 0.04em;
 }
 
 .nav-rail-btn.active {

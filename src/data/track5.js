@@ -1285,7 +1285,7 @@ export const TRACK5 = [
       answer: 1,
       explain: {
         en: "Existing files keep their modes — umask shapes the next mkdir/touch.",
-        es: "Los archivos existentes conservan sus modos — umask modela el próximo mkdir/touch."
+        es: "Los archivos existentes conservan sus modos — umask define permisos del próximo mkdir/touch."
       }
     }
   }

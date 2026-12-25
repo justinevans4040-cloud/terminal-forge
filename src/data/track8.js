@@ -256,7 +256,13 @@ export const TRACK8 = [
       prompt: { en: 'Show disk usage with df -h', es: 'Muestra uso de disco con df -h' },
       accept: [
         'df -h',
-        'df -H',
+        {
+          cmd: 'df -H',
+          note: {
+            en: 'GNU df -H uses powers of 1000 (SI); -h uses 1024 (binary).',
+            es: 'GNU df -H usa potencias de 1000 (SI); -h usa 1024 (binario).',
+          },
+        },
         { cmd: 'Get-PSDrive', note: { en: 'PowerShell drives view.', es: 'Vista de unidades en PowerShell.' } },
       ],
       output: 'Filesystem Size Used Avail Use% Mounted on\n/dev/sda1 100G 42G 53G 45% /',

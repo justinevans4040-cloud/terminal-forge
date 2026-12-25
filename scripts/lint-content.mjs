@@ -53,11 +53,34 @@ for (const lesson of LESSONS) {
     }
   }
   const taught = (lesson.example || lesson.practice?.accept?.[0]?.cmd || '').trim().toLowerCase();
-  if (lesson.practice?.hintLevels?.length) {
-    for (const [i, h] of lesson.practice.hintLevels.entries()) {
+  const hintLevels = lesson.practice?.hintLevels;
+  if (!hintLevels || hintLevels.length !== 3) {
+    fail(`${id}: practice.hintLevels must have exactly 3 entries`);
+  } else {
+    for (const [i, h] of hintLevels.entries()) {
+      if (!h?.en?.trim() || !h?.es?.trim()) fail(`${id}: hintLevels[${i}] missing en/es`);
       const he = (h.en || '').trim().toLowerCase();
       if (i < 2 && taught && (he === taught || he.includes(taught)) && taught.length > 4) {
         fail(`${id}: hint level ${i + 1} must not contain full answer`);
+      }
+    }
+  }
+  const diagnostic = lesson.practice?.diagnostic;
+  if (!Array.isArray(diagnostic) || diagnostic.length < 1) {
+    fail(`${id}: practice.diagnostic must be a non-empty array`);
+  } else {
+    for (const [i, row] of diagnostic.entries()) {
+      if (typeof row?.wrongPattern !== 'string' || !row.wrongPattern.trim()) {
+        fail(`${id}: diagnostic[${i}].wrongPattern must be a non-empty string`);
+      }
+      try {
+        // eslint-disable-next-line no-new
+        new RegExp(row.wrongPattern);
+      } catch (e) {
+        fail(`${id}: diagnostic[${i}].wrongPattern invalid: ${e.message}`);
+      }
+      if (!row.feedback?.en?.trim() || !row.feedback?.es?.trim()) {
+        fail(`${id}: diagnostic[${i}].feedback missing en/es`);
       }
     }
   }

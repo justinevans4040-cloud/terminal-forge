@@ -74,7 +74,9 @@ export default function App() {
   const appShellRef = useRef(null);
   const onboardCardRef = useRef(null);
   const preOnboardFocusRef = useRef(null);
-  const [booting, setBooting] = useState(() => !bootSeenThisSession());
+  const [booting, setBooting] = useState(
+    () => !(bootSeenThisSession() || (typeof window !== 'undefined' && window.__TF_SMOKE__)),
+  );
   const [tickets, setTickets] = useState([]);
   const [stamp, setStamp] = useState({ show: false, text: '' });
 

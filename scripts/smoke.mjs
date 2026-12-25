@@ -26,6 +26,7 @@ async function armBootSkip(page) {
     } catch {
       /* */
     }
+    window.__TF_SMOKE__ = true;
   }, BOOT_SESSION_KEY);
 }
 
@@ -187,7 +188,9 @@ async function goToolHome(page) {
 }
 
 async function openHubTool(page, exactName) {
-  await page.locator('.hub-tools').getByRole('button', { name: exactName, exact: true }).click();
+  const hubTools = page.locator('.hub-tools');
+  await hubTools.scrollIntoViewIfNeeded();
+  await hubTools.getByRole('button', { name: exactName, exact: true }).click();
   await page.locator('header.track-bar button.back-btn').waitFor({ timeout: 10000 });
 }
 

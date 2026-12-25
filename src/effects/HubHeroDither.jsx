@@ -6,7 +6,8 @@ export default function HubHeroDither() {
   const wrapRef = useRef(null);
   const canvasRef = useRef(null);
   const reduced = useReducedMotion();
-  const active = useMotionActive(wrapRef, !reduced);
+  const smoke = typeof window !== 'undefined' && window.__TF_SMOKE__;
+  const active = useMotionActive(wrapRef, !reduced && !smoke);
 
   useEffect(() => {
     const wrap = wrapRef.current;

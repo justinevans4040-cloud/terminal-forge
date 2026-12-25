@@ -56,8 +56,12 @@ export const TRACK5 = [
         'ls -l',
         'ls -la',
         {
-          cmd: 'Get-ChildItem | Format-List',
-          note: { en: 'PowerShell detailed listing (different shape, same idea).', es: 'Listado detallado en PowerShell (otra forma, misma idea).' },
+          cmd: 'Get-Acl . | Format-List',
+          note: { en: 'PowerShell ACL details (permission-focused; pair with ls -l on Linux).', es: 'Detalle ACL en PowerShell (enfocado en permisos; emparéjalo con ls -l en Linux).' },
+        },
+        {
+          cmd: 'icacls .',
+          note: { en: 'Windows icacls permission listing.', es: 'Listado de permisos con icacls en Windows.' },
         },
       ],
       output: '-rw-r--r--  1 justi justi  128 Aug 6 notes.txt',
@@ -69,11 +73,11 @@ export const TRACK5 = [
         es: 'Los permisos controlan sobre todo…',
       },
       choices: [
-        { en: 'Who can read, write, or run something', es: 'Quién puede leer, escribir o ejecutar algo' },
         { en: 'Your desktop wallpaper', es: 'El fondo de escritorio' },
+        { en: 'Who can read, write, or run something', es: 'Quién puede leer, escribir o ejecutar algo' },
         { en: 'Only the Wi‑Fi password length', es: 'Solo la longitud de la contraseña Wi‑Fi' },
       ],
-      answer: 0,
+      answer: 1,
     },
   },
   {
@@ -146,11 +150,11 @@ export const TRACK5 = [
         es: 'En -rwxr-xr--, el primer bloque rwx es para…',
       },
       choices: [
-        { en: 'The file owner', es: 'El dueño del archivo' },
         { en: 'The Recycle Bin', es: 'La Papelera' },
+        { en: 'The file owner', es: 'El dueño del archivo' },
         { en: 'Only remote servers', es: 'Solo servidores remotos' },
       ],
-      answer: 0,
+      answer: 1,
     },
   },
   {
@@ -190,7 +194,7 @@ export const TRACK5 = [
       { part: 'script.sh', meaning: { en: 'target file', es: 'archivo objetivo' } },
     ],
     example: 'chmod u+x script.sh',
-    expectedOutput: 'mode of script.sh changed',
+    expectedOutput: '(no output on success)',
     mistakes: [
       {
         en: 'chmod 777 on everything “to make it work” — opens the door wide.',
@@ -199,8 +203,8 @@ export const TRACK5 = [
     ],
     practice: {
       prompt: {
-        en: 'Give the owner execute permission on script.sh',
-        es: 'Da al dueño permiso de ejecución en script.sh',
+        en: 'Give the owner execute permission on script.sh (silent success — verify with ls -l).',
+        es: 'Da al dueño permiso de ejecución en script.sh (éxito silencioso — verifica con ls -l).',
       },
       accept: [
         'chmod u+x script.sh',
@@ -210,7 +214,7 @@ export const TRACK5 = [
           note: { en: 'Windows-shaped grant (lab accepts the idea).', es: 'Concesión estilo Windows (el lab acepta la idea).' },
         },
       ],
-      output: 'mode of script.sh changed',
+      output: '(no output on success)',
       hint: { en: 'chmod u+x script.sh', es: 'chmod u+x script.sh' },
     },
     check: {
@@ -219,14 +223,14 @@ export const TRACK5 = [
         es: '¿Por qué evitar chmod 777 como hábito?',
       },
       choices: [
+        { en: 'It only works on printers', es: 'Solo funciona en impresoras' },
         {
           en: 'It often gives everyone full access — too open',
           es: 'Suele dar acceso total a todos — demasiado abierto',
         },
-        { en: 'It only works on printers', es: 'Solo funciona en impresoras' },
         { en: 'It deletes Git', es: 'Borra Git' },
       ],
-      answer: 0,
+      answer: 1,
     },
   },
   {
@@ -290,14 +294,14 @@ export const TRACK5 = [
         es: '¿Mejor hábito con sudo?',
       },
       choices: [
+        { en: 'Put it on every line forever', es: 'Ponerlo en cada línea para siempre' },
         {
           en: 'Use it only when you understand the command and need admin',
           es: 'Usarlo solo cuando entiendes el comando y necesitas admin',
         },
-        { en: 'Put it on every line forever', es: 'Ponerlo en cada línea para siempre' },
         { en: 'Never learn what the command does', es: 'Nunca aprender qué hace el comando' },
       ],
-      answer: 0,
+      answer: 1,
     },
   },
   {
@@ -368,11 +372,11 @@ export const TRACK5 = [
         es: 'Los permisos de Windows suelen describirse como…',
       },
       choices: [
-        { en: 'ACLs with named users/groups', es: 'ACL con usuarios/grupos nombrados' },
         { en: 'Only emoji', es: 'Solo emojis' },
+        { en: 'ACLs with named users/groups', es: 'ACL con usuarios/grupos nombrados' },
         { en: 'Something that never exists on PCs', es: 'Algo que nunca existe en PCs' },
       ],
-      answer: 0,
+      answer: 1,
     },
   },
   {
@@ -438,14 +442,14 @@ export const TRACK5 = [
         es: 'termux-setup-storage es principalmente para…',
       },
       choices: [
+        { en: 'Deleting Windows', es: 'Borrar Windows' },
         {
           en: 'Letting Termux reach shared Android storage',
           es: 'Permitir que Termux llegue al almacenamiento compartido de Android',
         },
-        { en: 'Deleting Windows', es: 'Borrar Windows' },
         { en: 'Buying a new router', es: 'Comprar un router nuevo' },
       ],
-      answer: 0,
+      answer: 1,
     },
   },
 ];

@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { LESSONS, TRACKS, lessonsForTrack } from '../data/curriculum.js';
 import { MODE_COPY } from '../data/modeCopy.js';
+import { shuffledCheck } from '../utils/checkShuffle.js';
 import ToolPageHeader from '../components/ToolPageHeader.jsx';
 import RubberStamp from '../effects/RubberStamp.jsx';
 
@@ -12,17 +13,21 @@ export default function AssessmentsMode({ lang, scores, onSaveScore, onOpenLesso
   const [lastScore, setLastScore] = useState(null);
   const [stamp, setStamp] = useState({ show: false, text: '' });
 
-  const questions = lessonsForTrack(trackId).map((l) => {
-    const lesson = LESSONS.find((x) => x.id === l.id);
-    return lesson;
-  }).filter((l) => l?.check);
+  const questions = lessonsForTrack(trackId)
+    .map((l) => LESSONS.find((x) => x.id === l.id))
+    .filter((l) => l?.check);
+
+  const checksById = useMemo(
+    () => Object.fromEntries(questions.map((q) => [q.id, shuffledCheck(q.id, q.check)])),
+    [questions],
+  );
 
   const saved = scores?.[trackId];
 
   function submit() {
     let right = 0;
     questions.forEach((q) => {
-      if (answers[q.id] === q.check.answer) right += 1;
+      if (answers[q.id] === checksById[q.id].answer) right += 1;
     });
     const total = questions.length;
     const pct = total ? Math.round((right / total) * 100) : 0;
@@ -44,6 +49,10 @@ export default function AssessmentsMode({ lang, scores, onSaveScore, onOpenLesso
     setLastScore(null);
     setStamp({ show: false, text: '' });
   }
+
+  const missed = submitted
+    ? questions.filter((q) => answers[q.id] !== checksById[q.id].answer)
+    : [];
 
   return (
     <div className="mode-page">
@@ -71,24 +80,27 @@ export default function AssessmentsMode({ lang, scores, onSaveScore, onOpenLesso
       <section className="ff-plate reg-marks mode-panel assessment-panel">
         {!submitted ? (
           <>
-            {questions.map((q) => (
-              <article key={q.id} className="assessment-q">
-                <h4>{q.title[lang]}</h4>
-                <p>{q.check.question[lang]}</p>
-                <div className="choices">
-                  {q.check.choices.map((c, idx) => (
-                    <button
-                      key={c.en}
-                      type="button"
-                      className={`choice${answers[q.id] === idx ? ' picked' : ''}`}
-                      onClick={() => setAnswers((prev) => ({ ...prev, [q.id]: idx }))}
-                    >
-                      {c[lang]}
-                    </button>
-                  ))}
-                </div>
-              </article>
-            ))}
+            {questions.map((q) => {
+              const display = checksById[q.id];
+              return (
+                <article key={q.id} className="assessment-q">
+                  <h4>{q.title[lang]}</h4>
+                  <p>{q.check.question[lang]}</p>
+                  <div className="choices">
+                    {display.choices.map((c, idx) => (
+                      <button
+                        key={c.en}
+                        type="button"
+                        className={`choice${answers[q.id] === idx ? ' picked' : ''}`}
+                        onClick={() => setAnswers((prev) => ({ ...prev, [q.id]: idx }))}
+                      >
+                        {c[lang]}
+                      </button>
+                    ))}
+                  </div>
+                </article>
+              );
+            })}
             <button type="button" className="btn primary" onClick={submit} disabled={questions.some((q) => answers[q.id] === undefined)}>
               {C.submit[lang]}
             </button>
@@ -105,6 +117,39 @@ export default function AssessmentsMode({ lang, scores, onSaveScore, onOpenLesso
             <h3>
               {lastScore.right}/{lastScore.total} · {lastScore.pct}%
             </h3>
+            {missed.length > 0 ? (
+              <section className="assessment-review">
+                <h4>{lang === 'en' ? 'Review missed questions' : 'Revisa preguntas fallidas'}</h4>
+                <ul className="assessment-missed-list">
+                  {missed.map((q) => {
+                    const display = checksById[q.id];
+                    const picked = answers[q.id];
+                    const correctIdx = display.answer;
+                    return (
+                      <li key={q.id} className="assessment-missed-item">
+                        <strong>{q.title[lang]}</strong>
+                        <p>{q.check.question[lang]}</p>
+                        {picked !== undefined ? (
+                          <p className="dim-line">
+                            {lang === 'en' ? 'Your answer:' : 'Tu respuesta:'}{' '}
+                            <span className="assessment-wrong">{display.choices[picked]?.[lang]}</span>
+                          </p>
+                        ) : null}
+                        <p>
+                          {lang === 'en' ? 'Correct:' : 'Correcta:'}{' '}
+                          <span className="assessment-right">{display.choices[correctIdx]?.[lang]}</span>
+                        </p>
+                        <button type="button" className="btn linkish" onClick={() => onOpenLesson(q.id, trackId)}>
+                          {lang === 'en' ? 'Open lesson' : 'Abrir lección'}
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </section>
+            ) : (
+              <p>{lang === 'en' ? 'No missed questions — clean run.' : 'Sin preguntas fallidas — intento limpio.'}</p>
+            )}
             <button type="button" className="btn" onClick={reset}>
               {C.retake[lang]}
             </button>

@@ -41,11 +41,11 @@ export const TRACK16 = [
     check: {
       question: { en: 'This track’s relationship to Python Pal…', es: 'Relación de este track con Python Pal…' },
       choices: [
-        { en: 'Complements it from the terminal side', es: 'Lo complementa desde el lado terminal' },
         { en: 'Replaces it entirely', es: 'Lo reemplaza por completo' },
+        { en: 'Complements it from the terminal side', es: 'Lo complementa desde el lado terminal' },
         { en: 'Is unrelated to coding', es: 'No tiene relación con código' },
       ],
-      answer: 0,
+      answer: 1,
     },
   },
   {
@@ -94,11 +94,11 @@ export const TRACK16 = [
     check: {
       question: { en: 'python -c is best for…', es: 'python -c es mejor para…' },
       choices: [
-        { en: 'Short one-off checks', es: 'Comprobaciones cortas de un tiro' },
         { en: 'Editing wallpapers', es: 'Editar fondos' },
+        { en: 'Short one-off checks', es: 'Comprobaciones cortas de un tiro' },
         { en: 'Flashing BIOS', es: 'Flashear BIOS' },
       ],
-      answer: 0,
+      answer: 1,
     },
   },
   {
@@ -142,11 +142,11 @@ export const TRACK16 = [
     check: {
       question: { en: 'Arguments to a script usually go…', es: 'Los argumentos a un script suelen ir…' },
       choices: [
-        { en: 'After the script filename', es: 'Después del nombre del script' },
         { en: 'Inside the GPU', es: 'Dentro de la GPU' },
+        { en: 'After the script filename', es: 'Después del nombre del script' },
         { en: 'Only in wallpapers', es: 'Solo en fondos' },
       ],
-      answer: 0,
+      answer: 1,
     },
   },
   {
@@ -190,11 +190,11 @@ export const TRACK16 = [
     check: {
       question: { en: 'venv exists to…', es: 'venv existe para…' },
       choices: [
-        { en: 'Isolate project dependencies', es: 'Aislar dependencias del proyecto' },
         { en: 'Change mouse color', es: 'Cambiar el color del ratón' },
+        { en: 'Isolate project dependencies', es: 'Aislar dependencias del proyecto' },
         { en: 'Delete SSH keys automatically', es: 'Borrar claves SSH automáticamente' },
       ],
-      answer: 0,
+      answer: 1,
     },
   },
   {
@@ -241,11 +241,11 @@ export const TRACK16 = [
     check: {
       question: { en: 'Before bulk file changes…', es: 'Antes de cambios masivos de archivos…' },
       choices: [
-        { en: 'Work on copies / have a backup plan', es: 'Trabaja en copias / ten plan de respaldo' },
         { en: 'Disable all logs forever', es: 'Desactiva todos los logs para siempre' },
+        { en: 'Work on copies / have a backup plan', es: 'Trabaja en copias / ten plan de respaldo' },
         { en: 'Share private keys', es: 'Comparte claves privadas' },
       ],
-      answer: 0,
+      answer: 1,
     },
   },
 ];

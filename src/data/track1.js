@@ -73,11 +73,11 @@ export const TRACK1 = [
         es: '¿Qué es una terminal, en palabras claras?',
       },
       choices: [
-        { en: 'A text window where you type instructions and read replies', es: 'Una ventana de texto donde escribes instrucciones y lees respuestas' },
         { en: 'Only a place that draws icons', es: 'Solo un sitio que dibuja iconos' },
+        { en: 'A text window where you type instructions and read replies', es: 'Una ventana de texto donde escribes instrucciones y lees respuestas' },
         { en: 'A button that deletes all your files', es: 'Un botón que borra todos tus archivos' },
       ],
-      answer: 0,
+      answer: 1,
     },
   },
   {
@@ -145,11 +145,11 @@ export const TRACK1 = [
         es: '¿Qué significa normalmente $ al final de la línea que espera?',
       },
       choices: [
-        { en: 'The computer is waiting for your command', es: 'La computadora espera tu comando' },
         { en: 'The computer is offline', es: 'La computadora está sin red' },
+        { en: 'The computer is waiting for your command', es: 'La computadora espera tu comando' },
         { en: 'A file was deleted', es: 'Se borró un archivo' },
       ],
-      answer: 0,
+      answer: 1,
     },
   },
   {
@@ -216,11 +216,11 @@ export const TRACK1 = [
         es: 'pwd te dice…',
       },
       choices: [
-        { en: 'Your current folder path', es: 'La ruta de tu carpeta actual' },
         { en: 'Your Wi‑Fi password', es: 'Tu contraseña de Wi‑Fi' },
+        { en: 'Your current folder path', es: 'La ruta de tu carpeta actual' },
         { en: 'A list of all apps', es: 'Una lista de todas las apps' },
       ],
-      answer: 0,
+      answer: 1,
     },
   },
   {
@@ -288,11 +288,11 @@ export const TRACK1 = [
         es: '¿Primer paso más seguro si olvidas una opción como -a?',
       },
       choices: [
-        { en: 'Read --help / Get-Help / man', es: 'Leer --help / Get-Help / man' },
         { en: 'Delete the folder and retry', es: 'Borrar la carpeta y reintentar' },
+        { en: 'Read --help / Get-Help / man', es: 'Leer --help / Get-Help / man' },
         { en: 'Disable antivirus', es: 'Desactivar el antivirus' },
       ],
-      answer: 0,
+      answer: 1,
     },
   },
   {
@@ -354,11 +354,11 @@ export const TRACK1 = [
         es: '¿clear elimina tus archivos?',
       },
       choices: [
-        { en: 'No — it only clears the display', es: 'No — solo limpia la pantalla' },
         { en: 'Yes — everything in the folder', es: 'Sí — todo en la carpeta' },
+        { en: 'No — it only clears the display', es: 'No — solo limpia la pantalla' },
         { en: 'Yes — your entire disk', es: 'Sí — todo el disco' },
       ],
-      answer: 0,
+      answer: 1,
     },
   },
   {
@@ -419,11 +419,11 @@ export const TRACK1 = [
         es: 'Antes de reutilizar un comando del historial debes…',
       },
       choices: [
-        { en: 'Read it fully', es: 'Leerlo completo' },
         { en: 'Add sudo for luck', es: 'Añadir sudo por suerte' },
+        { en: 'Read it fully', es: 'Leerlo completo' },
         { en: 'Run it twice', es: 'Ejecutarlo dos veces' },
       ],
-      answer: 0,
+      answer: 1,
     },
   },
   {
@@ -486,11 +486,11 @@ export const TRACK1 = [
         es: 'Ctrl+C principalmente…',
       },
       choices: [
-        { en: 'Stops the current foreground command', es: 'Detiene el comando en primer plano' },
         { en: 'Closes the terminal app immediately', es: 'Cierra la app de terminal al instante' },
+        { en: 'Stops the current foreground command', es: 'Detiene el comando en primer plano' },
         { en: 'Sends the command to the background', es: 'Manda el comando al segundo plano' },
       ],
-      answer: 0,
+      answer: 1,
     },
   },
   {
@@ -548,11 +548,11 @@ export const TRACK1 = [
         es: '¿Mejor forma de salir de un shell SSH?',
       },
       choices: [
-        { en: 'Type exit', es: 'Escribir exit' },
         { en: 'Unplug the router', es: 'Desconectar el router' },
+        { en: 'Type exit', es: 'Escribir exit' },
         { en: 'Delete ~/.ssh', es: 'Borrar ~/.ssh' },
       ],
-      answer: 0,
+      answer: 1,
     },
   },
 ];

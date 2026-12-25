@@ -45,11 +45,11 @@ export const TRACK11 = [
     check: {
       question: { en: 'ping is mainly used to…', es: 'ping se usa sobre todo para…' },
       choices: [
-        { en: 'Check if a host responds on the network', es: 'Comprobar si un host responde en la red' },
         { en: 'Edit photos', es: 'Editar fotos' },
+        { en: 'Check if a host responds on the network', es: 'Comprobar si un host responde en la red' },
         { en: 'Compile C++ only', es: 'Compilar solo C++' },
       ],
-      answer: 0,
+      answer: 1,
     },
   },
   {
@@ -98,11 +98,11 @@ export const TRACK11 = [
     check: {
       question: { en: 'DNS maps…', es: 'DNS mapea…' },
       choices: [
-        { en: 'Names to IP addresses', es: 'Nombres a direcciones IP' },
         { en: 'Fonts to colors', es: 'Fuentes a colores' },
+        { en: 'Names to IP addresses', es: 'Nombres a direcciones IP' },
         { en: 'Mice to keyboards', es: 'Ratones a teclados' },
       ],
-      answer: 0,
+      answer: 1,
     },
   },
   {
@@ -152,11 +152,11 @@ export const TRACK11 = [
     check: {
       question: { en: 'ipconfig / ip addr help you find…', es: 'ipconfig / ip addr te ayudan a encontrar…' },
       choices: [
-        { en: 'This machine’s network addresses', es: 'Las direcciones de red de esta máquina' },
         { en: 'Steam achievements', es: 'Logros de Steam' },
+        { en: 'This machine’s network addresses', es: 'Las direcciones de red de esta máquina' },
         { en: 'Font licenses', es: 'Licencias de fuentes' },
       ],
-      answer: 0,
+      answer: 1,
     },
   },
   {
@@ -176,11 +176,11 @@ export const TRACK11 = [
       es: 'APIs, health checks y scripts de descarga se apoyan en curl/wget.',
     },
     where: {
-      en: 'curl on most platforms; Invoke-WebRequest on PowerShell.',
-      es: 'curl en casi todas partes; Invoke-WebRequest en PowerShell.',
+      en: 'curl on most platforms; on Windows PowerShell, curl is often an alias — use curl.exe for the real binary. Invoke-WebRequest is the native cmdlet.',
+      es: 'curl en casi todas partes; en PowerShell de Windows, curl suele ser un alias — usa curl.exe para el binario real. Invoke-WebRequest es el cmdlet nativo.',
     },
     platforms: {
-      windows: { en: 'curl https://example.com', es: 'curl https://example.com' },
+      windows: { en: 'curl.exe -I https://example.com', es: 'curl.exe -I https://example.com' },
       linux: { en: 'curl -I https://example.com', es: 'curl -I https://example.com' },
       termux: { en: 'pkg install curl ; curl -I https://example.com', es: 'pkg install curl ; curl -I https://example.com' },
     },
@@ -196,6 +196,10 @@ export const TRACK11 = [
       accept: [
         'curl -I https://example.com',
         'curl -I http://example.com',
+        {
+          cmd: 'curl.exe -I https://example.com',
+          note: { en: 'Real curl binary on Windows (bypasses PowerShell curl alias).', es: 'Binario curl real en Windows (evita el alias curl de PowerShell).' },
+        },
         { cmd: 'Invoke-WebRequest https://example.com -Method Head', note: { en: 'PowerShell head request.', es: 'Petición Head en PowerShell.' } },
       ],
       output: 'HTTP/2 200',
@@ -204,11 +208,11 @@ export const TRACK11 = [
     check: {
       question: { en: 'curl is commonly used for…', es: 'curl se usa comúnmente para…' },
       choices: [
-        { en: 'HTTP requests from the terminal', es: 'Peticiones HTTP desde la terminal' },
         { en: '3D modeling only', es: 'Solo modelado 3D' },
+        { en: 'HTTP requests from the terminal', es: 'Peticiones HTTP desde la terminal' },
         { en: 'Changing BIOS themes', es: 'Cambiar temas del BIOS' },
       ],
-      answer: 0,
+      answer: 1,
     },
   },
   {
@@ -248,7 +252,7 @@ export const TRACK11 = [
       accept: [
         'Test-NetConnection example.com -Port 443',
         'nc -vz example.com 443',
-        'curl -I https://example.com',
+        'nc -zv example.com 443',
       ],
       output: 'TcpTestSucceeded : True',
       hint: { en: 'Test-NetConnection example.com -Port 443', es: 'Test-NetConnection example.com -Port 443' },
@@ -256,11 +260,11 @@ export const TRACK11 = [
     check: {
       question: { en: 'Port 443 is commonly…', es: 'El puerto 443 suele ser…' },
       choices: [
-        { en: 'HTTPS', es: 'HTTPS' },
         { en: 'Only printer ink', es: 'Solo tinta de impresora' },
+        { en: 'HTTPS', es: 'HTTPS' },
         { en: 'A font weight', es: 'Un grosor de fuente' },
       ],
-      answer: 0,
+      answer: 1,
     },
   },
 ];

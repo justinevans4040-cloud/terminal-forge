@@ -3,8 +3,6 @@
  */
 import { LESSONS } from '../src/data/curriculum.js';
 import { validateLessonLabIds } from '../src/data/lessonLabs.js';
-import { shuffledCheck } from '../src/utils/checkShuffle.js';
-
 let failed = false;
 
 function fail(msg) {
@@ -29,6 +27,11 @@ for (const lesson of LESSONS) {
       if (!c.en?.trim() || !c.es?.trim()) fail(`${id}: check choice missing en/es`);
     }
     if (typeof check.answer !== 'number') fail(`${id}: check.answer missing`);
+    if (check.answer === 0) {
+      fail(
+        `${id}: check.answer is 0 — point answer at the correct choice index (shuffle does not fix lazy source ordering)`,
+      );
+    }
     for (const c of check.choices) {
       if (/formats the disk|ordering pizza|buying ram/i.test(c.en)) {
         fail(`${id}: absurd distractor still present: ${c.en}`);

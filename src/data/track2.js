@@ -77,11 +77,11 @@ export const TRACK2 = [
         es: 'ls y Get-ChildItem son…',
       },
       choices: [
-        { en: 'Different names for listing contents', es: 'Nombres distintos para listar contenido' },
         { en: 'Ways to format the disk', es: 'Formas de formatear el disco' },
+        { en: 'Different names for listing contents', es: 'Nombres distintos para listar contenido' },
         { en: 'Git commit tools', es: 'Herramientas de commit de Git' },
       ],
-      answer: 0,
+      answer: 1,
     },
   },
   {
@@ -146,11 +146,11 @@ export const TRACK2 = [
         es: 'Después de cd, los comandos relativos corren…',
       },
       choices: [
-        { en: 'In the new current folder', es: 'En la nueva carpeta actual' },
         { en: 'Always at disk root only', es: 'Siempre solo en la raíz del disco' },
+        { en: 'In the new current folder', es: 'En la nueva carpeta actual' },
         { en: 'On another computer automatically', es: 'En otra computadora automáticamente' },
       ],
-      answer: 0,
+      answer: 1,
     },
   },
   {
@@ -199,11 +199,11 @@ export const TRACK2 = [
     check: {
       question: { en: '.. refers to…', es: '.. se refiere a…' },
       choices: [
-        { en: 'The parent folder', es: 'La carpeta padre' },
         { en: 'A hidden virus', es: 'Un virus oculto' },
+        { en: 'The parent folder', es: 'La carpeta padre' },
         { en: 'Your desktop wallpaper', es: 'El fondo de escritorio' },
       ],
-      answer: 0,
+      answer: 1,
     },
   },
   {
@@ -255,11 +255,11 @@ export const TRACK2 = [
     check: {
       question: { en: '~ usually means…', es: '~ suele significar…' },
       choices: [
-        { en: 'Home directory', es: 'Directorio home' },
         { en: 'Root of another PC', es: 'Raíz de otra PC' },
+        { en: 'Home directory', es: 'Directorio home' },
         { en: 'Recycle Bin', es: 'Papelera' },
       ],
-      answer: 0,
+      answer: 1,
     },
   },
   {
@@ -317,11 +317,11 @@ export const TRACK2 = [
         es: 'Las rutas absolutas…',
       },
       choices: [
-        { en: 'Do not depend on your current folder', es: 'No dependen de tu carpeta actual' },
         { en: 'Only work offline', es: 'Solo funcionan sin internet' },
+        { en: 'Do not depend on your current folder', es: 'No dependen de tu carpeta actual' },
         { en: 'Always delete files', es: 'Siempre borran archivos' },
       ],
-      answer: 0,
+      answer: 1,
     },
   },
   {
@@ -341,8 +341,8 @@ export const TRACK2 = [
       es: 'Espacios sin comillas causan errores de “demasiados argumentos” o “no encontrado”.',
     },
     where: {
-      en: 'All shells. PowerShell also allows escaping differently, but quotes are clearest.',
-      es: 'Todos los shells. PowerShell permite otros escapes, pero las comillas son más claras.',
+      en: 'All shells. PowerShell also allows the backtick escape (`) before a space, but quotes are clearest.',
+      es: 'Todos los shells. PowerShell también permite escape con backtick (`) antes de un espacio, pero las comillas son más claras.',
     },
     platforms: {
       windows: {
@@ -379,11 +379,11 @@ export const TRACK2 = [
         es: '¿Por qué poner comillas a My Notes?',
       },
       choices: [
-        { en: 'So the space stays inside one path', es: 'Para que el espacio quede dentro de una sola ruta' },
         { en: 'To make it uppercase', es: 'Para ponerlo en mayúsculas' },
+        { en: 'So the space stays inside one path', es: 'Para que el espacio quede dentro de una sola ruta' },
         { en: 'To delete it', es: 'Para borrarlo' },
       ],
-      answer: 0,
+      answer: 1,
     },
   },
 ];

@@ -41,11 +41,11 @@ export const TRACK13 = [
     check: {
       question: { en: 'Before stopping a process you should…', es: 'Antes de detener un proceso deberías…' },
       choices: [
-        { en: 'Identify it and understand what it is', es: 'Identificarlo y entender qué es' },
         { en: 'Kill every PID on the machine', es: 'Matar cada PID de la máquina' },
+        { en: 'Identify it and understand what it is', es: 'Identificarlo y entender qué es' },
         { en: 'Delete System32', es: 'Borrar System32' },
       ],
-      answer: 0,
+      answer: 1,
     },
   },
   {
@@ -89,11 +89,11 @@ export const TRACK13 = [
     check: {
       question: { en: 'Prefer first…', es: 'Prefiere primero…' },
       choices: [
-        { en: 'A graceful stop, then force if needed', es: 'Una parada elegante, luego fuerza si hace falta' },
         { en: 'Format the disk', es: 'Formatear el disco' },
+        { en: 'A graceful stop, then force if needed', es: 'Una parada elegante, luego fuerza si hace falta' },
         { en: 'Unplug the building power', es: 'Desenchufar la corriente del edificio' },
       ],
-      answer: 0,
+      answer: 1,
     },
   },
   {
@@ -137,11 +137,11 @@ export const TRACK13 = [
     check: {
       question: { en: 'A service is typically…', es: 'Un servicio suele ser…' },
       choices: [
-        { en: 'A background program managed by the OS', es: 'Un programa en segundo plano gestionado por el SO' },
         { en: 'A desktop sticker', es: 'Un sticker del escritorio' },
+        { en: 'A background program managed by the OS', es: 'Un programa en segundo plano gestionado por el SO' },
         { en: 'A font file', es: 'Un archivo de fuente' },
       ],
-      answer: 0,
+      answer: 1,
     },
   },
   {
@@ -189,11 +189,11 @@ export const TRACK13 = [
     check: {
       question: { en: 'First instinct on a slow box…', es: 'Primer instinto en una caja lenta…' },
       choices: [
-        { en: 'Check CPU / memory / disk evidence', es: 'Mirar evidencia de CPU / memoria / disco' },
         { en: 'Reinstall the OS immediately always', es: 'Reinstalar el SO siempre de inmediato' },
+        { en: 'Check CPU / memory / disk evidence', es: 'Mirar evidencia de CPU / memoria / disco' },
         { en: 'Buy a new chair', es: 'Comprar una silla nueva' },
       ],
-      answer: 0,
+      answer: 1,
     },
   },
   {
@@ -237,11 +237,11 @@ export const TRACK13 = [
     check: {
       question: { en: '“Address already in use” often means…', es: '“Address already in use” suele significar…' },
       choices: [
-        { en: 'Another process is already listening on that port', es: 'Otro proceso ya escucha en ese puerto' },
         { en: 'Your mouse is unplugged', es: 'Tu ratón está desconectado' },
+        { en: 'Another process is already listening on that port', es: 'Otro proceso ya escucha en ese puerto' },
         { en: 'Git deleted itself', es: 'Git se borró solo' },
       ],
-      answer: 0,
+      answer: 1,
     },
   },
 ];

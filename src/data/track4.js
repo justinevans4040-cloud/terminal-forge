@@ -73,14 +73,14 @@ export const TRACK4 = [
         es: '¿Por qué poner comillas a "*.log" en muchos shells?',
       },
       choices: [
+        { en: 'Because logs only work in quotes', es: 'Porque los logs solo funcionan entre comillas' },
         {
           en: 'So the search tool sees the pattern, not an early shell expansion',
           es: 'Para que la herramienta vea el patrón, no una expansión temprana del shell',
         },
-        { en: 'Because logs only work in quotes', es: 'Porque los logs solo funcionan entre comillas' },
         { en: 'Quotes delete the files', es: 'Las comillas borran los archivos' },
       ],
-      answer: 0,
+      answer: 1,
     },
   },
   {
@@ -156,11 +156,11 @@ export const TRACK4 = [
         es: 'grep / Select-String buscan…',
       },
       choices: [
-        { en: 'Text patterns inside files', es: 'Patrones de texto dentro de archivos' },
         { en: 'Only empty folders', es: 'Solo carpetas vacías' },
+        { en: 'Text patterns inside files', es: 'Patrones de texto dentro de archivos' },
         { en: 'Wi‑Fi passwords on other phones', es: 'Contraseñas Wi‑Fi de otros teléfonos' },
       ],
-      answer: 0,
+      answer: 1,
     },
   },
   {
@@ -226,14 +226,14 @@ export const TRACK4 = [
     check: {
       question: { en: 'What does | do?', es: '¿Qué hace |?' },
       choices: [
+        { en: 'Deletes the previous command', es: 'Borra el comando anterior' },
         {
           en: 'Feeds one command’s output into the next command',
           es: 'Alimenta la salida de un comando al siguiente',
         },
-        { en: 'Deletes the previous command', es: 'Borra el comando anterior' },
         { en: 'Opens a web browser', es: 'Abre un navegador web' },
       ],
-      answer: 0,
+      answer: 1,
     },
   },
   {
@@ -302,11 +302,11 @@ export const TRACK4 = [
         es: 'tail suele servir para…',
       },
       choices: [
-        { en: 'The newest lines at the end of a file', es: 'Las líneas más nuevas al final de un archivo' },
         { en: 'Deleting the file', es: 'Borrar el archivo' },
+        { en: 'The newest lines at the end of a file', es: 'Las líneas más nuevas al final de un archivo' },
         { en: 'Changing your password', es: 'Cambiar tu contraseña' },
       ],
-      answer: 0,
+      answer: 1,
     },
   },
   {
@@ -374,11 +374,11 @@ export const TRACK4 = [
         es: 'uniq suele querer las líneas…',
       },
       choices: [
-        { en: 'Already sorted so duplicates sit together', es: 'Ya ordenadas para que los duplicados queden juntos' },
         { en: 'Encrypted', es: 'Cifradas' },
+        { en: 'Already sorted so duplicates sit together', es: 'Ya ordenadas para que los duplicados queden juntos' },
         { en: 'Deleted first', es: 'Borradas primero' },
       ],
-      answer: 0,
+      answer: 1,
     },
   },
   {
@@ -446,11 +446,11 @@ export const TRACK4 = [
         es: 'wc -l reporta…',
       },
       choices: [
-        { en: 'How many lines are in the file', es: 'Cuántas líneas hay en el archivo' },
         { en: 'Your username', es: 'Tu nombre de usuario' },
+        { en: 'How many lines are in the file', es: 'Cuántas líneas hay en el archivo' },
         { en: 'Disk brand', es: 'Marca del disco' },
       ],
-      answer: 0,
+      answer: 1,
     },
   },
 ];

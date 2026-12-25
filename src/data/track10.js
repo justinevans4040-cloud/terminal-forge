@@ -41,11 +41,11 @@ export const TRACK10 = [
     check: {
       question: { en: 'Git’s main job is…', es: 'El trabajo principal de Git es…' },
       choices: [
-        { en: 'Track file history and checkpoints', es: 'Rastrear historial y puntos de archivos' },
         { en: 'Stream movies', es: 'Transmitir películas' },
+        { en: 'Track file history and checkpoints', es: 'Rastrear historial y puntos de archivos' },
         { en: 'Replace your keyboard', es: 'Reemplazar tu teclado' },
       ],
-      answer: 0,
+      answer: 1,
     },
   },
   {
@@ -89,11 +89,11 @@ export const TRACK10 = [
     check: {
       question: { en: 'git status tells you…', es: 'git status te dice…' },
       choices: [
-        { en: 'What changed and what is staged', es: 'Qué cambió y qué está en stage' },
         { en: 'Your Wi‑Fi password', es: 'Tu contraseña Wi‑Fi' },
+        { en: 'What changed and what is staged', es: 'Qué cambió y qué está en stage' },
         { en: 'GPU temperature only', es: 'Solo temperatura de GPU' },
       ],
-      answer: 0,
+      answer: 1,
     },
   },
   {
@@ -140,11 +140,11 @@ export const TRACK10 = [
     check: {
       question: { en: 'git add prepares files to be…', es: 'git add prepara archivos para ser…' },
       choices: [
-        { en: 'Included in the next commit', es: 'Incluidos en el próximo commit' },
         { en: 'Deleted from GitHub forever automatically', es: 'Borrados de GitHub para siempre automáticamente' },
+        { en: 'Included in the next commit', es: 'Incluidos en el próximo commit' },
         { en: 'Converted to wallpaper', es: 'Convertidos en fondo' },
       ],
-      answer: 0,
+      answer: 1,
     },
   },
   {
@@ -191,11 +191,11 @@ export const TRACK10 = [
     check: {
       question: { en: 'A branch is useful to…', es: 'Una rama es útil para…' },
       choices: [
-        { en: 'Isolate work from the main line', es: 'Aislar trabajo de la línea principal' },
         { en: 'Increase mouse DPI', es: 'Subir DPI del ratón' },
+        { en: 'Isolate work from the main line', es: 'Aislar trabajo de la línea principal' },
         { en: 'Delete PATH permanently', es: 'Borrar PATH para siempre' },
       ],
-      answer: 0,
+      answer: 1,
     },
   },
   {
@@ -240,11 +240,11 @@ export const TRACK10 = [
     check: {
       question: { en: 'git push typically…', es: 'git push típicamente…' },
       choices: [
-        { en: 'Sends your commits to a remote', es: 'Envía tus commits a un remoto' },
         { en: 'Formats your SSD', es: 'Formatea tu SSD' },
+        { en: 'Sends your commits to a remote', es: 'Envía tus commits a un remoto' },
         { en: 'Changes keyboard layout only', es: 'Solo cambia el layout del teclado' },
       ],
-      answer: 0,
+      answer: 1,
     },
   },
 ];

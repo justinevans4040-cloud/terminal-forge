@@ -2,6 +2,7 @@
  * Prove the lost-brief mission is solvable via real FS state — not string matching.
  */
 import { LOST_BRIEF } from '../src/data/missions/lostBrief.js';
+import { WRONG_CWD } from '../src/data/missions/troubleshootPack.js';
 import { createLabSession, runLabCommand } from '../src/lab/shell.js';
 import { getNode, isFile } from '../src/lab/fsTree.js';
 
@@ -48,3 +49,20 @@ if (s2.flags.verified) {
 }
 
 console.log('OK lost-brief lab smoke');
+
+const wc = createLabSession(WRONG_CWD);
+runLabCommand(wc, WRONG_CWD, 'pwd', 'en');
+runLabCommand(wc, WRONG_CWD, 'cd ~/projects/alpha', 'en');
+const wcWin = runLabCommand(wc, WRONG_CWD, 'cat config.env', 'en');
+if (!wcWin.won) {
+  console.error('FAIL: wrong-cwd should win after cat from projects/alpha', wc.cwd, wc.flags);
+  process.exit(1);
+}
+const wcEarly = createLabSession(WRONG_CWD);
+const wcEarlyRes = runLabCommand(wcEarly, WRONG_CWD, 'cat ~/projects/alpha/config.env', 'en');
+if (wcEarlyRes.won) {
+  console.error('FAIL: wrong-cwd must not win from scratch without cd');
+  process.exit(1);
+}
+
+console.log('OK wrong-cwd lab smoke');

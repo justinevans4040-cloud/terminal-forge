@@ -41,11 +41,11 @@ export const TRACK14 = [
     check: {
       question: { en: 'A shebang selects…', es: 'Un shebang selecciona…' },
       choices: [
-        { en: 'Which interpreter runs the script', es: 'Qué intérprete ejecuta el script' },
         { en: 'Your wallpaper', es: 'Tu fondo' },
+        { en: 'Which interpreter runs the script', es: 'Qué intérprete ejecuta el script' },
         { en: 'GPU brand', es: 'Marca de GPU' },
       ],
-      answer: 0,
+      answer: 1,
     },
   },
   {
@@ -78,22 +78,22 @@ export const TRACK14 = [
       { part: './hello.sh', meaning: { en: 'run script from this folder', es: 'ejecutar script desde esta carpeta' } },
     ],
     example: 'chmod +x hello.sh',
-    expectedOutput: 'mode of hello.sh changed',
+    expectedOutput: '(no output on success)',
     mistakes: [{ en: 'chmod 777 on scripts “just in case.”', es: 'chmod 777 en scripts “por si acaso.”' }],
     practice: {
-      prompt: { en: 'Make hello.sh executable', es: 'Haz hello.sh ejecutable' },
+      prompt: { en: 'Make hello.sh executable (verify with ls -l).', es: 'Haz hello.sh ejecutable (verifica con ls -l).' },
       accept: ['chmod +x hello.sh', 'chmod u+x hello.sh'],
-      output: 'mode of hello.sh changed',
+      output: '(no output on success)',
       hint: { en: 'chmod +x hello.sh', es: 'chmod +x hello.sh' },
     },
     check: {
       question: { en: 'chmod +x is commonly needed to…', es: 'chmod +x suele necesitarse para…' },
       choices: [
-        { en: 'Allow running the script as a program', es: 'Permitir ejecutar el script como programa' },
         { en: 'Change the desktop theme', es: 'Cambiar el tema del escritorio' },
+        { en: 'Allow running the script as a program', es: 'Permitir ejecutar el script como programa' },
         { en: 'Rename GitHub', es: 'Renombrar GitHub' },
       ],
-      answer: 0,
+      answer: 1,
     },
   },
   {
@@ -141,11 +141,11 @@ export const TRACK14 = [
     check: {
       question: { en: 'In bash, prefer echoing…', es: 'En bash, prefieres hacer echo de…' },
       choices: [
-        { en: '"$NAME" with quotes', es: '"$NAME" con comillas' },
         { en: 'Unquoted expansions always', es: 'Expansiones sin comillas siempre' },
+        { en: '"$NAME" with quotes', es: '"$NAME" con comillas' },
         { en: 'Nothing ever', es: 'Nada nunca' },
       ],
-      answer: 0,
+      answer: 1,
     },
   },
   {
@@ -193,11 +193,11 @@ export const TRACK14 = [
     check: {
       question: { en: '[ -f file ] checks…', es: '[ -f file ] comprueba…' },
       choices: [
-        { en: 'Whether a regular file exists', es: 'Si existe un archivo regular' },
         { en: 'GPU clock speed', es: 'Reloj de GPU' },
+        { en: 'Whether a regular file exists', es: 'Si existe un archivo regular' },
         { en: 'Font kerning', es: 'Kerning de fuentes' },
       ],
-      answer: 0,
+      answer: 1,
     },
   },
   {
@@ -245,11 +245,11 @@ export const TRACK14 = [
     check: {
       question: { en: 'A for-loop is for…', es: 'Un for sirve para…' },
       choices: [
-        { en: 'Repeating work across a list', es: 'Repetir trabajo sobre una lista' },
         { en: 'Changing only BIOS color', es: 'Cambiar solo el color del BIOS' },
+        { en: 'Repeating work across a list', es: 'Repetir trabajo sobre una lista' },
         { en: 'Deleting PATH permanently', es: 'Borrar PATH para siempre' },
       ],
-      answer: 0,
+      answer: 1,
     },
   },
 ];

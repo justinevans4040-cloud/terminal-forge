@@ -41,11 +41,11 @@ export const TRACK17 = [
     check: {
       question: { en: 'Best reaction to a random pasted command…', es: 'Mejor reacción a un comando pegado al azar…' },
       choices: [
-        { en: 'Read and understand before running', es: 'Leer y entender antes de ejecutar' },
         { en: 'Run it twice faster', es: 'Correrlo dos veces más rápido' },
+        { en: 'Read and understand before running', es: 'Leer y entender antes de ejecutar' },
         { en: 'Email your private key with it', es: 'Enviar tu clave privada con él' },
       ],
-      answer: 0,
+      answer: 1,
     },
   },
   {
@@ -78,22 +78,22 @@ export const TRACK17 = [
       { part: 'token', meaning: { en: 'treat like a password', es: 'tratar como contraseña' } },
     ],
     example: 'chmod 600 ~/.ssh/id_ed25519',
-    expectedOutput: 'mode of id_ed25519 changed',
+    expectedOutput: '(no output on success)',
     mistakes: [{ en: 'git add . without checking for .env / keys.', es: 'git add . sin revisar .env / claves.' }],
     practice: {
-      prompt: { en: 'Lock down a private key mode (lab).', es: 'Ajusta modo de clave privada (lab).' },
+      prompt: { en: 'Lock down a private key mode (lab); verify with ls -l.', es: 'Ajusta modo de clave privada (lab); verifica con ls -l.' },
       accept: ['chmod 600 ~/.ssh/id_ed25519', 'chmod 600 id_ed25519'],
-      output: 'mode of id_ed25519 changed',
+      output: '(no output on success)',
       hint: { en: 'chmod 600 ~/.ssh/id_ed25519', es: 'chmod 600 ~/.ssh/id_ed25519' },
     },
     check: {
       question: { en: 'Private SSH keys should be…', es: 'Las claves SSH privadas deben…' },
       choices: [
-        { en: 'Kept secret and tightly permissioned', es: 'Mantenerse secretas y con permisos estrictos' },
         { en: 'Posted in Discord for convenience', es: 'Publicarse en Discord por comodidad' },
+        { en: 'Kept secret and tightly permissioned', es: 'Mantenerse secretas y con permisos estrictos' },
         { en: 'Committed to public GitHub', es: 'Hacerse commit a GitHub público' },
       ],
-      answer: 0,
+      answer: 1,
     },
   },
   {
@@ -138,11 +138,11 @@ export const TRACK17 = [
     check: {
       question: { en: 'Safe delete order…', es: 'Orden seguro de borrado…' },
       choices: [
-        { en: 'List, confirm name, then delete', es: 'Listar, confirmar nombre, luego borrar' },
         { en: 'Delete first, ask later', es: 'Borrar primero, preguntar después' },
+        { en: 'List, confirm name, then delete', es: 'Listar, confirmar nombre, luego borrar' },
         { en: 'Disable backups then delete', es: 'Desactivar respaldos y luego borrar' },
       ],
-      answer: 0,
+      answer: 1,
     },
   },
   {
@@ -191,11 +191,11 @@ export const TRACK17 = [
     check: {
       question: { en: 'When downloading tools, prefer…', es: 'Al descargar herramientas, prefiere…' },
       choices: [
-        { en: 'Known managers / official publishers', es: 'Gestores conocidos / publicadores oficiales' },
         { en: 'Random mirrored APK blogs', es: 'Blogs APK espejo al azar' },
+        { en: 'Known managers / official publishers', es: 'Gestores conocidos / publicadores oficiales' },
         { en: 'Email attachments from strangers', es: 'Adjuntos de desconocidos' },
       ],
-      answer: 0,
+      answer: 1,
     },
   },
   {
@@ -243,11 +243,11 @@ export const TRACK17 = [
     check: {
       question: { en: 'After a suspected compromise…', es: 'Tras un compromiso sospechado…' },
       choices: [
-        { en: 'Contain, preserve evidence, rotate secrets', es: 'Contener, preservar evidencia, rotar secretos' },
         { en: 'Post private keys publicly for help', es: 'Publicar claves privadas para pedir ayuda' },
+        { en: 'Contain, preserve evidence, rotate secrets', es: 'Contener, preservar evidencia, rotar secretos' },
         { en: 'Ignore it and hope', es: 'Ignorarlo y esperar' },
       ],
-      answer: 0,
+      answer: 1,
     },
   },
 ];

@@ -36,7 +36,7 @@ export const TRACK3 = [
       { part: 'projects', meaning: { en: 'new folder name', es: 'nombre de la carpeta nueva' } },
     ],
     example: 'mkdir projects',
-    expectedOutput: 'Directory created: projects',
+    expectedOutput: '(no output on success)',
     mistakes: [
       {
         en: 'If the folder already exists, many shells error — that is normal, not a broken disk.',
@@ -49,8 +49,8 @@ export const TRACK3 = [
     ],
     practice: {
       prompt: {
-        en: 'Create a folder named projects.',
-        es: 'Crea una carpeta llamada projects.',
+        en: 'Create a folder named projects. (No output is normal — verify with ls.)',
+        es: 'Crea una carpeta llamada projects. (Sin salida es normal — verifica con ls.)',
       },
       accept: [
         'mkdir projects',
@@ -63,7 +63,7 @@ export const TRACK3 = [
           note: { en: 'Verbose PowerShell form.', es: 'Forma verbosa de PowerShell.' },
         },
       ],
-      output: 'Directory created: projects',
+      output: '(no output on success)',
       hint: { en: 'mkdir projects', es: 'mkdir projects' },
     },
     check: {
@@ -72,11 +72,11 @@ export const TRACK3 = [
         es: '¿Dónde se crea projects por defecto?',
       },
       choices: [
-        { en: 'Inside the current working directory', es: 'Dentro del directorio de trabajo actual' },
         { en: 'Always on another PC', es: 'Siempre en otra PC' },
+        { en: 'Inside the current working directory', es: 'Dentro del directorio de trabajo actual' },
         { en: 'Inside the Recycle Bin', es: 'Dentro de la Papelera' },
       ],
-      answer: 0,
+      answer: 1,
     },
   },
   {
@@ -112,7 +112,7 @@ export const TRACK3 = [
       { part: 'notes.txt', meaning: { en: 'filename including extension', es: 'nombre de archivo con extensión' } },
     ],
     example: 'touch notes.txt',
-    expectedOutput: 'Created file: notes.txt',
+    expectedOutput: '(no output on success)',
     mistakes: [
       {
         en: 'Overwriting content — touch on an existing file usually keeps content but updates time.',
@@ -120,7 +120,10 @@ export const TRACK3 = [
       },
     ],
     practice: {
-      prompt: { en: 'Create notes.txt.', es: 'Crea notes.txt.' },
+      prompt: {
+        en: 'Create notes.txt. (No output is normal — verify with ls.)',
+        es: 'Crea notes.txt. (Sin salida es normal — verifica con ls.)',
+      },
       accept: [
         'touch notes.txt',
         {
@@ -129,7 +132,7 @@ export const TRACK3 = [
         },
         { cmd: 'ni notes.txt', note: { en: 'Alias for New-Item.', es: 'Alias de New-Item.' } },
       ],
-      output: 'Created file: notes.txt',
+      output: '(no output on success)',
       hint: { en: 'touch notes.txt', es: 'touch notes.txt' },
     },
     check: {
@@ -138,11 +141,11 @@ export const TRACK3 = [
         es: 'touch notes.txt principalmente…',
       },
       choices: [
-        { en: 'Creates an empty notes.txt (or updates its time)', es: 'Crea notes.txt vacío (o actualiza su hora)' },
         { en: 'Formats USB drives', es: 'Formatea unidades USB' },
+        { en: 'Creates an empty notes.txt (or updates its time)', es: 'Crea notes.txt vacío (o actualiza su hora)' },
         { en: 'Sends email', es: 'Envía correo' },
       ],
-      answer: 0,
+      answer: 1,
     },
   },
   {
@@ -179,7 +182,7 @@ export const TRACK3 = [
       { part: 'projects/', meaning: { en: 'destination folder', es: 'carpeta destino' } },
     ],
     example: 'cp notes.txt projects/',
-    expectedOutput: 'Copied notes.txt → projects/notes.txt',
+    expectedOutput: '(no output on success)',
     mistakes: [
       {
         en: 'Swapping source and destination.',
@@ -188,8 +191,8 @@ export const TRACK3 = [
     ],
     practice: {
       prompt: {
-        en: 'Copy notes.txt into the projects folder.',
-        es: 'Copia notes.txt dentro de la carpeta projects.',
+        en: 'Copy notes.txt into the projects folder. (Verify with ls projects/.)',
+        es: 'Copia notes.txt dentro de la carpeta projects. (Verifica con ls projects/.)',
       },
       accept: [
         'cp notes.txt projects/',
@@ -203,7 +206,7 @@ export const TRACK3 = [
           note: { en: 'PowerShell Copy-Item.', es: 'Copy-Item de PowerShell.' },
         },
       ],
-      output: 'Copied notes.txt → projects/notes.txt',
+      output: '(no output on success)',
       hint: { en: 'cp notes.txt projects/', es: 'cp notes.txt projects/' },
     },
     check: {
@@ -212,11 +215,11 @@ export const TRACK3 = [
         es: 'Tras una copia exitosa…',
       },
       choices: [
-        { en: 'The original still exists', es: 'El original sigue existiendo' },
         { en: 'The original is always deleted', es: 'El original siempre se borra' },
+        { en: 'The original still exists', es: 'El original sigue existiendo' },
         { en: 'The disk is reformatted', es: 'El disco se reformatea' },
       ],
-      answer: 0,
+      answer: 1,
     },
   },
   {
@@ -253,7 +256,7 @@ export const TRACK3 = [
       { part: 'final.txt', meaning: { en: 'new name', es: 'nombre nuevo' } },
     ],
     example: 'mv draft.txt final.txt',
-    expectedOutput: 'Renamed draft.txt → final.txt',
+    expectedOutput: '(no output on success)',
     mistakes: [
       {
         en: 'Overwriting an existing destination without noticing.',
@@ -262,8 +265,8 @@ export const TRACK3 = [
     ],
     practice: {
       prompt: {
-        en: 'Rename draft.txt to final.txt.',
-        es: 'Renombra draft.txt a final.txt.',
+        en: 'Rename draft.txt to final.txt. (Verify with ls.)',
+        es: 'Renombra draft.txt a final.txt. (Verifica con ls.)',
       },
       accept: [
         'mv draft.txt final.txt',
@@ -276,7 +279,7 @@ export const TRACK3 = [
           note: { en: 'PowerShell rename.', es: 'Renombrar en PowerShell.' },
         },
       ],
-      output: 'Renamed draft.txt → final.txt',
+      output: '(no output on success)',
       hint: { en: 'mv draft.txt final.txt', es: 'mv draft.txt final.txt' },
     },
     check: {
@@ -285,11 +288,11 @@ export const TRACK3 = [
         es: 'mv puede…',
       },
       choices: [
-        { en: 'Rename or relocate a file', es: 'Renombrar o reubicar un archivo' },
         { en: 'Only print the weather', es: 'Solo imprimir el clima' },
+        { en: 'Rename or relocate a file', es: 'Renombrar o reubicar un archivo' },
         { en: 'Only install games', es: 'Solo instalar juegos' },
       ],
-      answer: 0,
+      answer: 1,
     },
   },
   {
@@ -331,7 +334,7 @@ export const TRACK3 = [
       { part: 'old.txt', meaning: { en: 'target name — double-check it', es: 'nombre objetivo — verifícalo dos veces' } },
     ],
     example: 'rm old.txt',
-    expectedOutput: 'Removed: old.txt',
+    expectedOutput: '(no output on success)',
     mistakes: [
       {
         en: 'Using wildcards (* ) carelessly.',
@@ -344,8 +347,8 @@ export const TRACK3 = [
     ],
     practice: {
       prompt: {
-        en: 'Delete old.txt in the simulation (after you would have listed and confirmed in real life).',
-        es: 'Borra old.txt en la simulación (tras listar y confirmar en la vida real).',
+        en: 'Delete old.txt in the simulation (list first, then rm — verify with ls).',
+        es: 'Borra old.txt en la simulación (lista primero, luego rm — verifica con ls).',
       },
       accept: [
         'rm old.txt',
@@ -355,7 +358,7 @@ export const TRACK3 = [
           note: { en: 'PowerShell delete.', es: 'Borrado en PowerShell.' },
         },
       ],
-      output: 'Removed: old.txt',
+      output: '(no output on success)',
       hint: { en: 'rm old.txt', es: 'rm old.txt' },
     },
     check: {
@@ -364,11 +367,11 @@ export const TRACK3 = [
         es: 'Antes de rm/del debes…',
       },
       choices: [
-        { en: 'Confirm the exact name and location', es: 'Confirmar el nombre y la ubicación exactos' },
         { en: 'Add -rf to every command', es: 'Añadir -rf a cada comando' },
+        { en: 'Confirm the exact name and location', es: 'Confirmar el nombre y la ubicación exactos' },
         { en: 'Disable all backups forever', es: 'Desactivar todos los respaldos para siempre' },
       ],
-      answer: 0,
+      answer: 1,
     },
   },
   {
@@ -420,11 +423,11 @@ export const TRACK3 = [
         es: '¿Mejor hábito tras cambios de archivos?',
       },
       choices: [
-        { en: 'List and confirm the result', es: 'Listar y confirmar el resultado' },
         { en: 'Reboot immediately', es: 'Reiniciar de inmediato' },
+        { en: 'List and confirm the result', es: 'Listar y confirmar el resultado' },
         { en: 'Ignore all errors', es: 'Ignorar todos los errores' },
       ],
-      answer: 0,
+      answer: 1,
     },
   },
 ];

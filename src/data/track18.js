@@ -41,11 +41,11 @@ export const TRACK18 = [
     check: {
       question: { en: 'A good workspace starts with…', es: 'Un buen workspace empieza con…' },
       choices: [
-        { en: 'Clear profiles and knowing which shell you are in', es: 'Perfiles claros y saber en qué shell estás' },
         { en: 'Deleting PATH', es: 'Borrar PATH' },
+        { en: 'Clear profiles and knowing which shell you are in', es: 'Perfiles claros y saber en qué shell estás' },
         { en: 'Sharing private keys', es: 'Compartir claves privadas' },
       ],
-      answer: 0,
+      answer: 1,
     },
   },
   {
@@ -89,11 +89,11 @@ export const TRACK18 = [
     check: {
       question: { en: 'Before enabling Pages you need…', es: 'Antes de activar Pages necesitas…' },
       choices: [
-        { en: 'Solid Git commits and a correct remote', es: 'Commits Git sólidos y un remoto correcto' },
         { en: 'A broken local history on purpose', es: 'Un historial local roto a propósito' },
+        { en: 'Solid Git commits and a correct remote', es: 'Commits Git sólidos y un remoto correcto' },
         { en: 'Private keys in the repo', es: 'Claves privadas en el repo' },
       ],
-      answer: 0,
+      answer: 1,
     },
   },
   {
@@ -142,11 +142,11 @@ export const TRACK18 = [
     check: {
       question: { en: 'A backup is complete when…', es: 'Un respaldo está completo cuando…' },
       choices: [
-        { en: 'You can restore from a verified copy', es: 'Puedes restaurar desde una copia verificada' },
         { en: 'You intended to copy someday', es: 'Tenías la intención de copiar algún día' },
+        { en: 'You can restore from a verified copy', es: 'Puedes restaurar desde una copia verificada' },
         { en: 'You deleted the original first', es: 'Borraste el original primero' },
       ],
-      answer: 0,
+      answer: 1,
     },
   },
   {
@@ -191,11 +191,11 @@ export const TRACK18 = [
     check: {
       question: { en: 'A diagnostic report should include…', es: 'Un informe de diagnóstico debería incluir…' },
       choices: [
-        { en: 'Evidence: identity, resources, connectivity', es: 'Evidencia: identidad, recursos, conectividad' },
         { en: 'Only vibes', es: 'Solo vibes' },
+        { en: 'Evidence: identity, resources, connectivity', es: 'Evidencia: identidad, recursos, conectividad' },
         { en: 'Private keys in plaintext', es: 'Claves privadas en texto plano' },
       ],
-      answer: 0,
+      answer: 1,
     },
   },
   {
@@ -219,7 +219,10 @@ export const TRACK18 = [
       es: 'Lab simulado aquí; máquinas reales con los mismos hábitos.',
     },
     platforms: {
-      windows: { en: 'pwd / Get-Location ; Get-ChildItem ; exit when done', es: 'pwd / Get-Location ; Get-ChildItem ; exit al terminar' },
+      windows: {
+        en: 'Get-Location (PowerShell) / pwd (WSL). echo %cd% is cmd-only — not PowerShell.',
+        es: 'Get-Location (PowerShell) / pwd (WSL). echo %cd% es solo cmd — no PowerShell.',
+      },
       linux: { en: 'pwd ; ls ; exit', es: 'pwd ; ls ; exit' },
       termux: { en: 'pwd ; ls ; exit', es: 'pwd ; ls ; exit' },
     },
@@ -230,21 +233,27 @@ export const TRACK18 = [
     ],
     example: 'pwd',
     expectedOutput: '/home/justi',
-    mistakes: [{ en: 'Calling yourself done after watching videos without practice.', es: 'Decirte listo tras ver videos sin práctica.' }],
+    mistakes: [
+      { en: 'Calling yourself done after watching videos without practice.', es: 'Decirte listo tras ver videos sin práctica.' },
+      {
+        en: 'echo %cd% works in cmd.exe only — use Get-Location or pwd elsewhere.',
+        es: 'echo %cd% funciona solo en cmd.exe — usa Get-Location o pwd en el resto.',
+      },
+    ],
     practice: {
       prompt: { en: 'Prove location awareness with pwd', es: 'Prueba conciencia de ubicación con pwd' },
-      accept: ['pwd', 'Get-Location', 'echo %cd%'],
+      accept: ['pwd', 'Get-Location'],
       output: '/home/justi',
       hint: { en: 'pwd', es: 'pwd' },
     },
     check: {
       question: { en: 'Terminal Forge operator standard…', es: 'Estándar de operador Terminal Forge…' },
       choices: [
-        { en: 'Know where you are, list first, change carefully, exit clean', es: 'Saber dónde estás, listar primero, cambiar con cuidado, salir limpio' },
         { en: 'Paste anything from the internet', es: 'Pegar cualquier cosa de internet' },
+        { en: 'Know where you are, list first, change carefully, exit clean', es: 'Saber dónde estás, listar primero, cambiar con cuidado, salir limpio' },
         { en: 'Disable all safety checks', es: 'Desactivar todas las comprobaciones de seguridad' },
       ],
-      answer: 0,
+      answer: 1,
     },
   },
 ];

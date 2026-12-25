@@ -9,8 +9,8 @@ export const TRACK9 = [
     title: { en: 'What Termux is', es: 'Qué es Termux' },
     subtitle: { en: 'Linux-style toolkit on Android', es: 'Kit estilo Linux en Android' },
     what: {
-      en: 'Termux is an Android app that gives you a Linux-style terminal and package tools on your phone — not the full phone UI root by default.',
-      es: 'Termux es una app Android que te da una terminal estilo Linux y herramientas de paquetes en el teléfono — no root completo de la UI por defecto.',
+      en: 'Termux is an Android app that gives you a Linux-style terminal and package tools on your phone — without requiring root access on the device.',
+      es: 'Termux es una app Android que te da una terminal estilo Linux y herramientas de paquetes en el teléfono — sin requerir acceso root en el dispositivo.',
     },
     why: {
       en: 'Phone-side practice unlocks learning without a second PC.',
@@ -40,11 +40,11 @@ export const TRACK9 = [
     check: {
       question: { en: 'Termux is best described as…', es: 'Termux se describe mejor como…' },
       choices: [
-        { en: 'A Linux-style terminal environment on Android', es: 'Un entorno de terminal estilo Linux en Android' },
         { en: 'A desktop wallpaper pack', es: 'Un pack de fondos de escritorio' },
+        { en: 'A Linux-style terminal environment on Android', es: 'Un entorno de terminal estilo Linux en Android' },
         { en: 'A game console firmware', es: 'Firmware de consola' },
       ],
-      answer: 0,
+      answer: 1,
     },
   },
   {
@@ -78,21 +78,24 @@ export const TRACK9 = [
     ],
     example: 'pkg update',
     expectedOutput: '(simulated) Checking availability... Done',
-    mistakes: [{ en: 'Skipping update then wondering why install cannot find a package.', es: 'Saltar update y preguntarse por qué install no encuentra un paquete.' }],
+    mistakes: [
+      { en: 'Skipping update then wondering why install cannot find a package.', es: 'Saltar update y preguntarse por qué install no encuentra un paquete.' },
+      { en: 'Confusing pkg update (refresh lists) with pkg upgrade (install newer versions).', es: 'Confundir pkg update (refrescar listas) con pkg upgrade (instalar versiones nuevas).' },
+    ],
     practice: {
-      prompt: { en: 'Refresh Termux packages with pkg update', es: 'Refresca paquetes Termux con pkg update' },
-      accept: ['pkg update', 'pkg upgrade'],
+      prompt: { en: 'Refresh package lists with pkg update (not a full pkg upgrade).', es: 'Refresca listas con pkg update (no es un pkg upgrade completo).' },
+      accept: ['pkg update'],
       output: '(simulated) Checking availability... Done',
       hint: { en: 'pkg update', es: 'pkg update' },
     },
     check: {
       question: { en: 'pkg is Termux’s…', es: 'pkg es el… de Termux' },
       choices: [
-        { en: 'Package manager', es: 'Gestor de paquetes' },
         { en: 'Camera app', es: 'App de cámara' },
+        { en: 'Package manager', es: 'Gestor de paquetes' },
         { en: 'Wallpaper editor', es: 'Editor de fondos' },
       ],
-      answer: 0,
+      answer: 1,
     },
   },
   {
@@ -135,11 +138,11 @@ export const TRACK9 = [
     check: {
       question: { en: 'termux-setup-storage mainly unlocks…', es: 'termux-setup-storage desbloquea sobre todo…' },
       choices: [
-        { en: 'Shared Android storage paths', es: 'Rutas de almacenamiento compartido de Android' },
         { en: 'Satellite TV', es: 'TV satelital' },
+        { en: 'Shared Android storage paths', es: 'Rutas de almacenamiento compartido de Android' },
         { en: 'BIOS flashing', es: 'Flasheo de BIOS' },
       ],
-      answer: 0,
+      answer: 1,
     },
   },
   {
@@ -183,11 +186,11 @@ export const TRACK9 = [
     check: {
       question: { en: 'On Termux, git is commonly installed with…', es: 'En Termux, git suele instalarse con…' },
       choices: [
-        { en: 'pkg install git', es: 'pkg install git' },
         { en: 'paint.exe', es: 'paint.exe' },
+        { en: 'pkg install git', es: 'pkg install git' },
         { en: 'A wallpaper URL', es: 'Una URL de fondo' },
       ],
-      answer: 0,
+      answer: 1,
     },
   },
   {
@@ -231,11 +234,11 @@ export const TRACK9 = [
     check: {
       question: { en: 'Preferred SSH login style long-term…', es: 'Estilo de login SSH preferido a largo plazo…' },
       choices: [
-        { en: 'Keys over passwords', es: 'Claves sobre contraseñas' },
         { en: 'Shared password on a sticky note', es: 'Contraseña compartida en un post-it' },
+        { en: 'Keys over passwords', es: 'Claves sobre contraseñas' },
         { en: 'No authentication ever', es: 'Sin autenticación nunca' },
       ],
-      answer: 0,
+      answer: 1,
     },
   },
 ];

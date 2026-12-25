@@ -34,18 +34,18 @@ export const TRACK12 = [
     mistakes: [{ en: 'Using telnet habits on the public internet.', es: 'Usar hábitos de telnet en internet pública.' }],
     practice: {
       prompt: { en: 'Type an SSH connect form: ssh justi@192.168.1.50', es: 'Escribe forma SSH: ssh justi@192.168.1.50' },
-      accept: ['ssh justi@192.168.1.50', 'ssh justi@192.168.1.50 -p 22'],
+      accept: ['ssh justi@192.168.1.50'],
       output: '(simulated) welcome to remote host',
       hint: { en: 'ssh justi@192.168.1.50', es: 'ssh justi@192.168.1.50' },
     },
     check: {
       question: { en: 'SSH primarily provides…', es: 'SSH proporciona sobre todo…' },
       choices: [
-        { en: 'Encrypted remote terminal access', es: 'Acceso remoto cifrado a la terminal' },
         { en: 'Wallpaper sync', es: 'Sincronización de fondos' },
+        { en: 'Encrypted remote terminal access', es: 'Acceso remoto cifrado a la terminal' },
         { en: 'Font packaging', es: 'Empaquetado de fuentes' },
       ],
-      answer: 0,
+      answer: 1,
     },
   },
   {
@@ -92,11 +92,11 @@ export const TRACK12 = [
     check: {
       question: { en: 'Which key must stay secret?', es: '¿Qué clave debe quedar secreta?' },
       choices: [
-        { en: 'The private key', es: 'La clave privada' },
         { en: 'The public key only', es: 'Solo la clave pública' },
+        { en: 'The private key', es: 'La clave privada' },
         { en: 'Neither key matters', es: 'Ninguna clave importa' },
       ],
-      answer: 0,
+      answer: 1,
     },
   },
   {
@@ -140,11 +140,11 @@ export const TRACK12 = [
     check: {
       question: { en: '~/.ssh/config is for…', es: '~/.ssh/config sirve para…' },
       choices: [
-        { en: 'Saving SSH connection shortcuts and options', es: 'Guardar atajos y opciones de conexión SSH' },
         { en: 'Storing wallpapers', es: 'Guardar fondos' },
+        { en: 'Saving SSH connection shortcuts and options', es: 'Guardar atajos y opciones de conexión SSH' },
         { en: 'Compiling kernels only', es: 'Solo compilar kernels' },
       ],
-      answer: 0,
+      answer: 1,
     },
   },
   {
@@ -191,11 +191,11 @@ export const TRACK12 = [
     check: {
       question: { en: 'scp transfers files using…', es: 'scp transfiere archivos usando…' },
       choices: [
-        { en: 'SSH as the transport', es: 'SSH como transporte' },
         { en: 'Unencrypted FTP only', es: 'Solo FTP sin cifrar' },
+        { en: 'SSH as the transport', es: 'SSH como transporte' },
         { en: 'Bluetooth wallpaper sync', es: 'Sync de fondos por Bluetooth' },
       ],
-      answer: 0,
+      answer: 1,
     },
   },
   {
@@ -238,11 +238,11 @@ export const TRACK12 = [
     check: {
       question: { en: 'Best way to leave SSH…', es: 'Mejor forma de dejar SSH…' },
       choices: [
-        { en: 'exit / logout cleanly', es: 'exit / logout limpio' },
         { en: 'Unplug the ISP forever', es: 'Desconectar el ISP para siempre' },
+        { en: 'exit / logout cleanly', es: 'exit / logout limpio' },
         { en: 'Delete PATH', es: 'Borrar PATH' },
       ],
-      answer: 0,
+      answer: 1,
     },
   },
 ];

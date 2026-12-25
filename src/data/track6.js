@@ -71,14 +71,14 @@ export const TRACK6 = [
         es: 'Los gestores de paquetes te ayudan sobre todo a…',
       },
       choices: [
+        { en: 'Design logos', es: 'Diseñar logos' },
         {
           en: 'Install, update, and remove software from known sources',
           es: 'Instalar, actualizar y quitar software de fuentes conocidas',
         },
-        { en: 'Design logos', es: 'Diseñar logos' },
         { en: 'Change only the mouse color', es: 'Cambiar solo el color del ratón' },
       ],
-      answer: 0,
+      answer: 1,
     },
   },
   {
@@ -152,11 +152,11 @@ export const TRACK6 = [
         es: 'apt update principalmente…',
       },
       choices: [
-        { en: 'Refreshes the known package list', es: 'Refresca la lista conocida de paquetes' },
         { en: 'Deletes your home folder', es: 'Borra tu carpeta home' },
+        { en: 'Refreshes the known package list', es: 'Refresca la lista conocida de paquetes' },
         { en: 'Sends email', es: 'Envía correo' },
       ],
-      answer: 0,
+      answer: 1,
     },
   },
   {
@@ -235,11 +235,11 @@ export const TRACK6 = [
         es: 'Antes de instalar desde una fuente nueva deberías…',
       },
       choices: [
-        { en: 'Know why you trust it', es: 'Saber por qué confías en ella' },
         { en: 'Disable all backups forever', es: 'Desactivar todos los respaldos para siempre' },
+        { en: 'Know why you trust it', es: 'Saber por qué confías en ella' },
         { en: 'Skip reading the name', es: 'No leer el nombre' },
       ],
-      answer: 0,
+      answer: 1,
     },
   },
   {
@@ -314,14 +314,14 @@ export const TRACK6 = [
         es: 'git --version es útil tras instalar porque…',
       },
       choices: [
+        { en: 'It formats your drive', es: 'Formatea tu disco' },
         {
           en: 'It proves the tool is reachable and runnable',
           es: 'Prueba que la herramienta es alcanzable y ejecutable',
         },
-        { en: 'It formats your drive', es: 'Formatea tu disco' },
         { en: 'It only works offline forever', es: 'Solo funciona sin red para siempre' },
       ],
-      answer: 0,
+      answer: 1,
     },
   },
   {
@@ -381,8 +381,15 @@ export const TRACK6 = [
         'pip install requests',
         'pip3 install requests',
         {
-          cmd: 'npm install requests',
-          note: { en: 'Different ecosystem — accepted as language-package practice.', es: 'Otro ecosistema — aceptado como práctica de paquetes de lenguaje.' },
+          cmd: 'npm install lodash',
+          note: {
+            en: 'npm installs Node packages — example only; this lesson targets pip + requests.',
+            es: 'npm instala paquetes de Node — solo ejemplo; esta lección apunta a pip + requests.',
+          },
+        },
+        {
+          cmd: 'npm install -g npm',
+          note: { en: 'npm updating itself — Node ecosystem, not Python.', es: 'npm actualizándose — ecosistema Node, no Python.' },
         },
       ],
       output: '(simulated) Successfully installed requests',
@@ -394,11 +401,11 @@ export const TRACK6 = [
         es: 'pip es principalmente para…',
       },
       choices: [
-        { en: 'Python packages', es: 'Paquetes de Python' },
         { en: 'Only printer drivers', es: 'Solo controladores de impresora' },
+        { en: 'Python packages', es: 'Paquetes de Python' },
         { en: 'Changing BIOS wallpaper', es: 'Cambiar el fondo del BIOS' },
       ],
-      answer: 0,
+      answer: 1,
     },
   },
 ];

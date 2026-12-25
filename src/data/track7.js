@@ -49,11 +49,11 @@ export const TRACK7 = [
     check: {
       question: { en: 'A Windows Terminal profile mainly chooses…', es: 'Un perfil de Windows Terminal elige sobre todo…' },
       choices: [
-        { en: 'Which shell runs in that tab', es: 'Qué shell corre en esa pestaña' },
         { en: 'Your Wi‑Fi password', es: 'Tu contraseña Wi‑Fi' },
+        { en: 'Which shell runs in that tab', es: 'Qué shell corre en esa pestaña' },
         { en: 'Only the mouse color', es: 'Solo el color del ratón' },
       ],
-      answer: 0,
+      answer: 1,
     },
   },
   {
@@ -105,11 +105,11 @@ export const TRACK7 = [
     check: {
       question: { en: 'Get-ChildItem is an example of…', es: 'Get-ChildItem es un ejemplo de…' },
       choices: [
-        { en: 'Verb-Noun naming', es: 'Nombrado Verb-Noun' },
         { en: 'A Wi‑Fi standard', es: 'Un estándar Wi‑Fi' },
+        { en: 'Verb-Noun naming', es: 'Nombrado Verb-Noun' },
         { en: 'A paint color', es: 'Un color de pintura' },
       ],
-      answer: 0,
+      answer: 1,
     },
   },
   {
@@ -165,11 +165,11 @@ export const TRACK7 = [
     check: {
       question: { en: 'PowerShell pipelines often pass…', es: 'Los pipelines de PowerShell suelen pasar…' },
       choices: [
-        { en: 'Objects with properties', es: 'Objetos con propiedades' },
         { en: 'Only printer ink levels', es: 'Solo niveles de tinta' },
+        { en: 'Objects with properties', es: 'Objetos con propiedades' },
         { en: 'Random Wi‑Fi SSIDs', es: 'SSIDs Wi‑Fi al azar' },
       ],
-      answer: 0,
+      answer: 1,
     },
   },
   {
@@ -225,11 +225,11 @@ export const TRACK7 = [
     check: {
       question: { en: 'Where-Object is for…', es: 'Where-Object sirve para…' },
       choices: [
-        { en: 'Filtering objects in the pipeline', es: 'Filtrar objetos en el pipeline' },
         { en: 'Painting the desktop', es: 'Pintar el escritorio' },
+        { en: 'Filtering objects in the pipeline', es: 'Filtrar objetos en el pipeline' },
         { en: 'Renaming files on disk permanently', es: 'Renombrar archivos en disco para siempre' },
       ],
-      answer: 0,
+      answer: 1,
     },
   },
   {
@@ -284,11 +284,11 @@ export const TRACK7 = [
     check: {
       question: { en: 'Export-Csv is best fed…', es: 'Export-Csv se alimenta mejor con…' },
       choices: [
-        { en: 'Objects from the pipeline', es: 'Objetos del pipeline' },
         { en: 'Random wallpaper files only', es: 'Solo fondos de pantalla al azar' },
+        { en: 'Objects from the pipeline', es: 'Objetos del pipeline' },
         { en: 'Encrypted BIOS keys', es: 'Claves BIOS cifradas' },
       ],
-      answer: 0,
+      answer: 1,
     },
   },
 ];

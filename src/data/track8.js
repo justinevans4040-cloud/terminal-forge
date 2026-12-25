@@ -41,11 +41,11 @@ export const TRACK8 = [
     check: {
       question: { en: '/home is usually for…', es: '/home suele ser para…' },
       choices: [
-        { en: 'User personal folders', es: 'Carpetas personales de usuarios' },
         { en: 'Only GPU drivers', es: 'Solo drivers de GPU' },
+        { en: 'User personal folders', es: 'Carpetas personales de usuarios' },
         { en: 'Printer ink counters', es: 'Contadores de tinta' },
       ],
-      answer: 0,
+      answer: 1,
     },
   },
   {
@@ -89,11 +89,11 @@ export const TRACK8 = [
     check: {
       question: { en: 'id helps you see…', es: 'id te ayuda a ver…' },
       choices: [
-        { en: 'User and group identity numbers', es: 'Números de identidad de usuario y grupo' },
         { en: 'GPU brand only', es: 'Solo marca de GPU' },
+        { en: 'User and group identity numbers', es: 'Números de identidad de usuario y grupo' },
         { en: 'Mouse DPI', es: 'DPI del ratón' },
       ],
-      answer: 0,
+      answer: 1,
     },
   },
   {
@@ -141,11 +141,11 @@ export const TRACK8 = [
     check: {
       question: { en: 'A PID is…', es: 'Un PID es…' },
       choices: [
-        { en: 'A number identifying a running process', es: 'Un número que identifica un proceso en ejecución' },
         { en: 'A Wi‑Fi channel', es: 'Un canal Wi‑Fi' },
+        { en: 'A number identifying a running process', es: 'Un número que identifica un proceso en ejecución' },
         { en: 'A font size', es: 'Un tamaño de fuente' },
       ],
-      answer: 0,
+      answer: 1,
     },
   },
   {
@@ -193,11 +193,11 @@ export const TRACK8 = [
     check: {
       question: { en: 'df -h reports…', es: 'df -h reporta…' },
       choices: [
-        { en: 'Disk space by filesystem', es: 'Espacio en disco por sistema de archivos' },
         { en: 'Only mouse battery', es: 'Solo batería del ratón' },
+        { en: 'Disk space by filesystem', es: 'Espacio en disco por sistema de archivos' },
         { en: 'Git commit messages', es: 'Mensajes de commit de Git' },
       ],
-      answer: 0,
+      answer: 1,
     },
   },
   {
@@ -245,11 +245,11 @@ export const TRACK8 = [
     check: {
       question: { en: 'Logs are mainly for…', es: 'Los logs sirven sobre todo para…' },
       choices: [
-        { en: 'Evidence of what the system did', es: 'Evidencia de lo que hizo el sistema' },
         { en: 'Changing wallpaper themes', es: 'Cambiar temas de fondo' },
+        { en: 'Evidence of what the system did', es: 'Evidencia de lo que hizo el sistema' },
         { en: 'Disabling the network card', es: 'Desactivar la tarjeta de red' },
       ],
-      answer: 0,
+      answer: 1,
     },
   },
 ];

@@ -46,6 +46,13 @@ Demuestra que el archivo existe y léelo desde la carpeta correcta. Ganas = hace
     { en: 'cd ~/projects/alpha then ls', es: 'cd ~/projects/alpha y luego ls' },
     { en: 'cat config.env while inside projects/alpha', es: 'cat config.env estando en projects/alpha' },
   ],
+  customWin(session) {
+    const alpha = '/home/justi/projects/alpha';
+    const cwd = session._shell?.cwd || session.cwd;
+    if (cwd !== alpha) return false;
+    const hist = session._shell?.history || [];
+    return hist.some((line) => /^\s*cat\s+config\.env\s*$/.test(String(line).trim()));
+  },
   buildTree() {
     return {
       home: {

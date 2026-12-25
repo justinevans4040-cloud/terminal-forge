@@ -41,11 +41,11 @@ export const TRACK15 = [
     check: {
       question: { en: 'Execution policy mainly affects…', es: 'La execution policy afecta sobre todo…' },
       choices: [
-        { en: 'Whether scripts are allowed to run', es: 'Si se permite ejecutar scripts' },
         { en: 'Wallpaper brightness only', es: 'Solo brillo del fondo' },
+        { en: 'Whether scripts are allowed to run', es: 'Si se permite ejecutar scripts' },
         { en: 'GPU fan curves', es: 'Curvas del ventilador GPU' },
       ],
-      answer: 0,
+      answer: 1,
     },
   },
   {
@@ -92,11 +92,11 @@ export const TRACK15 = [
     check: {
       question: { en: 'Parameters help scripts…', es: 'Los parámetros ayudan a que los scripts…' },
       choices: [
-        { en: 'Accept inputs without rewriting code', es: 'Acepten entradas sin reescribir código' },
         { en: 'Change BIOS color', es: 'Cambien el color del BIOS' },
+        { en: 'Accept inputs without rewriting code', es: 'Acepten entradas sin reescribir código' },
         { en: 'Delete Git history automatically always', es: 'Boren historial Git siempre automáticamente' },
       ],
-      answer: 0,
+      answer: 1,
     },
   },
   {
@@ -143,11 +143,11 @@ export const TRACK15 = [
     check: {
       question: { en: 'try/catch is for…', es: 'try/catch sirve para…' },
       choices: [
-        { en: 'Handling failures without crashing blindly', es: 'Manejar fallos sin crashear a ciegas' },
         { en: 'Choosing wallpapers', es: 'Elegir fondos' },
+        { en: 'Handling failures without crashing blindly', es: 'Manejar fallos sin crashear a ciegas' },
         { en: 'Renaming the kernel only', es: 'Solo renombrar el kernel' },
       ],
-      answer: 0,
+      answer: 1,
     },
   },
   {
@@ -194,11 +194,11 @@ export const TRACK15 = [
     check: {
       question: { en: 'Export-Csv should receive…', es: 'Export-Csv debería recibir…' },
       choices: [
-        { en: 'Objects with properties', es: 'Objetos con propiedades' },
         { en: 'Random wallpapers', es: 'Fondos al azar' },
+        { en: 'Objects with properties', es: 'Objetos con propiedades' },
         { en: 'BIOS dumps only', es: 'Solo dumps de BIOS' },
       ],
-      answer: 0,
+      answer: 1,
     },
   },
   {
@@ -242,11 +242,11 @@ export const TRACK15 = [
     check: {
       question: { en: 'Schedulers exist to…', es: 'Los programadores existen para…' },
       choices: [
-        { en: 'Run work on a timetable without babysitting', es: 'Correr trabajo en horario sin cuidarlo' },
         { en: 'Change only mouse DPI', es: 'Cambiar solo DPI del ratón' },
+        { en: 'Run work on a timetable without babysitting', es: 'Correr trabajo en horario sin cuidarlo' },
         { en: 'Delete SSH forever', es: 'Borrar SSH para siempre' },
       ],
-      answer: 0,
+      answer: 1,
     },
   },
 ];

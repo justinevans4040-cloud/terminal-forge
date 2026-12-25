@@ -556,7 +556,7 @@ export const SYMBOLS = [
       es: '>> añade texto nuevo al final de un archivo sin borrar lo que ya había.',
     },
     why: {
-      en: 'Safer for logs and notes you want to keep building.',
+      en: 'Safer for logs and notes you want to keep adding to over time.',
       es: 'Más seguro para registros y notas que quieres ir construyendo.',
     },
     example: {

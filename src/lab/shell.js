@@ -81,14 +81,20 @@ function markLocatedIfPath(session, mission, absPath) {
 }
 
 function evaluateWin(session, mission) {
+  if (typeof mission.customWin === 'function') {
+    const won = mission.customWin(session, mission);
+    if (won) {
+      session.flags.oriented = true;
+      session.flags.located = true;
+      session.flags.restored = true;
+      session.flags.verified = true;
+    }
+    return won;
+  }
   const node = getNode(session.root, mission.targetRestoredPath);
   const restored = !!(node && isFile(node) && String(node.content).includes(mission.contentMustInclude));
   session.flags.restored = restored;
-  return (
-    restored &&
-    session.flags.verified &&
-    session.flags.located
-  );
+  return restored && session.flags.verified && session.flags.located;
 }
 
 /**

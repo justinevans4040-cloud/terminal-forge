@@ -1,0 +1,63 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main, master]
+  push:
+    branches: [main, master]
+
+jobs:
+  build-and-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: No legacy green accent grep
+        run: node scripts/grep-no-green.mjs
+
+      - name: Placeholder grep (app code, excluding lesson bodies)
+        run: |
+          set -e
+          ! rg -i 'todo|fixme|coming soon|lorem|on the way|scaffold|building' src \
+            --glob '!data/track*.js' \
+            --glob '!data/missions/*'
+          hits=$(rg -i 'placeholder' src --glob '!data/track*.js' --glob '!data/missions/*' || true)
+          if [ -n "$hits" ]; then
+            bad=$(echo "$hits" | rg -v 'placeholder=' || true)
+            if [ -n "$bad" ]; then
+              echo "$bad"
+              exit 1
+            fi
+          fi
+
+      - name: Build
+        run: npm run build
+
+      - name: Install Playwright Chromium
+        run: npx playwright install chromium --with-deps
+
+      - name: Smoke test (English)
+        run: npm run smoketest
+
+      - name: Smoke test (Spanish)
+        run: npm run smoketest:es
+
+      - name: Capture after screenshots
+        timeout-minutes: 3
+        run: node scripts/capture-after-screens.mjs
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: after-screenshots
+          path: redesign/terminal-forge/after/
+          if-no-files-found: ignore

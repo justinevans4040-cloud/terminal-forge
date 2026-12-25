@@ -11,7 +11,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "smoketest": "node scripts/verify-term-links.mjs && node scripts/smoke.mjs",
-    "smoketest:es": "set SMOKE_LANG=es&& node scripts/verify-term-links.mjs && node scripts/smoke.mjs",
+    "smoketest:es": "node scripts/verify-term-links.mjs && node scripts/smoke.mjs --lang=es",
     "verify:links": "node scripts/verify-term-links.mjs",
     "electron:dev": "concurrently \"vite\" \"wait-on http://127.0.0.1:5174 && electron .\"",
     "dist:appx": "vite build --base ./ && electron-builder --win appx",
@@ -59,7 +59,7 @@
       "languages": [
         "en-US"
       ],
-      "backgroundColor": "#050806",
+      "backgroundColor": "#08090c",
       "showNameOnTiles": true
     }
   }

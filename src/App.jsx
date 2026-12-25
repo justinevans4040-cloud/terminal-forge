@@ -1,11 +1,29 @@
-﻿import { useEffect, useMemo, useState } from 'react';
+﻿import { useEffect, useMemo, useRef, useState } from 'react';
+import { TOOL_SURFACE_MODES } from './utils/toolReturn.js';
 import { TRACKS, STR, LESSONS, lessonsForTrack, allLessons, LEARNING_MODES } from './data/curriculum.js';
 import { loadState, saveState } from './utils/storage.js';
 import { matchCommand } from './utils/commands.js';
 import SymbolIndex from './SymbolIndex.jsx';
 import CommandReference from './CommandReference.jsx';
 import OperatorGym from './OperatorGym.jsx';
+import ChallengesMode from './modes/ChallengesMode.jsx';
+import TroubleshootingMode from './modes/TroubleshootingMode.jsx';
+import ProjectsMode from './modes/ProjectsMode.jsx';
+import AssessmentsMode from './modes/AssessmentsMode.jsx';
+import RecoveryMode from './modes/RecoveryMode.jsx';
 import { SYMBOLS, TERM_LINKS, LEVEL_LABELS } from './data/symbols.js';
+import { symbolIdForLesson, totalXpEarned } from './utils/lessonSymbol.js';
+import BootSequence from './effects/BootSequence.jsx';
+import ShutterTransition from './effects/ShutterTransition.jsx';
+import HubHeroDither from './effects/HubHeroDither.jsx';
+import PhosphorTrace from './effects/PhosphorTrace.jsx';
+import MagneticReticle from './effects/MagneticReticle.jsx';
+import ScanlineOverlay from './effects/ScanlineOverlay.jsx';
+import NavRail from './effects/NavRail.jsx';
+import TicketToast from './effects/TicketToast.jsx';
+import RubberStamp from './effects/RubberStamp.jsx';
+import ScrambleText from './effects/ScrambleText.jsx';
+import { bootSeenThisSession } from './effects/motion.js';
 
 const MODE_LABEL_KEY = {
   lessons: 'modeLessons',
@@ -19,6 +37,35 @@ const MODE_LABEL_KEY = {
   recovery: 'modeRecovery',
 };
 
+const NAV_SHORT = {
+  en: {
+    hub: 'HUB',
+    track: 'LEARN',
+    symbols: 'SYMBOLS',
+    reference: 'REF',
+    challenges: 'DRILLS',
+    troubleshoot: 'DIAG',
+    projects: 'BUILD',
+    scenarios: 'SCENES',
+    assessments: 'ASSESS',
+    recovery: 'RECOVER',
+    gym: 'GYM',
+  },
+  es: {
+    hub: 'INICIO',
+    track: 'APRENDER',
+    symbols: 'SÍMBOLOS',
+    reference: 'REF',
+    challenges: 'RETOS',
+    troubleshoot: 'DIAG',
+    projects: 'PROY',
+    scenarios: 'ESCENA',
+    assessments: 'EVAL',
+    recovery: 'RECUP',
+    gym: 'GYM',
+  },
+};
+
 function escapeRegExp(value) {
   return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
@@ -30,6 +77,8 @@ export default function App() {
   const [lang, setLang] = useState('en');
   const [completed, setCompleted] = useState(() => new Set());
   const [checks, setChecks] = useState(() => new Set());
+  const [checkMisses, setCheckMisses] = useState(() => new Set());
+  const [assessmentScores, setAssessmentScores] = useState({});
   const [onboarded, setOnboarded] = useState(false);
   const [userName, setUserName] = useState('');
   const [mode, setMode] = useState('lessons');
@@ -51,6 +100,14 @@ export default function App() {
   const [checkChoice, setCheckChoice] = useState(null);
   const [checkMsg, setCheckMsg] = useState('');
   const [openTermKey, setOpenTermKey] = useState(null);
+  const appShellRef = useRef(null);
+  const onboardCardRef = useRef(null);
+  const preOnboardFocusRef = useRef(null);
+  const [booting, setBooting] = useState(
+    () => !(bootSeenThisSession() || (typeof window !== 'undefined' && window.__TF_SMOKE__)),
+  );
+  const [tickets, setTickets] = useState([]);
+  const [stamp, setStamp] = useState({ show: false, text: '', variant: 'mission' });
 
   const X = STR[lang];
   const trackLessons = useMemo(() => lessonsForTrack(trackId), [trackId]);
@@ -61,6 +118,8 @@ export default function App() {
       : null;
   const total = allLessons().length;
   const pct = total ? Math.round((completed.size / total) * 100) : 0;
+  const xpEarned = useMemo(() => totalXpEarned([...completed], LESSONS), [completed]);
+  const xpTotal = useMemo(() => LESSONS.reduce((s, l) => s + (l.xp || 0), 0), []);
   const li = lesson ? Math.max(0, trackLessons.findIndex((l) => l.id === lesson.id)) : 0;
   const quickLessons = useMemo(
     () => QUICK_PATH_IDS.map((id) => LESSONS.find((l) => l.id === id)).filter(Boolean),
@@ -100,6 +159,8 @@ export default function App() {
       setLang(saved.lang);
       setCompleted(new Set(saved.completed));
       setChecks(new Set(saved.checks || []));
+      setCheckMisses(new Set(saved.checkMisses || []));
+      setAssessmentScores(saved.assessmentScores || {});
       setOnboarded(saved.onboarded);
       setUserName(saved.userName);
       if (saved.mode && MODE_LABEL_KEY[saved.mode]) setMode(saved.mode);
@@ -108,10 +169,16 @@ export default function App() {
       if (saved.lessonId && LESSONS.some((l) => l.id === saved.lessonId)) {
         setLessonId(saved.lessonId);
       }
+      if (saved.symbolFocus) setSymbolFocus(saved.symbolFocus);
+      if (saved.toolReturn) setToolReturn(saved.toolReturn);
       if (saved.surface === 'hub' || saved.surface === 'track' || saved.surface === 'tool' || saved.surface === 'gym') {
-        setSurface(saved.surface === 'gym' ? 'hub' : saved.surface);
+        setSurface(saved.surface);
+      } else if (saved.mode === 'scenarios') {
+        setSurface('gym');
       } else if (saved.mode && saved.mode !== 'lessons') {
         setSurface('tool');
+      } else if (saved.lessonId) {
+        setSurface('track');
       } else {
         setSurface('hub');
       }
@@ -120,27 +187,97 @@ export default function App() {
   }, []);
 
   useEffect(() => {
+    const shell = appShellRef.current;
+    if (!shell) return;
+    if (!onboarded) shell.setAttribute('inert', '');
+    else shell.removeAttribute('inert');
+  }, [onboarded, ready]);
+
+  useEffect(() => {
+    if (!ready || onboarded) return undefined;
+    preOnboardFocusRef.current = document.activeElement;
+    const card = onboardCardRef.current;
+    if (!card) return undefined;
+
+    const selector = 'button, input, select, textarea, [tabindex]:not([tabindex="-1"])';
+    const getFocusables = () => [...card.querySelectorAll(selector)].filter((el) => !el.disabled);
+
+    const focusFirst = () => {
+      const list = getFocusables();
+      list[0]?.focus();
+    };
+    focusFirst();
+
+    function onKeyDown(event) {
+      if (event.key !== 'Tab') return;
+      const list = getFocusables();
+      if (list.length === 0) return;
+      const first = list[0];
+      const last = list[list.length - 1];
+      if (event.shiftKey) {
+        if (document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        }
+      } else if (document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    }
+
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('keydown', onKeyDown);
+      const prev = preOnboardFocusRef.current;
+      if (prev && typeof prev.focus === 'function' && document.contains(prev)) {
+        prev.focus();
+      }
+    };
+  }, [ready, onboarded]);
+
+  useEffect(() => {
     if (!ready) return;
     saveState({
       lang,
       completed: [...completed],
       checks: [...checks],
+      checkMisses: [...checkMisses],
+      assessmentScores,
       onboarded,
       userName,
       mode,
       surface,
+      toolReturn,
+      symbolFocus,
       definitionMode,
       trackId,
       lessonId: lesson?.id || lessonId,
     });
-  }, [ready, lang, completed, checks, onboarded, userName, mode, surface, definitionMode, trackId, lesson?.id, lessonId]);
+  }, [
+    ready,
+    lang,
+    completed,
+    checks,
+    checkMisses,
+    assessmentScores,
+    onboarded,
+    userName,
+    mode,
+    surface,
+    toolReturn,
+    symbolFocus,
+    definitionMode,
+    trackId,
+    lesson?.id,
+    lessonId,
+  ]);
 
   useEffect(() => {
     if (!ready || !onboarded || !lesson) return;
     setCommand('');
     setOutput(
       lang === 'en'
-        ? 'Type your answer in the lab, then Run command.'
+        ? 'Type your answer in the lab, then Run.'
         : 'Escribe tu respuesta en el laboratorio y pulsa Ejecutar.',
     );
     setStatus(completed.has(lesson.id) ? X.completed : '');
@@ -150,7 +287,32 @@ export default function App() {
     setCheckChoice(null);
     setCheckMsg(checks.has(lesson.id) ? (lang === 'en' ? 'Check passed.' : 'Comprobación superada.') : '');
     setOpenTermKey(null);
-  }, [ready, onboarded, lesson?.id, lang, completed, checks, X.completed]);
+  }, [ready, onboarded, lesson?.id, lang, X.completed]);
+
+  useEffect(() => {
+    if (!ready || !lesson) return;
+    if (completed.has(lesson.id)) {
+      setPracticeOk(true);
+      setStatus(X.completed);
+    }
+    if (checks.has(lesson.id)) {
+      setCheckMsg(lang === 'en' ? 'Check passed.' : 'Comprobación superada.');
+    }
+  }, [ready, completed, checks, lesson?.id, lang, X.completed]);
+
+  useEffect(() => {
+    function onGlowMove(event) {
+      const plate = event.target.closest?.('.pointer-glow');
+      if (!plate) return;
+      const rect = plate.getBoundingClientRect();
+      const x = ((event.clientX - rect.left) / rect.width) * 100;
+      const y = ((event.clientY - rect.top) / rect.height) * 100;
+      plate.style.setProperty('--gx', `${x}%`);
+      plate.style.setProperty('--gy', `${y}%`);
+    }
+    document.addEventListener('pointermove', onGlowMove);
+    return () => document.removeEventListener('pointermove', onGlowMove);
+  }, []);
 
   useEffect(() => {
     function closeOnOutsideClick() {
@@ -194,11 +356,22 @@ export default function App() {
     return { regex, lookup };
   }, [lang]);
 
+  function pushTicket(title, body, perf = 'TF-OPS') {
+    setTickets((prev) =>
+      [...prev, { id: `${Date.now()}-${prev.length}`, title, body, perf }].slice(-3),
+    );
+  }
+
+  function dismissTicket(id) {
+    setTickets((prev) => prev.filter((t) => t.id !== id));
+  }
+
   function goHub() {
     setOpenTermKey(null);
     setMode('lessons');
     setSurface('hub');
     setSymbolFocus(null);
+    setToolReturn('hub');
   }
 
   function enterGym() {
@@ -225,6 +398,18 @@ export default function App() {
     if (toolReturn === 'track') {
       setMode('lessons');
       setSurface('track');
+      return;
+    }
+    goHub();
+  }
+
+  function leaveTrack() {
+    setOpenTermKey(null);
+    if (TOOL_SURFACE_MODES.has(toolReturn)) {
+      const returnMode = toolReturn;
+      setToolReturn('hub');
+      setMode(returnMode);
+      setSurface('tool');
       return;
     }
     goHub();
@@ -358,10 +543,24 @@ export default function App() {
     setCheckChoice(idx);
     if (idx === lesson.check.answer) {
       setChecks((prev) => new Set(prev).add(lesson.id));
+      setCheckMisses((prev) => {
+        const next = new Set(prev);
+        next.delete(lesson.id);
+        return next;
+      });
       setCheckMsg(lang === 'en' ? 'Correct — knowledge check passed.' : 'Correcto — comprobación superada.');
     } else {
+      setCheckMisses((prev) => new Set(prev).add(lesson.id));
       setCheckMsg(lang === 'en' ? 'Not yet — re-read the lesson and try again.' : 'Todavía no — relee la lección e inténtalo.');
     }
+  }
+
+  function saveAssessmentScore(track, score) {
+    setAssessmentScores((prev) => {
+      const old = prev[track];
+      if (old && old.pct >= score.pct) return prev;
+      return { ...prev, [track]: score };
+    });
   }
 
   function markDone() {
@@ -374,8 +573,16 @@ export default function App() {
       setStatus(lang === 'en' ? 'Pass the knowledge check first.' : 'Supera primero la comprobación.');
       return;
     }
+    const wasDone = completed.has(lesson.id);
     setCompleted((prev) => new Set(prev).add(lesson.id));
     setStatus(X.completed);
+    if (!wasDone) {
+      pushTicket(
+        lang === 'en' ? 'Lesson complete' : 'Lección completada',
+        `+${lesson.xp} XP · ${lesson.title[lang]}`,
+        'LESSON-DONE',
+      );
+    }
   }
 
   function goNext() {
@@ -391,6 +598,13 @@ export default function App() {
   }
 
   function openLessonFromReference(id, track) {
+    if (surface === 'tool' && TOOL_SURFACE_MODES.has(mode)) {
+      setToolReturn(mode);
+    } else if (surface === 'track') {
+      setToolReturn('track');
+    } else {
+      setToolReturn('hub');
+    }
     setTrackId(track);
     setLessonId(id);
     setMode('lessons');
@@ -405,12 +619,61 @@ export default function App() {
     setMode('lessons');
   }
 
+  const liveTools = LEARNING_MODES.filter((m) => m.id !== 'lessons' && m.status === 'live');
+  const viewKey = `${surface}-${mode}-${trackId}-${lesson?.id || 'none'}`;
+
+  const navItems = useMemo(() => {
+    const items = [
+      {
+        id: 'hub',
+        num: '01',
+        label: NAV_SHORT[lang].hub,
+        fullLabel: lang === 'en' ? 'Hub' : 'Inicio',
+        active: surface === 'hub',
+        action: goHub,
+      },
+      {
+        id: 'track',
+        num: '02',
+        label: NAV_SHORT[lang].track,
+        fullLabel: lang === 'en' ? 'Guided lessons' : 'Lecciones guiadas',
+        active: surface === 'track',
+        disabled: false,
+        action: () => {
+          if (surface !== 'track') selectTrack(trackId || 1);
+        },
+      },
+    ];
+    liveTools.forEach((m, idx) => {
+      items.push({
+        id: m.id,
+        num: String(3 + idx).padStart(2, '0'),
+        label: NAV_SHORT[lang][m.id] || X[MODE_LABEL_KEY[m.id]],
+        fullLabel: X[MODE_LABEL_KEY[m.id]],
+        active: surface === 'tool' && mode === m.id,
+        action: () => openTool(m.id, 'hub'),
+      });
+    });
+    items.push({
+      id: 'gym',
+      num: String(3 + liveTools.length).padStart(2, '0'),
+      label: NAV_SHORT[lang].gym,
+      fullLabel: lang === 'en' ? 'Operator gym' : 'Gym del operador',
+      active: surface === 'gym',
+      action: enterGym,
+    });
+    return items;
+  }, [lang, liveTools, mode, surface, trackId, X]);
+
+  function onNavSelect(item) {
+    item.action?.();
+  }
+
   if (!ready) {
     return <div className="boot">Terminal Forge</div>;
   }
 
-  const liveTools = LEARNING_MODES.filter((m) => m.id !== 'lessons' && m.status === 'live');
-  const scaffoldTools = LEARNING_MODES.filter((m) => m.status === 'building');
+  const lessonSymbolId = lesson ? symbolIdForLesson(lesson) : 'dollar-prompt';
   const trackDoneCount = trackLessons.filter((l) => completed.has(l.id)).length;
 
   const chromeControls = (
@@ -439,14 +702,7 @@ export default function App() {
 
   const footer = (
     <footer className="ff-footer">
-      <a
-        className="ff-footer-btn"
-        href="https://justinevans4040-cloud.github.io/wakecodex/forgefront-systems/terminal-forge.html"
-        target="_blank"
-        rel="noreferrer"
-      >
-        <span>{X.forgeBy}</span>
-      </a>
+      <span className="ff-footer-btn">{X.forgeBy}</span>
     </footer>
   );
 
@@ -461,9 +717,9 @@ export default function App() {
           <div className="brand">
             <div className="mark" aria-hidden="true">
             <svg viewBox="0 0 64 64" fill="none">
-              <path d="M10 13h44v38H10z" stroke="#67f52f" strokeWidth="3" />
-              <path d="M18 23l10 9-10 9" stroke="#d9e2dc" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
-              <path d="M34 42h12" stroke="#67f52f" strokeWidth="5" strokeLinecap="round" />
+              <path d="M10 13h44v38H10z" stroke="#E8863A" strokeWidth="3" />
+              <path d="M18 23l10 9-10 9" stroke="#e8ecef" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
+              <path d="M34 42h12" stroke="#E8863A" strokeWidth="5" strokeLinecap="round" />
             </svg>
           </div>
             <div>
@@ -476,34 +732,41 @@ export default function App() {
 
         <main className="hub-main">
           <section className="hub-hero">
+            <HubHeroDither />
             <span className="eyebrow">{X.training}</span>
             <h2>{X.hubTitle}</h2>
             <p>{X.hubSub}</p>
             {greeting && <p className="greeting">{greeting}</p>}
           </section>
 
-          <section className="hub-status" aria-label={X.hubProgress}>
-            <div className="hub-status-row">
+          <section className="hub-status ff-plate reg-marks" aria-label={X.hubProgress}>
+            <div className="hub-status-row dim-line">
               <span>{X.hubProgress}</span>
               <strong>
                 {completed.size}/{total} · {pct}%
+              </strong>
+            </div>
+            <div className="hub-status-row dim-line" aria-label={X.hubXp}>
+              <span>{X.hubXp}</span>
+              <strong>
+                {xpEarned}/{xpTotal}
               </strong>
             </div>
             <div className="bar" aria-hidden="true">
               <i style={{ width: `${pct}%` }} />
             </div>
             <div className="hub-quick">
-              <button type="button" className="btn primary gym-hub-cta" onClick={enterGym}>
-                {X.gymEnter} →
-              </button>
-              <p className="hub-safe gym-hub-sub">{X.gymEnterSub}</p>
               {!quickDone && nextQuickLesson ? (
-                <button type="button" className="btn" onClick={jumpToQuickStep}>
+                <button type="button" className="btn primary liquid-cta snap-focus" onClick={jumpToQuickStep}>
                   {nextQuickIndex === 0 ? X.quickStart : X.quickContinue} — {nextQuickLesson.title[lang]}
                 </button>
               ) : (
                 <p className="quick-path-step">{X.quickDone}</p>
               )}
+              <button type="button" className="btn gym-hub-cta snap-focus" onClick={enterGym}>
+                {X.gymEnter} →
+              </button>
+              <p className="hub-safe gym-hub-sub">{X.gymEnterSub}</p>
               <p className="hub-safe">{X.safe}</p>
             </div>
           </section>
@@ -511,7 +774,9 @@ export default function App() {
           <section className="hub-disciplines" aria-label={X.paths}>
             <div className="hub-section-head">
               <h3>{X.paths}</h3>
-              <span>{TRACKS.length}</span>
+              <span>
+                <ScrambleText text={String(TRACKS.length).padStart(2, '0')} trigger="hover" />
+              </span>
             </div>
             <div className="hub-grid">
               {TRACKS.map((t) => {
@@ -522,7 +787,7 @@ export default function App() {
                   <button
                     key={t.id}
                     type="button"
-                    className={`hub-card${done ? ' done' : ''}`}
+                    className={`hub-card ff-plate reg-marks pointer-glow snap-focus${done ? ' done' : ''}`}
                     onClick={() => selectTrack(t.id)}
                   >
                     <span className="hub-card-num">{t.icon}</span>
@@ -530,7 +795,7 @@ export default function App() {
                       <b>{t.title[lang]}</b>
                       <small>{t.desc[lang]}</small>
                       <em>
-                        {tl.length > 0 ? `${doneCount}/${tl.length} ${X.lessons}` : X.buildingBadge}
+                        {tl.length > 0 ? `${doneCount}/${tl.length} ${X.lessons}` : X.catalogLocked}
                         {done ? ' · ✓' : ''}
                       </em>
                     </span>
@@ -548,20 +813,12 @@ export default function App() {
             </div>
             <div className="hub-tool-row">
               {liveTools.map((m) => (
-                <button key={m.id} type="button" className="hub-tool live" onClick={() => openTool(m.id, 'hub')}>
+                <button key={m.id} type="button" className="hub-tool live snap-focus" onClick={() => openTool(m.id, 'hub')}>
                   {X[MODE_LABEL_KEY[m.id]]}
                 </button>
               ))}
             </div>
-            <div className="hub-tool-row building-row">
-              {scaffoldTools.map((m) => (
-                <button key={m.id} type="button" className="hub-tool building" onClick={() => openTool(m.id, 'hub')}>
-                  {X[MODE_LABEL_KEY[m.id]]}
-                  <small>{X.buildingBadge}</small>
-                </button>
-              ))}
-            </div>
-            <div className="level-strip hub-levels">
+            <div className="level-strip hub-levels ff-plate reg-marks">
               <div className="level-strip-head">{X.levelsTitle}</div>
               {levels.map((lv) => (
                 <div key={lv.id} className={`level-row${lv.earned ? ' earned' : ''}`}>
@@ -583,21 +840,14 @@ export default function App() {
         : mode === 'reference'
           ? X.modeReference
           : X[MODE_LABEL_KEY[mode]];
-    const toolSub =
-      mode === 'symbols'
-        ? X.symbolsSub
-        : mode === 'reference'
-          ? X.referenceSub
-          : X.modeBuildingSub;
     body = (
       <div className="app surface-tool">
         <header className="track-bar">
-          <button type="button" className="back-btn" onClick={leaveTool}>
+          <button type="button" className="back-btn snap-focus" onClick={leaveTool}>
             ← {toolReturn === 'track' ? X.backToLesson : X.hubHome}
           </button>
           <div className="track-identity">
             <h1>{toolTitle}</h1>
-            <small>{toolSub}</small>
           </div>
           {chromeControls}
         </header>
@@ -606,13 +856,47 @@ export default function App() {
             <SymbolIndex lang={lang} X={X} focusId={symbolFocus} />
           ) : mode === 'reference' ? (
             <CommandReference lang={lang} X={X} onOpenLesson={openLessonFromReference} />
-          ) : (
-            <section className="card blueprint-card">
-              <span className="status-pill building">{X.buildingBadge}</span>
-              <h3>{X.modeBuildingTitle}</h3>
-              <p>{X.modeBuildingSub}</p>
-            </section>
-          )}
+          ) : mode === 'challenges' ? (
+            <ChallengesMode
+              lang={lang}
+              onScored={({ score }) =>
+                pushTicket(
+                  lang === 'en' ? 'Challenge scored' : 'Desafío anotado',
+                  `${score} ${lang === 'en' ? 'pts' : 'pts'}`,
+                  'CHALLENGE',
+                )
+              }
+            />
+          ) : mode === 'troubleshoot' ? (
+            <TroubleshootingMode
+              lang={lang}
+              onMissionWin={() =>
+                setStamp({
+                  show: true,
+                  variant: 'mission',
+                  text: lang === 'en' ? 'MISSION CLEAR' : 'MISIÓN OK',
+                })
+              }
+            />
+          ) : mode === 'projects' ? (
+            <ProjectsMode lang={lang} />
+          ) : mode === 'assessments' ? (
+            <AssessmentsMode
+              lang={lang}
+              scores={assessmentScores}
+              onSaveScore={saveAssessmentScore}
+              onOpenLesson={openLessonFromReference}
+              onPass={() => {}}
+            />
+          ) : mode === 'recovery' ? (
+            <RecoveryMode
+              lang={lang}
+              completed={completed}
+              checks={checks}
+              checkMisses={checkMisses}
+              onOpenLesson={openLessonFromReference}
+            />
+          ) : null}
           {footer}
         </main>
       </div>
@@ -621,8 +905,8 @@ export default function App() {
     body = (
       <div className="app surface-track">
         <header className="track-bar">
-          <button type="button" className="back-btn" onClick={goHub}>
-            ← {X.hubBack}
+          <button type="button" className="back-btn snap-focus" onClick={leaveTrack}>
+            ← {TOOL_SURFACE_MODES.has(toolReturn) ? X.hubHome : X.hubBack}
           </button>
           <div className="track-identity">
             <span className="track-num">{trackMeta.icon}</span>
@@ -631,7 +915,7 @@ export default function App() {
               <small>
                 {trackLessons.length > 0
                   ? `${trackDoneCount}/${trackLessons.length} ${X.lessons}`
-                  : X.buildingBadge}
+                  : X.catalogLocked}
               </small>
             </div>
           </div>
@@ -660,10 +944,10 @@ export default function App() {
                     type="button"
                     role="tab"
                     aria-selected={x.id === lesson.id}
-                    className={`tab${x.id === lesson.id ? ' active' : ''}`}
+                    className={`tab${x.id === lesson.id ? ' active' : ''}${completed.has(x.id) ? ' done' : ''}`}
                     onClick={() => setLessonId(x.id)}
                   >
-                    {(completed.has(x.id) ? '✓ ' : '') + x.title[lang]}
+                    {x.title[lang]}
                   </button>
                 ))}
               </div>
@@ -671,83 +955,90 @@ export default function App() {
                 <span className="eyebrow">{X.teach}</span>
                 <h3>{lesson.title[lang]}</h3>
                 <p className="subtitle">{lesson.subtitle[lang]}</p>
-                <div className="meta-pills">
+                <div className="meta-pills dim-line">
                   <span>{lesson.minutes} min</span>
-                  <span>+{lesson.xp} XP</span>
+                  <span>
+                    +{lesson.xp} XP · {xpEarned} {X.hubXp.toLowerCase()}
+                  </span>
                   <span>
                     {li + 1}/{trackLessons.length}
                   </span>
                 </div>
 
-                <section className="card">
-                  <h4>{X.what}</h4>
-                  <p>{renderLinkedText(lesson.what[lang], `${lesson.id}-what`)}</p>
-                </section>
-                <section className="card">
-                  <h4>{X.why}</h4>
-                  <p>{renderLinkedText(lesson.why[lang], `${lesson.id}-why`)}</p>
-                </section>
-                <section className="card">
-                  <h4>{X.where}</h4>
-                  <p>{renderLinkedText(lesson.where[lang], `${lesson.id}-where`)}</p>
-                </section>
+                <div className="lesson-layout">
+                  <div className="lesson-learn">
+                    <details open className="lesson-step card ff-plate">
+                      <summary>{lang === 'en' ? '1 · Understand' : '1 · Entender'}</summary>
+                      <section>
+                        <h4>{X.what}</h4>
+                        <p>{renderLinkedText(lesson.what[lang], `${lesson.id}-what`)}</p>
+                      </section>
+                      <section>
+                        <h4>{X.why}</h4>
+                        <p>{renderLinkedText(lesson.why[lang], `${lesson.id}-why`)}</p>
+                      </section>
+                      <section>
+                        <h4>{X.where}</h4>
+                        <p>{renderLinkedText(lesson.where[lang], `${lesson.id}-where`)}</p>
+                      </section>
+                      <section>
+                        <h4>{X.platforms}</h4>
+                        <ul className="platform-list">
+                          <li>
+                            <strong>{X.windows}:</strong>{' '}
+                            {renderLinkedText(lesson.platforms.windows[lang], `${lesson.id}-windows`)}
+                          </li>
+                          <li>
+                            <strong>{X.linux}:</strong> {renderLinkedText(lesson.platforms.linux[lang], `${lesson.id}-linux`)}
+                          </li>
+                          <li>
+                            <strong>{X.termux}:</strong>{' '}
+                            {renderLinkedText(lesson.platforms.termux[lang], `${lesson.id}-termux`)}
+                          </li>
+                        </ul>
+                      </section>
+                    </details>
 
-                <section className="card">
-                  <h4>{X.platforms}</h4>
-                  <ul className="platform-list">
-                    <li>
-                      <strong>{X.windows}:</strong> {renderLinkedText(lesson.platforms.windows[lang], `${lesson.id}-windows`)}
-                    </li>
-                    <li>
-                      <strong>{X.linux}:</strong> {renderLinkedText(lesson.platforms.linux[lang], `${lesson.id}-linux`)}
-                    </li>
-                    <li>
-                      <strong>{X.termux}:</strong> {renderLinkedText(lesson.platforms.termux[lang], `${lesson.id}-termux`)}
-                    </li>
-                  </ul>
-                </section>
-
-                <section className="card">
-                  <h4>{X.breakdown}</h4>
-                  <div className="breakdown">
-                    {lesson.breakdown.map((b) => (
-                      <div key={b.part} className="break-row">
-                        <code>{b.part}</code>
-                        <span>{renderLinkedText(b.meaning[lang], `${lesson.id}-break-${b.part}`)}</span>
-                      </div>
-                    ))}
+                    <details className="lesson-step card ff-plate">
+                      <summary>{lang === 'en' ? '2 · Study examples' : '2 · Estudiar ejemplos'}</summary>
+                      <section>
+                        <h4>{X.breakdown}</h4>
+                        <div className="breakdown">
+                          {lesson.breakdown.map((b) => (
+                            <div key={b.part} className="break-row">
+                              <code>{b.part}</code>
+                              <span>{renderLinkedText(b.meaning[lang], `${lesson.id}-break-${b.part}`)}</span>
+                            </div>
+                          ))}
+                        </div>
+                        <button type="button" className="btn symbols-jump snap-focus" onClick={() => openSymbol(lessonSymbolId)}>
+                          {X.openSymbols}
+                        </button>
+                        <p className="symbols-jump-hint">{X.openSymbolsHint}</p>
+                      </section>
+                      <section className="twin">
+                        <div>
+                          <h4>{X.example}</h4>
+                          <pre className="code">{lesson.example}</pre>
+                        </div>
+                        <div>
+                          <h4>{X.expected}</h4>
+                          <pre className="code">{lesson.expectedOutput}</pre>
+                        </div>
+                      </section>
+                      <section>
+                        <h4>{X.mistakes}</h4>
+                        <ul>
+                          {lesson.mistakes.map((m) => (
+                            <li key={m.en}>{renderLinkedText(m[lang], `${lesson.id}-mistake-${m.en}`)}</li>
+                          ))}
+                        </ul>
+                      </section>
+                    </details>
                   </div>
-                  <button
-                    type="button"
-                    className="btn symbols-jump"
-                    onClick={() => openSymbol('dollar-prompt')}
-                  >
-                    {X.openSymbols}
-                  </button>
-                  <p className="symbols-jump-hint">{X.openSymbolsHint}</p>
-                </section>
 
-                <section className="card twin">
-                  <div>
-                    <h4>{X.example}</h4>
-                    <pre className="code">{lesson.example}</pre>
-                  </div>
-                  <div>
-                    <h4>{X.expected}</h4>
-                    <pre className="code">{lesson.expectedOutput}</pre>
-                  </div>
-                </section>
-
-                <section className="card">
-                  <h4>{X.mistakes}</h4>
-                  <ul>
-                    {lesson.mistakes.map((m) => (
-                      <li key={m.en}>{renderLinkedText(m[lang], `${lesson.id}-mistake-${m.en}`)}</li>
-                    ))}
-                  </ul>
-                </section>
-
-                <section className="card practice-card">
+                  <div className="lesson-apply">
+                <section className="card practice-card ff-plate reg-marks">
                   <h4>{X.practice}</h4>
                   <p>{renderLinkedText(lesson.practice.prompt[lang], `${lesson.id}-practice-prompt`)}</p>
                   <p className="target-line">
@@ -758,31 +1049,32 @@ export default function App() {
                     </button>
                   </p>
 
-                  <div className="terminal">
-                    <div className="termbar">
-                      <span className="dot" />
-                      <span className="dot" />
-                      <span className="dot" />
-                      <span className="host">justi@justinlenovo:~</span>
-                    </div>
-                    <div className="termbody">
-                      <div className="prompt">
-                        <b>$</b>
-                        <input
-                          value={command}
-                          onChange={(e) => setCommand(e.target.value)}
-                          onKeyDown={(e) => {
-                            if (e.key === 'Enter') runCommand();
-                          }}
-                          spellCheck={false}
-                          autoComplete="off"
-                          aria-label={X.run}
-                          placeholder={lang === 'en' ? 'Type command…' : 'Escribe el comando…'}
-                        />
+                  <PhosphorTrace>
+                    <div className="terminal">
+                      <div className="termbar">
+                        <span className="dot" />
+                        <span className="dot" />
+                        <span className="dot" />
+                        <span className="host">justi@justinlenovo:~</span>
                       </div>
-                      <pre>{output}</pre>
+                      <div className="termbody">
+                        <div className="prompt">
+                          <b>$</b>
+                          <input
+                            value={command}
+                            onChange={(e) => setCommand(e.target.value)}
+                            onKeyDown={(e) => {
+                              if (e.key === 'Enter') runCommand();
+                            }}
+                            spellCheck={false}
+                            autoComplete="off"
+                            aria-label={lang === 'en' ? 'Type command in practice lab' : 'Escribe el comando en el laboratorio'}
+                          />
+                        </div>
+                        <pre>{output}</pre>
+                      </div>
                     </div>
-                  </div>
+                  </PhosphorTrace>
 
                   <div className="actions">
                     <button
@@ -811,7 +1103,7 @@ export default function App() {
                   {hintOpen && <p className="hint-text">{renderLinkedText(lesson.practice.hint[lang], `${lesson.id}-practice-hint`)}</p>}
                 </section>
 
-                <section className="card">
+                <section className="card ff-plate">
                   <h4>{X.check}</h4>
                   <p>{renderLinkedText(lesson.check.question[lang], `${lesson.id}-check-question`)}</p>
                   <div className="choices">
@@ -819,7 +1111,7 @@ export default function App() {
                       <button
                         key={c.en}
                         type="button"
-                        className={`choice${checkChoice === idx ? ' picked' : ''}`}
+                        className={`choice snap-focus${checkChoice === idx ? ' picked' : ''}`}
                         onClick={() => submitCheck(idx)}
                       >
                         {renderLinkedText(c[lang], `${lesson.id}-choice-${idx}`, false)}
@@ -830,9 +1122,11 @@ export default function App() {
                 </section>
 
                 <div className="actions bottom">
-                  <button type="button" className="btn primary" onClick={goNext}>
+                  <button type="button" className="btn primary snap-focus" onClick={goNext}>
                     {X.next} →
                   </button>
+                </div>
+                  </div>
                 </div>
               </article>
             </div>
@@ -845,26 +1139,51 @@ export default function App() {
 
   return (
     <>
-      {body}
+      <ScanlineOverlay />
+      <MagneticReticle />
+      {booting ? <BootSequence onComplete={() => setBooting(false)} /> : null}
+      <TicketToast tickets={tickets} onDismiss={dismissTicket} />
+      <RubberStamp
+        show={stamp.show}
+        text={stamp.text}
+        variant={stamp.variant}
+        onDone={() => setStamp({ show: false, text: '', variant: 'mission' })}
+      />
+      <div
+        ref={appShellRef}
+        className={`app-shell titan-shell titan-surface-${surface}${surface === 'gym' ? '' : ' with-nav-rail'}`}
+      >
+        {surface !== 'gym' ? <NavRail items={navItems} onSelect={onNavSelect} /> : null}
+        <ShutterTransition viewKey={viewKey} className="titan-stage">
+          {body}
+        </ShutterTransition>
+      </div>
 
-      {!onboarded && (
-        <div className="onboarding">
-          <div className="onboard-card">
+      {!onboarded && booting === false && (
+        <div className="onboarding" role="presentation">
+          <div
+            ref={onboardCardRef}
+            className="onboard-card"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="onboard-title"
+          >
             <div className="onboard-logo" aria-hidden="true">
               <svg viewBox="0 0 64 64" fill="none">
-                <path d="M10 13h44v38H10z" stroke="#67f52f" strokeWidth="3" />
-                <path d="M18 23l10 9-10 9" stroke="#d9e2dc" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
-                <path d="M34 42h12" stroke="#67f52f" strokeWidth="5" strokeLinecap="round" />
+                <path d="M10 13h44v38H10z" stroke="#E8863A" strokeWidth="3" />
+                <path d="M18 23l10 9-10 9" stroke="#e8ecef" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
+                <path d="M34 42h12" stroke="#E8863A" strokeWidth="5" strokeLinecap="round" />
               </svg>
             </div>
             <span className="eyebrow">ENGLISH · ESPAÑOL</span>
-            <h1>{STR[onboardLang].welcome}</h1>
+            <h1 id="onboard-title">{STR[onboardLang].welcome}</h1>
             <p>{STR[onboardLang].welcomeSub}</p>
             <label htmlFor="name">{STR[onboardLang].namePrompt}</label>
             <input
               id="name"
               className="name-input"
-              placeholder={STR[onboardLang].namePlaceholder}
+              aria-label={STR[onboardLang].nameFieldHint}
+              placeholder={STR[onboardLang].nameFieldHint}
               value={nameInput}
               onChange={(e) => setNameInput(e.target.value)}
             />
@@ -874,14 +1193,14 @@ export default function App() {
                 <button
                   key={l}
                   type="button"
-                  className={onboardLang === l ? 'active' : ''}
+                  className={`lang-pick${onboardLang === l ? ' active' : ''}`}
                   onClick={() => setOnboardLang(l)}
                 >
                   {l === 'en' ? 'English' : 'Español'}
                 </button>
               ))}
             </div>
-            <button type="button" className="btn primary start" onClick={finishOnboard}>
+            <button type="button" className="btn primary liquid-cta start snap-focus" onClick={finishOnboard}>
               {STR[onboardLang].start} →
             </button>
             <small className="privacy-line">✓ {STR[onboardLang].noAccount}</small>

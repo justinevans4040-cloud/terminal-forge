@@ -6,6 +6,7 @@ import {
   searchSymbols,
   symbolsByCategory,
 } from './data/symbols.js';
+import ToolPageHeader from './components/ToolPageHeader.jsx';
 
 /**
  * First-class Symbol Index — plain-language marks for beginners → confident.
@@ -62,10 +63,14 @@ export default function SymbolIndex({ lang, X, focusId = null }) {
   }, [openId, filtered]);
 
   return (
-    <section className="grid symbols-grid">
-      <div className="panel">
-        <div className="panel-head">
-          <h3>{X.symbolsTitle}</h3>
+    <div className="mode-page symbols-page">
+      <ToolPageHeader
+        title={X.symbolsTitle}
+        subtitle={X.symbolsSub}
+      />
+      <section className="grid symbols-grid">
+      <div className="panel ff-plate reg-marks">
+        <div className="panel-head dim-line">
           <span>
             {SYMBOLS.length} {X.symbolsCount}
           </span>
@@ -75,8 +80,8 @@ export default function SymbolIndex({ lang, X, focusId = null }) {
             className="symbol-search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder={X.symbolsSearch}
             aria-label={X.symbolsSearch}
+            placeholder={X.symbolsSearch}
           />
 
           <div className="symbol-filters">
@@ -207,5 +212,6 @@ export default function SymbolIndex({ lang, X, focusId = null }) {
         </div>
       </div>
     </section>
+    </div>
   );
 }

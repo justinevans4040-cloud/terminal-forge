@@ -163,9 +163,26 @@ async function runCapture() {
   await shot(page, '04-lesson-lab.png');
 
   await page.locator('.practice-card input').first().fill('whoami');
-  await page.locator('.practice-card').getByRole('button', { name: /Run/i }).click();
-  await page.locator('.lesson-apply .choices button.choice').first().click();
-  await page.locator('.lesson-apply .check-msg').filter({ hasText: /check passed|knowledge check passed/i }).waitFor({ timeout: 5000 });
+  await page.locator('.practice-card input').first().press('Enter');
+  await page.locator('.practice-card .status').filter({ hasText: /Correct/i }).waitFor({ timeout: 10000 });
+  const checkChoices = page.locator('.lesson-apply .choices button.choice');
+  const checkCount = await checkChoices.count();
+  const passedRe = /check passed\.|knowledge check passed|comprobación superada/i;
+  const passMsg = page.locator('.lesson-apply .check-msg');
+  let checkOk = false;
+  for (let c = 0; c < checkCount; c += 1) {
+    // eslint-disable-next-line no-await-in-loop
+    await checkChoices.nth(c).click();
+    // eslint-disable-next-line no-await-in-loop
+    try {
+      await passMsg.filter({ hasText: passedRe }).waitFor({ timeout: 2000 });
+      checkOk = true;
+      break;
+    } catch {
+      /* next choice */
+    }
+  }
+  if (!checkOk) throw new Error('capture: could not pass lesson knowledge check');
   await page.locator('.practice-card').getByRole('button', { name: /Mark complete/i }).click();
   await page.locator('.ticket-toast').waitFor({ timeout: 5000 });
   await shot(page, '04d-ticket-lesson-complete.png');

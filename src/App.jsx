@@ -115,6 +115,7 @@ export default function App() {
   const importRef = useRef(null);
   const [practiceOk, setPracticeOk] = useState(false);
   const lessonLabRef = useRef(null);
+  const labSessionStamp = useRef('');
   const [nameInput, setNameInput] = useState('');
   const [onboardLang, setOnboardLang] = useState('en');
   const [checkChoice, setCheckChoice] = useState(null);
@@ -707,17 +708,21 @@ export default function App() {
         env: lab.env,
         gitSeed: step?.gitSeed ?? lab.gitSeed,
       });
+      labSessionStamp.current = `${lesson.id}:${capstoneStep}`;
     } else {
       lessonLabRef.current = null;
+      labSessionStamp.current = '';
     }
   }, [lesson?.id, capstoneStep]);
 
   function ensureLessonLabSession(lab, stepIndex) {
     if (!lab || lab.mode !== 'shell') {
       lessonLabRef.current = null;
+      labSessionStamp.current = '';
       return;
     }
-    if (lessonLabRef.current) return;
+    const stamp = `${lesson.id}:${stepIndex}`;
+    if (lessonLabRef.current && labSessionStamp.current === stamp) return;
     const step = lab.steps?.[stepIndex];
     lessonLabRef.current = createLessonLabSession({
       fs: lab.fs,
@@ -726,6 +731,7 @@ export default function App() {
       env: lab.env,
       gitSeed: step?.gitSeed ?? lab.gitSeed,
     });
+    labSessionStamp.current = stamp;
   }
 
   function runCommand() {

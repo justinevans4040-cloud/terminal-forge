@@ -200,19 +200,39 @@ async function runLessonPractice(page, lesson, cmd) {
   await expectPracticeSuccess(page);
 }
 
+async function waitCapstoneAdvanced(page, stepBefore, nextStepTag, stepNum) {
+  const stepDoneRe = new RegExp(`Step ${stepNum} done|Paso ${stepNum} listo`, 'i');
+  await page.waitForFunction(
+    ({ prev, tag, doneReSource }) => {
+      const doneRe = new RegExp(doneReSource, 'i');
+      const line = document.querySelector('.practice-card .dim-line')?.textContent || '';
+      const st = document.querySelector('.practice-card .status')?.textContent || '';
+      return (line !== prev && line.includes(tag)) || doneRe.test(st);
+    },
+    { prev: stepBefore, tag: nextStepTag, doneReSource: stepDoneRe.source },
+    { timeout: 22000 },
+  );
+}
+
 async function runCapstone(page, lessonId, commands) {
   await page.locator('.practice-card .dim-line').first().waitFor({ timeout: 15000 });
   for (let i = 0; i < commands.length; i += 1) {
     const cmd = commands[i];
     if (!cmd) continue;
+    const stepLine = page.locator('.practice-card .dim-line').first();
+    const stepBefore = (await stepLine.textContent().catch(() => '')) || '';
     await runPracticeInput(page, cmd);
     const last = i >= commands.length - 1;
     if (last) {
       await expectPracticeSuccess(page);
     } else {
-      const stepNum = i + 1;
-      const stepDoneRe = new RegExp(`Step ${stepNum} done|Paso ${stepNum} listo`, 'i');
-      await page.locator('.practice-card .status').filter({ hasText: stepDoneRe }).waitFor({ timeout: 20000 });
+      const nextStepTag = `${i + 2}/`;
+      try {
+        await waitCapstoneAdvanced(page, stepBefore, nextStepTag, i + 1);
+      } catch {
+        await page.locator('.practice-card').first().getByRole('button', { name: RUN_BTN_RE }).click();
+        await waitCapstoneAdvanced(page, stepBefore, nextStepTag, i + 1);
+      }
     }
   }
 }

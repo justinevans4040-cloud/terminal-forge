@@ -1,6 +1,15 @@
 import { chromium } from 'playwright';
 import { spawn, execSync } from 'node:child_process';
 import net from 'node:net';
+import { LESSONS } from '../src/data/curriculum.js';
+
+const CHALLENGE_CMDS = [
+  ...new Set(
+    LESSONS.flatMap((l) =>
+      (l.practice?.accept || []).map((a) => (typeof a === 'string' ? a : a.cmd)).filter(Boolean),
+    ),
+  ),
+];
 
 const HOST = '127.0.0.1';
 const START_PORT = 4175;

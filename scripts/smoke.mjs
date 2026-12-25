@@ -158,8 +158,8 @@ async function completeLessonEitherOrder(page) {
   async function runPractice() {
     const input = page.locator('.practice-card input').first();
     await input.fill('whoami');
-    await page.locator('.practice-card').getByRole('button', { name: /Run|Ejecutar/i }).click();
-    await page.getByText(/Correct|Correcto/i).first().waitFor({ timeout: 10000 });
+    await input.press('Enter');
+    await page.locator('.practice-card .status').filter({ hasText: /Correct|Correcto/i }).waitFor({ timeout: 10000 });
   }
 
   async function passCheck() {

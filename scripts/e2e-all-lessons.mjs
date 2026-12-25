@@ -9,6 +9,7 @@ import { LESSONS, TRACKS } from '../src/data/curriculum.js';
 import { ALL_MISSIONS } from '../src/data/missions/index.js';
 import { primaryTaughtCommand } from '../src/utils/taughtCommand.js';
 import { CAPSTONE_LABS } from '../src/data/capstoneLabs.js';
+import { lessonUsesShell } from '../src/data/lessonLabs.js';
 
 const HOST = '127.0.0.1';
 const START_PORT = 4195;

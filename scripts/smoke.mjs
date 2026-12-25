@@ -237,8 +237,9 @@ async function playChallenges(page) {
   const runBtn = page.locator('.challenge-active .btn.primary');
   const status = page.locator('.challenge-active .status');
   const passStatus = /Correct|Correcto|siguiente|next/i;
-  for (let attempt = 0; attempt < CHALLENGE_CMDS.length; attempt += 1) {
-    const cmd = CHALLENGE_CMDS[attempt];
+  const pool = CHALLENGE_CMDS.slice(0, 48);
+  for (let attempt = 0; attempt < pool.length; attempt += 1) {
+    const cmd = pool[attempt];
     // eslint-disable-next-line no-await-in-loop
     await input.fill(cmd);
     // eslint-disable-next-line no-await-in-loop

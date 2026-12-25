@@ -2,6 +2,8 @@
 import { TOOL_SURFACE_MODES } from './utils/toolReturn.js';
 import { TRACKS, STR, LESSONS, lessonsForTrack, allLessons, LEARNING_MODES } from './data/curriculum.js';
 import { loadState, saveState } from './utils/storage.js';
+import { countDueReviews, dueLessonIds, scheduleCard, defaultCard } from './utils/spacedRepetition.js';
+import { PLACEMENT_QUESTIONS, PLACEMENT_PASS_PCT } from './data/placement.js';
 import { matchCommand } from './utils/commands.js';
 import { createLessonLabSession, runLessonLabCommand } from './lab/shell.js';
 import { getLessonLab } from './data/lessonLabs.js';
@@ -83,6 +85,13 @@ export default function App() {
   const [checks, setChecks] = useState(() => new Set());
   const [checkMisses, setCheckMisses] = useState(() => new Set());
   const [assessmentScores, setAssessmentScores] = useState({});
+  const [srCards, setSrCards] = useState({});
+  const [challengesUntimed, setChallengesUntimed] = useState(false);
+  const [banditLevel, setBanditLevel] = useState(1);
+  const [placementOpen, setPlacementOpen] = useState(false);
+  const [placementAnswers, setPlacementAnswers] = useState({});
+  const [placementDone, setPlacementDone] = useState(null);
+  const [capstoneStep, setCapstoneStep] = useState(0);
   const [onboarded, setOnboarded] = useState(false);
   const [userName, setUserName] = useState('');
   const [mode, setMode] = useState('lessons');
@@ -136,6 +145,21 @@ export default function App() {
   const nextQuickIndex = quickLessons.findIndex((x) => !completed.has(x.id));
   const nextQuickLesson = nextQuickIndex >= 0 ? quickLessons[nextQuickIndex] : null;
   const quickDone = nextQuickIndex === -1;
+  const reviewDue = useMemo(() => countDueReviews(srCards), [srCards]);
+  const reviewIds = useMemo(() => dueLessonIds(srCards), [srCards]);
+  const placementChecks = useMemo(
+    () =>
+      Object.fromEntries(
+        PLACEMENT_QUESTIONS.map((q) => [q.id, shuffledCheck(q.id, q)]),
+      ),
+    [],
+  );
+  const activeLessonLab = useMemo(
+    () => (lesson ? getLessonLab(lesson.id) : null),
+    [lesson?.id],
+  );
+  const practicePrompt =
+    activeLessonLab?.steps?.[capstoneStep]?.prompt || lesson?.practice?.prompt;
   const trackDone = useMemo(() => {
     const out = new Map();
     TRACKS.forEach((t) => {
@@ -169,6 +193,10 @@ export default function App() {
       setChecks(new Set(saved.checks || []));
       setCheckMisses(new Set(saved.checkMisses || []));
       setAssessmentScores(saved.assessmentScores || {});
+      setSrCards(saved.srCards || {});
+      setChallengesUntimed(!!saved.challengesUntimed);
+      setBanditLevel(saved.banditLevel || 1);
+      setPlacementDone(saved.placementResult || null);
       setOnboarded(saved.onboarded);
       setUserName(saved.userName);
       if (saved.mode && MODE_LABEL_KEY[saved.mode]) setMode(saved.mode);
@@ -250,7 +278,11 @@ export default function App() {
       completed: [...completed],
       checks: [...checks],
       checkMisses: [...checkMisses],
+      srCards,
       assessmentScores,
+      challengesUntimed,
+      banditLevel,
+      placementResult: placementDone,
       onboarded,
       userName,
       mode,
@@ -267,7 +299,11 @@ export default function App() {
     completed,
     checks,
     checkMisses,
+    srCards,
     assessmentScores,
+    challengesUntimed,
+    banditLevel,
+    placementDone,
     onboarded,
     userName,
     mode,
@@ -541,6 +577,7 @@ export default function App() {
     setHintOpen(false);
     setCheckChoice(null);
     setCheckMsg('');
+    setCapstoneStep(0);
     const lab = getLessonLab(lesson.id);
     if (lab?.mode === 'shell') {
       lessonLabRef.current = createLessonLabSession({
@@ -556,16 +593,28 @@ export default function App() {
   function runCommand() {
     if (!lesson) return;
     const lab = getLessonLab(lesson.id);
+    const stepGoal = lab?.steps?.[capstoneStep]?.goal;
+    const gradingLab = stepGoal ? { ...lab, goal: stepGoal } : lab;
     let result;
-  if (lab?.mode === 'shell' && lessonLabRef.current) {
+  if (gradingLab?.mode === 'shell' && lessonLabRef.current) {
       const shellResult = runLessonLabCommand(lessonLabRef.current, command, lang);
       if (shellResult.clear) setOutput('');
-      result = gradeLessonPractice(lessonLabRef.current, command, shellResult, lesson, lab, lang);
+      result = gradeLessonPractice(lessonLabRef.current, command, shellResult, lesson, gradingLab, lang);
       const displayOut = result.output ?? [shellResult.stdout, shellResult.stderr].filter(Boolean).join('\n');
       if (result.ok) {
         setOutput(displayOut + (result.note ? `\n\n${result.note}` : ''));
         setStatus(result.exact ? X.correct : X.altOk);
-        setPracticeOk(true);
+        if (lab?.steps && capstoneStep < lab.steps.length - 1) {
+          setCapstoneStep((s) => s + 1);
+          setPracticeOk(false);
+          setStatus(
+            lang === 'en'
+              ? `Step ${capstoneStep + 1} done — next step.`
+              : `Paso ${capstoneStep + 1} listo — siguiente paso.`,
+          );
+        } else {
+          setPracticeOk(true);
+        }
       } else {
         setOutput(displayOut || result.note || X.try);
         setStatus(X.try);
@@ -585,11 +634,19 @@ export default function App() {
     }
   }
 
+  function touchReviewCard(lessonId, quality) {
+    setSrCards((prev) => {
+      const base = prev[lessonId] || defaultCard();
+      return { ...prev, [lessonId]: scheduleCard(base, quality) };
+    });
+  }
+
   function submitCheck(idx) {
     if (!lesson || !displayCheck) return;
     setCheckChoice(idx);
     const explain = lesson.check.explain?.[lang] || lesson.check.explain?.en;
     if (idx === displayCheck.answer) {
+      touchReviewCard(lesson.id, 'good');
       setChecks((prev) => new Set(prev).add(lesson.id));
       setCheckMisses((prev) => {
         const next = new Set(prev);
@@ -601,6 +658,7 @@ export default function App() {
           + (explain ? ` ${explain}` : ''),
       );
     } else {
+      touchReviewCard(lesson.id, 'miss');
       setCheckMisses((prev) => new Set(prev).add(lesson.id));
       const wrongExplain =
         explain
@@ -630,6 +688,7 @@ export default function App() {
       return;
     }
     const wasDone = completed.has(lesson.id);
+    touchReviewCard(lesson.id, 'good');
     setCompleted((prev) => new Set(prev).add(lesson.id));
     setStatus(X.completed);
     if (!wasDone) {
@@ -811,6 +870,91 @@ export default function App() {
             <div className="bar" aria-hidden="true">
               <i style={{ width: `${pct}%` }} />
             </div>
+            {reviewDue > 0 ? (
+              <div className="hub-review ff-plate reg-marks" aria-live="polite">
+                <p className="dim-line">
+                  {lang === 'en'
+                    ? `Review due: ${reviewDue} lesson check${reviewDue === 1 ? '' : 's'}`
+                    : `Repaso pendiente: ${reviewDue} comprobación${reviewDue === 1 ? '' : 'es'}`}
+                </p>
+                <button
+                  type="button"
+                  className="btn primary snap-focus"
+                  onClick={() => {
+                    const id = reviewIds[0];
+                    const target = LESSONS.find((l) => l.id === id);
+                    if (target) {
+                      selectTrack(target.track);
+                      setLessonId(id);
+                    }
+                  }}
+                >
+                  {lang === 'en' ? 'Start review' : 'Empezar repaso'} →
+                </button>
+              </div>
+            ) : null}
+            <div className="hub-placement-entry dim-line">
+              <button type="button" className="btn linkish snap-focus" onClick={() => setPlacementOpen((v) => !v)}>
+                {lang === 'en' ? 'Placement pretest (12 questions)' : 'Pretest de nivel (12 preguntas)'}
+              </button>
+              {placementDone ? (
+                <span>
+                  {' '}
+                  · {placementDone.pct}%{' '}
+                  {placementDone.pct >= PLACEMENT_PASS_PCT
+                    ? lang === 'en'
+                      ? 'suggested track'
+                      : 'track sugerido'
+                    : lang === 'en'
+                      ? 'fundamentals refresh'
+                      : 'repaso fundamentos'}{' '}
+                  {placementDone.suggestedTrack}
+                </span>
+              ) : null}
+            </div>
+            {placementOpen ? (
+              <section className="hub-placement ff-plate reg-marks" aria-label={lang === 'en' ? 'Placement' : 'Nivelación'}>
+                {PLACEMENT_QUESTIONS.map((q) => {
+                  const display = placementChecks[q.id];
+                  return (
+                    <article key={q.id} className="assessment-q">
+                      <p>{q.question[lang]}</p>
+                      <div className="choices">
+                        {display.choices.map((c, idx) => (
+                          <button
+                            key={c.en}
+                            type="button"
+                            className={`choice${placementAnswers[q.id] === idx ? ' picked' : ''}`}
+                            onClick={() => setPlacementAnswers((prev) => ({ ...prev, [q.id]: idx }))}
+                          >
+                            {c[lang]}
+                          </button>
+                        ))}
+                      </div>
+                    </article>
+                  );
+                })}
+                <button
+                  type="button"
+                  className="btn primary"
+                  disabled={PLACEMENT_QUESTIONS.some((q) => placementAnswers[q.id] === undefined)}
+                  onClick={() => {
+                    let right = 0;
+                    PLACEMENT_QUESTIONS.forEach((q) => {
+                      if (placementAnswers[q.id] === placementChecks[q.id].answer) right += 1;
+                    });
+                    const pct = Math.round((right / PLACEMENT_QUESTIONS.length) * 100);
+                    const suggestedTrack = pct >= PLACEMENT_PASS_PCT ? 4 : 1;
+                    const result = { right, total: PLACEMENT_QUESTIONS.length, pct, suggestedTrack, at: Date.now() };
+                    setPlacementDone(result);
+                    setPlacementOpen(false);
+                    if (pct >= PLACEMENT_PASS_PCT) selectTrack(suggestedTrack);
+                  }}
+                >
+                  {lang === 'en' ? 'Submit placement' : 'Enviar nivelación'}
+                </button>
+              </section>
+            ) : null}
             <div className="hub-quick">
               {!quickDone && nextQuickLesson ? (
                 <button type="button" className="btn primary liquid-cta snap-focus" onClick={jumpToQuickStep}>
@@ -915,6 +1059,10 @@ export default function App() {
           ) : mode === 'challenges' ? (
             <ChallengesMode
               lang={lang}
+              untimed={challengesUntimed}
+              onUntimedChange={setChallengesUntimed}
+              banditLevel={banditLevel}
+              onBanditLevelChange={setBanditLevel}
               onScored={({ score }) =>
                 pushTicket(
                   lang === 'en' ? 'Challenge scored' : 'Desafío anotado',
@@ -1096,7 +1244,18 @@ export default function App() {
                   <div className="lesson-apply">
                 <section className="card practice-card ff-plate reg-marks">
                   <h4>{X.practice}</h4>
-                  <p>{renderLinkedText(lesson.practice.prompt[lang], `${lesson.id}-practice-prompt`)}</p>
+                  <p>
+                    {practicePrompt
+                      ? renderLinkedText(practicePrompt[lang], `${lesson.id}-practice-prompt`)
+                      : null}
+                  </p>
+                  {activeLessonLab?.steps ? (
+                    <p className="dim-line">
+                      {lang === 'en'
+                        ? `Capstone step ${capstoneStep + 1}/${activeLessonLab.steps.length}`
+                        : `Paso capstone ${capstoneStep + 1}/${activeLessonLab.steps.length}`}
+                    </p>
+                  ) : null}
                   <PhosphorTrace>
                     <div className="terminal">
                       <div className="termbar">

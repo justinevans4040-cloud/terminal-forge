@@ -64,6 +64,24 @@ export const TRACK22 = [
       }
     ],
     example: "tar -cvf backup.tar projects",
+    reference: [
+      {
+        name: "tar",
+        example: "tar -cvf backup.tar projects",
+        purpose: {
+          en: "tar bundles many files into one .tar archive (often gzipped to .tar.gz). Common flags: -c create, -x extract, -f file, -v verbose, -t list contents.",
+          es: "tar agrupa muchos archivos en un .tar (a menudo comprimido .tar.gz). Flags comunes: -c crear, -x extraer, -f archivo, -v detallado, -t listar contenido."
+        },
+        syntax: {
+          en: "tar [options] [arguments]",
+          es: "tar [opciones] [argumentos]"
+        },
+        flags: {
+          en: "See lesson breakdown and practice accepts.",
+          es: "Mira el desglose de la lección y los accepts de práctica."
+        }
+      }
+    ],
     expectedOutput: "projects/\nprojects/notes.txt\n",
     mistakes: [
       {
@@ -170,6 +188,24 @@ export const TRACK22 = [
       }
     ],
     example: "tar -czf backup.tgz projects",
+    reference: [
+      {
+        name: "tar",
+        example: "tar -czf backup.tgz projects",
+        purpose: {
+          en: "gzip compresses one file (often replacing it with .gz). gunzip restores. tar -czf bundles and compresses a folder in one step.",
+          es: "gzip comprime un archivo (a menudo lo reemplaza por .gz). gunzip restaura. tar -czf empaqueta y comprime una carpeta en un paso."
+        },
+        syntax: {
+          en: "tar [options] [arguments]",
+          es: "tar [opciones] [argumentos]"
+        },
+        flags: {
+          en: "See lesson breakdown and practice accepts.",
+          es: "Mira el desglose de la lección y los accepts de práctica."
+        }
+      }
+    ],
     expectedOutput: "backup.tgz (smaller than raw tar)",
     mistakes: [
       {
@@ -276,6 +312,24 @@ export const TRACK22 = [
       }
     ],
     example: "zip -r projects.zip projects",
+    reference: [
+      {
+        name: "zip",
+        example: "zip -r projects.zip projects",
+        purpose: {
+          en: "zip packages files with compression familiar on Windows and macOS. unzip extracts. Handy when emailing folders or sharing with non-Unix teammates.",
+          es: "zip empaqueta archivos con compresión conocida en Windows y macOS. unzip extrae. Útil para enviar carpetas por correo o compartir con compañeros sin Unix."
+        },
+        syntax: {
+          en: "zip [options] [arguments]",
+          es: "zip [opciones] [argumentos]"
+        },
+        flags: {
+          en: "See lesson breakdown and practice accepts.",
+          es: "Mira el desglose de la lección y los accepts de práctica."
+        }
+      }
+    ],
     expectedOutput: "adding: projects/ (stored 0%)\n",
     mistakes: [
       {
@@ -381,6 +435,24 @@ export const TRACK22 = [
       }
     ],
     example: "Compress-Archive -Path projects -DestinationPath projects.zip",
+    reference: [
+      {
+        name: "Compress-Archive",
+        example: "Compress-Archive -Path projects -DestinationPath projects.zip",
+        purpose: {
+          en: "Compress-Archive -Path folder -DestinationPath out.zip creates a zip without extra tools. Expand-Archive extracts. Paths use Windows syntax but the archive is standard zip.",
+          es: "Compress-Archive -Path carpeta -DestinationPath out.zip crea zip sin herramientas extra. Expand-Archive extrae. Las rutas usan sintaxis Windows pero el archivo es zip estándar."
+        },
+        syntax: {
+          en: "Compress-Archive [options] [arguments]",
+          es: "Compress-Archive [opciones] [argumentos]"
+        },
+        flags: {
+          en: "See lesson breakdown and practice accepts.",
+          es: "Mira el desglose de la lección y los accepts de práctica."
+        }
+      }
+    ],
     expectedOutput: "(projects.zip created in current location)",
     mistakes: [
       {

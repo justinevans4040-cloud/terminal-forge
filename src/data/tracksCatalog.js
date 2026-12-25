@@ -404,6 +404,72 @@ export const TRACKS = [
     ],
     commands: ['tar', 'gzip', 'zip', 'Compress-Archive', 'Expand-Archive'],
   },
+  {
+    id: 23,
+    icon: '23',
+    status: 'live',
+    title: { en: 'Terminal Editors', es: 'Editores en terminal' },
+    desc: {
+      en: 'nano, vim survival, and PowerShell Set-Content for quick file edits.',
+      es: 'nano, supervivencia en vim y Set-Content en PowerShell para edits rápidos.',
+    },
+    modules: [
+      { en: 'nano basics', es: 'Bases de nano' },
+      { en: 'vim modes and :wq', es: 'Modos vim y :wq' },
+      { en: 'Set-Content on Windows', es: 'Set-Content en Windows' },
+    ],
+    commands: ['nano', 'vim', 'Set-Content'],
+  },
+  {
+    id: 24,
+    icon: '24',
+    status: 'live',
+    title: { en: 'Disks and Mounts', es: 'Discos y montajes' },
+    desc: {
+      en: 'df, du, mount points, and block devices — know before the disk is full.',
+      es: 'df, du, puntos de montaje y dispositivos de bloque — antes de que el disco se llene.',
+    },
+    modules: [
+      { en: 'df free space', es: 'Espacio libre con df' },
+      { en: 'du folder usage', es: 'Uso por carpeta con du' },
+      { en: 'mount / umount', es: 'mount / umount' },
+      { en: 'lsblk and volumes', es: 'lsblk y volúmenes' },
+    ],
+    commands: ['df', 'du', 'mount', 'lsblk', 'Get-Volume'],
+  },
+  {
+    id: 25,
+    icon: '25',
+    status: 'live',
+    title: { en: 'Users and Groups', es: 'Usuarios y grupos' },
+    desc: {
+      en: 'Identity, accounts, groups, and sudo — who is allowed to do what.',
+      es: 'Identidad, cuentas, grupos y sudo — quién puede hacer qué.',
+    },
+    modules: [
+      { en: 'whoami / id', es: 'whoami / id' },
+      { en: 'User accounts', es: 'Cuentas de usuario' },
+      { en: 'Groups and membership', es: 'Grupos y membresía' },
+      { en: 'sudo elevation', es: 'Elevación con sudo' },
+    ],
+    commands: ['whoami', 'id', 'groups', 'sudo'],
+  },
+  {
+    id: 26,
+    icon: '26',
+    status: 'live',
+    title: { en: 'WSL Integration', es: 'Integración WSL' },
+    desc: {
+      en: 'List distros, run Linux from Windows, and survive mixed paths.',
+      es: 'Lista distros, corre Linux desde Windows y sobrevive rutas mezcladas.',
+    },
+    modules: [
+      { en: 'wsl -l -v', es: 'wsl -l -v' },
+      { en: 'One-shot wsl commands', es: 'Comandos wsl de un tiro' },
+      { en: '/mnt/c path interop', es: 'Interop de rutas /mnt/c' },
+    ],
+    commands: ['wsl', 'wsl -l -v', 'wsl -e'],
+  },
 ];
 
 /** Learning modes from the product bible */

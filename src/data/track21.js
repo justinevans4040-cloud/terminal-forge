@@ -64,6 +64,24 @@ export const TRACK21 = [
       }
     ],
     example: "export DEPLOY=stage",
+    reference: [
+      {
+        name: "export",
+        example: "export DEPLOY=stage",
+        purpose: {
+          en: "Environment variables are named values every child process inherits — USER, HOME, PATH, and custom flags. env lists them; export NAME=value sets one for this shell and its children.",
+          es: "Las variables de entorno son valores con nombre que hereda cada proceso hijo — USER, HOME, PATH y flags personalizados. env las lista; export NOMBRE=valor fija una para este shell y sus hijos."
+        },
+        syntax: {
+          en: "export [options] [arguments]",
+          es: "export [opciones] [argumentos]"
+        },
+        flags: {
+          en: "See lesson breakdown and practice accepts.",
+          es: "Mira el desglose de la lección y los accepts de práctica."
+        }
+      }
+    ],
     expectedOutput: "(variable set — echo $DEPLOY prints stage)",
     mistakes: [
       {
@@ -170,6 +188,24 @@ export const TRACK21 = [
       }
     ],
     example: "echo $PATH",
+    reference: [
+      {
+        name: "echo",
+        example: "echo $PATH",
+        purpose: {
+          en: "PATH is a list of directories the shell searches when you type a command name. echo $PATH shows it; prepending a folder lets you run custom tools without full paths.",
+          es: "PATH es una lista de directorios que el shell busca cuando escribes un nombre de comando. echo $PATH lo muestra; anteponer una carpeta permite ejecutar herramientas propias sin rutas completas."
+        },
+        syntax: {
+          en: "echo [options] [arguments]",
+          es: "echo [opciones] [argumentos]"
+        },
+        flags: {
+          en: "See lesson breakdown and practice accepts.",
+          es: "Mira el desglose de la lección y los accepts de práctica."
+        }
+      }
+    ],
     expectedOutput: "/usr/local/bin:/usr/bin:/bin",
     mistakes: [
       {
@@ -276,6 +312,24 @@ export const TRACK21 = [
       }
     ],
     example: "which grep",
+    reference: [
+      {
+        name: "which",
+        example: "which grep",
+        purpose: {
+          en: "which and command -v show which executable file would run for a name — useful when you have multiple versions (python3, node, cargo).",
+          es: "which y command -v muestran qué archivo ejecutable correría para un nombre — útil cuando hay varias versiones (python3, node, cargo)."
+        },
+        syntax: {
+          en: "which [options] [arguments]",
+          es: "which [opciones] [argumentos]"
+        },
+        flags: {
+          en: "See lesson breakdown and practice accepts.",
+          es: "Mira el desglose de la lección y los accepts de práctica."
+        }
+      }
+    ],
     expectedOutput: "/usr/bin/grep",
     mistakes: [
       {
@@ -382,6 +436,24 @@ export const TRACK21 = [
       }
     ],
     example: "nano ~/.bashrc",
+    reference: [
+      {
+        name: "nano",
+        example: "nano ~/.bashrc",
+        purpose: {
+          en: "Shell startup files run when you open a session: ~/.bashrc for interactive bash, ~/.profile or ~/.bash_profile for login shells. Put PATH tweaks and aliases here — not scattered in random scripts.",
+          es: "Los archivos de inicio del shell corren al abrir sesión: ~/.bashrc para bash interactivo, ~/.profile o ~/.bash_profile para login. Pon ajustes de PATH y alias ahí — no dispersos en scripts al azar."
+        },
+        syntax: {
+          en: "nano [options] [arguments]",
+          es: "nano [opciones] [argumentos]"
+        },
+        flags: {
+          en: "See lesson breakdown and practice accepts.",
+          es: "Mira el desglose de la lección y los accepts de práctica."
+        }
+      }
+    ],
     expectedOutput: "(editor opens your personal bash settings)",
     mistakes: [
       {
@@ -706,6 +778,42 @@ export const TRACK21 = [
       }
     ],
     example: "echo $PROFILE",
+    reference: [
+      {
+        name: "export",
+        example: "export PS1=\"\\u@\\h:\\w$ \"",
+        purpose: {
+          en: "PS1 is the primary prompt string in bash. export PS1=\"\\u@\\h:\\w$ \" controls how the waiting line looks — user, host, working directory.",
+          es: "PS1 es la cadena principal del prompt en bash. export PS1=\"\\u@\\h:\\w$ \" controla cómo se ve la línea de espera — usuario, host, directorio de trabajo."
+        },
+        syntax: {
+          en: "export [options] [arguments]",
+          es: "export [opciones] [argumentos]"
+        },
+        flags: {
+          en: "See lesson breakdown and practice accepts.",
+          es: "Mira el desglose de la lección y los accepts de práctica."
+        }
+      }
+    ],
+    reference: [
+      {
+        name: "alias",
+        example: "alias gs=\"git status\"",
+        purpose: {
+          en: "alias ll=\"ls -la\" defines a shorthand the shell expands before running. Good for muscle memory; bad when they hide real flags you need in scripts.",
+          es: "alias ll=\"ls -la\" define un atajo que el shell expande antes de ejecutar. Bueno para memoria muscular; malo cuando ocultan flags reales que necesitas en scripts."
+        },
+        syntax: {
+          en: "alias [options] [arguments]",
+          es: "alias [opciones] [argumentos]"
+        },
+        flags: {
+          en: "See lesson breakdown and practice accepts.",
+          es: "Mira el desglose de la lección y los accepts de práctica."
+        }
+      }
+    ],
     expectedOutput: "C:\\Users\\justi\\Documents\\PowerShell\\Microsoft.PowerShell_profile.ps1",
     mistakes: [
       {

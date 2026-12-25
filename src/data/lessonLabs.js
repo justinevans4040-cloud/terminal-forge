@@ -2,6 +2,7 @@
  * Per-lesson simulator sandboxes. Practice runs teachingShell when mode is shell.
  */
 import { getLesson } from './curriculum.js';
+import { CAPSTONE_LABS } from './capstoneLabs.js';
 
 const HOME = '/home/justi';
 const DEMO = `${HOME}/projects/demo`;
@@ -252,7 +253,19 @@ export const LESSON_LAB_BY_ID = {
 };
 
 export function getLessonLab(lessonId) {
-  return LESSON_LAB_BY_ID[lessonId] || null;
+  const base = LESSON_LAB_BY_ID[lessonId] || null;
+  const cap = CAPSTONE_LABS[lessonId];
+  if (!cap) return base;
+  const merged = {
+    ...(base || {}),
+    fs: cap.fs,
+    cwd: cap.cwd || base?.cwd,
+    home: cap.home || base?.home || HOME,
+    mode: 'shell',
+    steps: cap.steps,
+    goal: cap.steps?.[0]?.goal || base?.goal,
+  };
+  return merged;
 }
 
 export function lessonUsesShell(lessonId) {

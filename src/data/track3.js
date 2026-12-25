@@ -36,6 +36,24 @@ export const TRACK3 = [
       { part: 'projects', meaning: { en: 'new folder name', es: 'nombre de la carpeta nueva' } },
     ],
     example: 'mkdir projects',
+    reference: [
+      {
+        name: 'mkdir',
+        example: 'mkdir projects',
+        purpose: {
+          en: 'mkdir creates a new directory. projects is the new folder name. It is created inside your current working directory unless you give an absolute path.',
+          es: 'mkdir crea un directorio nuevo. projects es el nombre. Se crea dentro del directorio actual salvo que des una ruta absoluta.',
+        },
+        syntax: {
+          en: 'mkdir [options] [arguments]',
+          es: 'mkdir [opciones] [argumentos]',
+        },
+        flags: {
+          en: 'See lesson breakdown and practice accepts.',
+          es: 'Mira el desglose de la lección y los accepts de práctica.',
+        },
+      },
+    ],
     expectedOutput: '(no output on success)',
     mistakes: [
       {
@@ -112,6 +130,24 @@ export const TRACK3 = [
       { part: 'notes.txt', meaning: { en: 'filename including extension', es: 'nombre de archivo con extensión' } },
     ],
     example: 'touch notes.txt',
+    reference: [
+      {
+        name: 'touch',
+        example: 'touch notes.txt',
+        purpose: {
+          en: 'touch creates an empty file (or updates timestamps). On Windows PowerShell you often use New-Item.',
+          es: 'touch crea un archivo vacío (o actualiza marcas de tiempo). En PowerShell de Windows suele usarse New-Item.',
+        },
+        syntax: {
+          en: 'touch [options] [arguments]',
+          es: 'touch [opciones] [argumentos]',
+        },
+        flags: {
+          en: 'See lesson breakdown and practice accepts.',
+          es: 'Mira el desglose de la lección y los accepts de práctica.',
+        },
+      },
+    ],
     expectedOutput: '(no output on success)',
     mistakes: [
       {
@@ -182,6 +218,24 @@ export const TRACK3 = [
       { part: 'projects/', meaning: { en: 'destination folder', es: 'carpeta destino' } },
     ],
     example: 'cp notes.txt projects/',
+    reference: [
+      {
+        name: 'cp',
+        example: 'cp notes.txt projects/',
+        purpose: {
+          en: 'Copying duplicates a file to a new location while leaving the original.',
+          es: 'Copiar duplica un archivo en una nueva ubicación y deja el original.',
+        },
+        syntax: {
+          en: 'cp [options] [arguments]',
+          es: 'cp [opciones] [argumentos]',
+        },
+        flags: {
+          en: 'See lesson breakdown and practice accepts.',
+          es: 'Mira el desglose de la lección y los accepts de práctica.',
+        },
+      },
+    ],
     expectedOutput: '(no output on success)',
     mistakes: [
       {
@@ -256,6 +310,24 @@ export const TRACK3 = [
       { part: 'final.txt', meaning: { en: 'new name', es: 'nombre nuevo' } },
     ],
     example: 'mv draft.txt final.txt',
+    reference: [
+      {
+        name: 'mv',
+        example: 'mv draft.txt final.txt',
+        purpose: {
+          en: 'mv moves a file to another folder or renames it in place. Windows uses move / Rename-Item.',
+          es: 'mv mueve un archivo a otra carpeta o lo renombra. Windows usa move / Rename-Item.',
+        },
+        syntax: {
+          en: 'mv [options] [arguments]',
+          es: 'mv [opciones] [argumentos]',
+        },
+        flags: {
+          en: 'See lesson breakdown and practice accepts.',
+          es: 'Mira el desglose de la lección y los accepts de práctica.',
+        },
+      },
+    ],
     expectedOutput: '(no output on success)',
     mistakes: [
       {
@@ -334,6 +406,24 @@ export const TRACK3 = [
       { part: 'old.txt', meaning: { en: 'target name — double-check it', es: 'nombre objetivo — verifícalo dos veces' } },
     ],
     example: 'rm old.txt',
+    reference: [
+      {
+        name: 'rm',
+        example: 'rm old.txt',
+        purpose: {
+          en: 'Deletion removes a file from the working tree. Many terminal deletes skip the Recycle Bin.',
+          es: 'Borrar quita un archivo del árbol de trabajo. Muchos borrados de terminal no pasan por la Papelera.',
+        },
+        syntax: {
+          en: 'rm [options] [arguments]',
+          es: 'rm [opciones] [argumentos]',
+        },
+        flags: {
+          en: 'See lesson breakdown and practice accepts.',
+          es: 'Mira el desglose de la lección y los accepts de práctica.',
+        },
+      },
+    ],
     expectedOutput: '(no output on success)',
     mistakes: [
       {
@@ -401,6 +491,24 @@ export const TRACK3 = [
     },
     breakdown: [{ part: 'ls', meaning: { en: 're-check what exists now', es: 'volver a comprobar qué existe' } }],
     example: 'ls',
+    reference: [
+      {
+        name: 'ls',
+        example: 'ls',
+        purpose: {
+          en: 'After mkdir/cp/mv/rm, list the directory again. Verification is part of the skill — not optional polish.',
+          es: 'Tras mkdir/cp/mv/rm, lista el directorio otra vez. Verificar es parte de la habilidad — no un adorno.',
+        },
+        syntax: {
+          en: 'ls [options] [arguments]',
+          es: 'ls [opciones] [argumentos]',
+        },
+        flags: {
+          en: 'See lesson breakdown and practice accepts.',
+          es: 'Mira el desglose de la lección y los accepts de práctica.',
+        },
+      },
+    ],
     expectedOutput: 'Documents  Downloads  Projects  notes.txt',
     mistakes: [
       {

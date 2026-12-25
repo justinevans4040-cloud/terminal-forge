@@ -30,6 +30,24 @@ export const TRACK17 = [
       { part: 'run', meaning: { en: 'only after trust', es: 'solo tras confiar' } },
     ],
     example: 'echo "I read this first"',
+    reference: [
+      {
+        name: 'echo',
+        example: 'echo "I read this first"',
+        purpose: {
+          en: 'Every command is a decision. Read flags, paths, and destinations before Enter — especially from chat or random sites.',
+          es: 'Cada comando es una decisión. Lee banderas, rutas y destinos antes de Enter — sobre todo de chats o sitios al azar.',
+        },
+        syntax: {
+          en: 'echo [options] [arguments]',
+          es: 'echo [opciones] [argumentos]',
+        },
+        flags: {
+          en: 'See lesson breakdown and practice accepts.',
+          es: 'Mira el desglose de la lección y los accepts de práctica.',
+        },
+      },
+    ],
     expectedOutput: 'I read this first',
     mistakes: [{ en: 'curl | sh from unknown URLs.', es: 'curl | sh desde URLs desconocidas.' }],
     practice: {
@@ -78,6 +96,24 @@ export const TRACK17 = [
       { part: 'token', meaning: { en: 'treat like a password', es: 'tratar como contraseña' } },
     ],
     example: 'chmod 600 ~/.ssh/id_ed25519',
+    reference: [
+      {
+        name: 'chmod',
+        example: 'chmod 600 ~/.ssh/id_ed25519',
+        purpose: {
+          en: 'API tokens, passwords, and private SSH keys are secrets. Keep them out of git, screenshots, and chat.',
+          es: 'Tokens API, contraseñas y claves SSH privadas son secretos. Fuera de git, capturas y chat.',
+        },
+        syntax: {
+          en: 'chmod [options] [arguments]',
+          es: 'chmod [opciones] [argumentos]',
+        },
+        flags: {
+          en: 'See lesson breakdown and practice accepts.',
+          es: 'Mira el desglose de la lección y los accepts de práctica.',
+        },
+      },
+    ],
     expectedOutput: '(no output on success)',
     mistakes: [{ en: 'git add . without checking for .env / keys.', es: 'git add . sin revisar .env / claves.' }],
     practice: {
@@ -127,6 +163,24 @@ export const TRACK17 = [
       { part: 'delete', meaning: { en: 'only then remove', es: 'solo entonces borrar' } },
     ],
     example: 'ls *.tmp',
+    reference: [
+      {
+        name: 'ls',
+        example: 'ls *.tmp',
+        purpose: {
+          en: 'Wildcard deletes and recursive removes can erase a career in one line. Always list matches first.',
+          es: 'Borrados con comodines y removes recursivos pueden borrar una carrera en una línea. Siempre lista coincidencias primero.',
+        },
+        syntax: {
+          en: 'ls [options] [arguments]',
+          es: 'ls [opciones] [argumentos]',
+        },
+        flags: {
+          en: 'See lesson breakdown and practice accepts.',
+          es: 'Mira el desglose de la lección y los accepts de práctica.',
+        },
+      },
+    ],
     expectedOutput: 'cache.tmp\nold.tmp',
     mistakes: [{ en: 'rm -rf / typos and unquoted variables.', es: 'typos de rm -rf / y variables sin comillas.' }],
     practice: {
@@ -175,6 +229,24 @@ export const TRACK17 = [
       { part: 'official source', meaning: { en: 'publisher you can name', es: 'publicador que puedes nombrar' } },
     ],
     example: 'winget search Git.Git',
+    reference: [
+      {
+        name: 'winget',
+        example: 'winget search Git.Git',
+        purpose: {
+          en: 'Prefer known package managers and official project sites. Verify checksums when stakes are high.',
+          es: 'Prefiere gestores conocidos y sitios oficiales. Verifica checksums cuando la apuesta es alta.',
+        },
+        syntax: {
+          en: 'winget [options] [arguments]',
+          es: 'winget [opciones] [argumentos]',
+        },
+        flags: {
+          en: 'See lesson breakdown and practice accepts.',
+          es: 'Mira el desglose de la lección y los accepts de práctica.',
+        },
+      },
+    ],
     expectedOutput: 'Name Id Version\nGit Git.Git ...',
     mistakes: [{ en: 'Disabling SmartScreen/antivirus permanently to install one tool.', es: 'Desactivar SmartScreen/antivirus para siempre por una herramienta.' }],
     practice: {
@@ -229,6 +301,24 @@ export const TRACK17 = [
       { part: 'rotate', meaning: { en: 'replace exposed secrets', es: 'reemplazar secretos expuestos' } },
     ],
     example: 'echo "incident notes: time, what, impact"',
+    reference: [
+      {
+        name: 'echo',
+        example: 'echo "incident notes: time, what, impact"',
+        purpose: {
+          en: 'If something bad happens: disconnect if needed, preserve logs, rotate secrets, tell the right people — do not panic-wipe evidence.',
+          es: 'Si pasa algo malo: desconecta si hace falta, preserva logs, rota secretos, avisa a quien corresponde — no borres evidencia en pánico.',
+        },
+        syntax: {
+          en: 'echo [options] [arguments]',
+          es: 'echo [opciones] [argumentos]',
+        },
+        flags: {
+          en: 'See lesson breakdown and practice accepts.',
+          es: 'Mira el desglose de la lección y los accepts de práctica.',
+        },
+      },
+    ],
     expectedOutput: 'incident notes: time, what, impact',
     mistakes: [{ en: 'Reimaging immediately when logs would explain the breach path.', es: 'Reinstalar de inmediato cuando los logs explicarían el camino del incidente.' }],
     practice: {
@@ -250,4 +340,105 @@ export const TRACK17 = [
       answer: 1,
     },
   },
+  {
+  "id": "t17-sandbox",
+  "track": 17,
+  "icon": "06",
+  "minutes": 10,
+  "xp": 50,
+  "title": {
+    "en": "Safe test environments",
+    "es": "Entornos de prueba seguros"
+  },
+  "subtitle": {
+    "en": "VM / container / lab mindset",
+    "es": "mentalidad VM / contenedor / lab"
+  },
+  "what": {
+    "en": "Try risky commands in disposable VMs, containers, or this simulator — not on production or your only copy of data.",
+    "es": "Prueba comandos arriesgados en VMs desechables, contenedores o este simulador — no en producción ni en tu única copia."
+  },
+  "why": {
+    "en": "rm -rf and chmod mistakes are how careers of data get lost in one afternoon.",
+    "es": "rm -rf y errores chmod pierden carreras de datos en una tarde."
+  },
+  "where": {
+    "en": "WSL distros, Docker, cloud sandboxes, Terminal Forge lab.",
+    "es": "Distros WSL, Docker, sandboxes cloud, lab Terminal Forge."
+  },
+  "platforms": {
+    "windows": {
+      "en": "wsl --install Ubuntu   # disposable Linux",
+      "es": "wsl --install Ubuntu   # Linux desechable"
+    },
+    "linux": {
+      "en": "docker run -it --rm alpine",
+      "es": "docker run -it --rm alpine"
+    },
+    "termux": {
+      "en": "proot-distro for isolated roots",
+      "es": "proot-distro para raíces aisladas"
+    }
+  },
+  "breakdown": [
+    {
+      "part": "--rm",
+      "meaning": {
+        "en": "throw away container when exit",
+        "es": "tirar contenedor al salir"
+      }
+    },
+    {
+      "part": "snapshot",
+      "meaning": {
+        "en": "VM restore point before experiments",
+        "es": "punto de restauración VM antes de experimentos"
+      }
+    }
+  ],
+  "example": "docker run -it --rm alpine",
+  "expectedOutput": "/ #",
+  "mistakes": [
+    {
+      "en": "Testing destructive scripts on the company file server “because it is faster”",
+      "es": "Probar scripts destructivos en el servidor de la empresa “porque es más rápido”"
+    }
+  ],
+  "practice": {
+    "prompt": {
+      "en": "Start a throwaway container (docker run -it --rm alpine, lab).",
+      "es": "Inicia contenedor desechable (docker run -it --rm alpine, lab)."
+    },
+    "accept": [
+      "docker run -it --rm alpine",
+      "docker run --rm alpine"
+    ],
+    "output": "/ #",
+    "hint": {
+      "en": "docker run -it --rm alpine",
+      "es": "docker run -it --rm alpine"
+    }
+  },
+  "check": {
+    "question": {
+      "en": "Before running unknown scripts you should…",
+      "es": "Antes de scripts desconocidos deberías…"
+    },
+    "choices": [
+      {
+        "en": "Always use production first",
+        "es": "Usar siempre producción primero"
+      },
+      {
+        "en": "Use a sandbox with nothing critical to lose",
+        "es": "Usar sandbox sin nada crítico que perder"
+      },
+      {
+        "en": "Disable all backups",
+        "es": "Desactivar todos los respaldos"
+      }
+    ],
+    "answer": 1
+  }
+}
 ];

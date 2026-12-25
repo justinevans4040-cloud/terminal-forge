@@ -64,6 +64,24 @@ export const TRACK5 = [
       }
     ],
     example: "ls -l",
+    reference: [
+      {
+        name: "ls",
+        example: "ls -l",
+        purpose: {
+          en: "Permissions answer: who can read, write, or run this file or folder? They exist so one bad click or pasted command cannot wipe everything.",
+          es: "Los permisos responden: ¿quién puede leer, escribir o ejecutar este archivo o carpeta? Existen para que un clic malo o un comando pegado no borre todo."
+        },
+        syntax: {
+          en: "ls [options] [arguments]",
+          es: "ls [opciones] [argumentos]"
+        },
+        flags: {
+          en: "See lesson breakdown and practice accepts.",
+          es: "Mira el desglose de la lección y los accepts de práctica."
+        }
+      }
+    ],
     expectedOutput: "-rw-r--r--  1 justi justi  128 Aug 6 notes.txt",
     mistakes: [
       {
@@ -193,6 +211,24 @@ export const TRACK5 = [
       }
     ],
     example: "ls -l notes.txt",
+    reference: [
+      {
+        name: "ls",
+        example: "ls -l notes.txt",
+        purpose: {
+          en: "On Linux-style systems, -rwxr-xr-- means: file; owner can rwx; group can rx; others can r. Folders use d instead of - at the start.",
+          es: "En sistemas estilo Linux, -rwxr-xr-- significa: archivo; dueño rwx; grupo rx; otros r. Las carpetas usan d al inicio en vez de -."
+        },
+        syntax: {
+          en: "ls [options] [arguments]",
+          es: "ls [opciones] [argumentos]"
+        },
+        flags: {
+          en: "See lesson breakdown and practice accepts.",
+          es: "Mira el desglose de la lección y los accepts de práctica."
+        }
+      }
+    ],
     expectedOutput: "-rw-r--r-- 1 justi justi 128 Aug 6 notes.txt",
     mistakes: [
       {
@@ -314,6 +350,24 @@ export const TRACK5 = [
       }
     ],
     example: "chmod u+x script.sh",
+    reference: [
+      {
+        name: "chmod",
+        example: "chmod u+x script.sh",
+        purpose: {
+          en: "chmod changes who can read/write/run. Prefer targeted modes like chmod u+x script.sh over blasting 777.",
+          es: "chmod cambia quién puede leer/escribir/ejecutar. Prefiere modos puntuales como chmod u+x script.sh en vez de 777 a lo loco."
+        },
+        syntax: {
+          en: "chmod [options] [arguments]",
+          es: "chmod [opciones] [argumentos]"
+        },
+        flags: {
+          en: "See lesson breakdown and practice accepts.",
+          es: "Mira el desglose de la lección y los accepts de práctica."
+        }
+      }
+    ],
     expectedOutput: "(no output on success)",
     mistakes: [
       {
@@ -422,6 +476,24 @@ export const TRACK5 = [
       }
     ],
     example: "sudo apt update",
+    reference: [
+      {
+        name: "sudo",
+        example: "sudo apt update",
+        purpose: {
+          en: "sudo runs one command as administrator. It is for system changes you understand — not a default prefix for every tutorial line.",
+          es: "sudo ejecuta un comando como administrador. Es para cambios de sistema que entiendes — no un prefijo por defecto en cada línea de tutorial."
+        },
+        syntax: {
+          en: "sudo [options] [arguments]",
+          es: "sudo [opciones] [argumentos]"
+        },
+        flags: {
+          en: "See lesson breakdown and practice accepts.",
+          es: "Mira el desglose de la lección y los accepts de práctica."
+        }
+      }
+    ],
     expectedOutput: "(simulated) package lists refreshed",
     mistakes: [
       {
@@ -522,6 +594,24 @@ export const TRACK5 = [
       }
     ],
     example: "Get-Acl C:\\Users\\justi\\Documents",
+    reference: [
+      {
+        name: "Get-Acl",
+        example: "Get-Acl C:\\Users\\justi\\Documents",
+        purpose: {
+          en: "Windows stores permissions as ACLs (access control lists) — named users/groups with allow/deny rights — not the same letters as Linux rwx.",
+          es: "Windows guarda permisos como ACL (listas de control de acceso) — usuarios/grupos con permitir/denegar — no las mismas letras que rwx de Linux."
+        },
+        syntax: {
+          en: "Get-Acl [options] [arguments]",
+          es: "Get-Acl [opciones] [argumentos]"
+        },
+        flags: {
+          en: "See lesson breakdown and practice accepts.",
+          es: "Mira el desglose de la lección y los accepts de práctica."
+        }
+      }
+    ],
     expectedOutput: "(simulated) ACL entries for Documents",
     mistakes: [
       {
@@ -623,6 +713,24 @@ export const TRACK5 = [
       }
     ],
     example: "termux-setup-storage",
+    reference: [
+      {
+        name: "termux-setup-storage",
+        example: "termux-setup-storage",
+        purpose: {
+          en: "On Android, Termux cannot see shared phone folders until you grant storage access. termux-setup-storage is the usual gate.",
+          es: "En Android, Termux no ve carpetas compartidas del teléfono hasta que concedes almacenamiento. termux-setup-storage es la puerta habitual."
+        },
+        syntax: {
+          en: "termux-setup-storage [options] [arguments]",
+          es: "termux-setup-storage [opciones] [argumentos]"
+        },
+        flags: {
+          en: "See lesson breakdown and practice accepts.",
+          es: "Mira el desglose de la lección y los accepts de práctica."
+        }
+      }
+    ],
     expectedOutput: "(simulated) storage access requested",
     mistakes: [
       {
@@ -730,6 +838,24 @@ export const TRACK5 = [
       }
     ],
     example: "chmod 644 notes.txt",
+    reference: [
+      {
+        name: "chmod",
+        example: "chmod 644 notes.txt",
+        purpose: {
+          en: "chmod 644 file sets rw-r--r--: owner read+write, group read, others read. chmod 755 on a folder or script often means rwxr-xr-x. Each digit is owner/group/others in octal (4 read, 2 write, 1 execute).",
+          es: "chmod 644 archivo pone rw-r--r--: dueño lectura+escritura, grupo lectura, otros lectura. chmod 755 en carpeta o script suele ser rwxr-xr-x. Cada dígito es dueño/grupo/otros en octal (4 lectura, 2 escritura, 1 ejecución)."
+        },
+        syntax: {
+          en: "chmod [options] [arguments]",
+          es: "chmod [opciones] [argumentos]"
+        },
+        flags: {
+          en: "See lesson breakdown and practice accepts.",
+          es: "Mira el desglose de la lección y los accepts de práctica."
+        }
+      }
+    ],
     expectedOutput: "mode of notes.txt changed to 644",
     mistakes: [
       {
@@ -842,6 +968,24 @@ export const TRACK5 = [
       }
     ],
     example: "chmod a+x projects",
+    reference: [
+      {
+        name: "chmod",
+        example: "chmod a+x projects",
+        purpose: {
+          en: "On directories, x does not mean “run the folder like a program.” It means you may traverse into it — cd, ls inside, and access paths beneath. Without x on a directory, tools block even if files inside are readable.",
+          es: "En directorios, x no significa “ejecutar la carpeta como programa.” Significa que puedes atravesarla — cd, ls dentro y rutas debajo. Sin x en un directorio, las herramientas bloquean aunque los archivos internos sean legibles."
+        },
+        syntax: {
+          en: "chmod [options] [arguments]",
+          es: "chmod [opciones] [argumentos]"
+        },
+        flags: {
+          en: "See lesson breakdown and practice accepts.",
+          es: "Mira el desglose de la lección y los accepts de práctica."
+        }
+      }
+    ],
     expectedOutput: "traverse into projects now allowed",
     mistakes: [
       {
@@ -955,6 +1099,24 @@ export const TRACK5 = [
       }
     ],
     example: "sudo chown justi notes.txt",
+    reference: [
+      {
+        name: "sudo",
+        example: "sudo chown justi notes.txt",
+        purpose: {
+          en: "chown user:group file changes owner and group. chgrp group file changes only the group. You usually need admin (sudo) when you are not the owner.",
+          es: "chown usuario:grupo archivo cambia dueño y grupo. chgrp grupo archivo cambia solo el grupo. Sueles necesitar admin (sudo) cuando no eres el dueño."
+        },
+        syntax: {
+          en: "sudo [options] [arguments]",
+          es: "sudo [opciones] [argumentos]"
+        },
+        flags: {
+          en: "See lesson breakdown and practice accepts.",
+          es: "Mira el desglose de la lección y los accepts de práctica."
+        }
+      }
+    ],
     expectedOutput: "ownership of notes.txt changed",
     mistakes: [
       {
@@ -1061,6 +1223,24 @@ export const TRACK5 = [
       }
     ],
     example: "umask",
+    reference: [
+      {
+        name: "umask",
+        example: "umask",
+        purpose: {
+          en: "umask is a mask subtracted from default permissions when you create files and directories. umask 022 on files often yields 644 (666 minus 022). It explains why touch creates rw-r--r-- until you chmod.",
+          es: "umask es una máscara restada de los permisos por defecto al crear archivos y directorios. umask 022 en archivos suele dar 644 (666 menos 022). Explica por qué touch crea rw-r--r-- hasta que chmod."
+        },
+        syntax: {
+          en: "umask [options] [arguments]",
+          es: "umask [opciones] [argumentos]"
+        },
+        flags: {
+          en: "See lesson breakdown and practice accepts.",
+          es: "Mira el desglose de la lección y los accepts de práctica."
+        }
+      }
+    ],
     expectedOutput: "0022",
     mistakes: [
       {

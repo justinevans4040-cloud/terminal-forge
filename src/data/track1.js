@@ -40,6 +40,24 @@ export const TRACK1 = [
       { part: 'reply', meaning: { en: 'What the computer prints back', es: 'Lo que la computadora imprime de vuelta' } },
     ],
     example: 'echo "ready"',
+    reference: [
+      {
+        name: 'echo',
+        example: 'echo "ready"',
+        purpose: {
+          en: 'A terminal is a text window. You type instructions. The computer answers in text. Behind the scenes, a small program reads what you type — on Windows that is often PowerShell; on Linux and phones it might be bash. Pros call that program a “shell.” You do not need that word yet.',
+          es: 'Una terminal es una ventana de texto. Escribes instrucciones. La computadora responde en texto. Por detrás, un programa pequeño lee lo que escribes — en Windows suele ser PowerShell; en Linux y teléfonos puede ser bash. Los pros lo llaman “shell.” Todavía no necesitas esa palabra.',
+        },
+        syntax: {
+          en: 'echo [options] [arguments]',
+          es: 'echo [opciones] [argumentos]',
+        },
+        flags: {
+          en: 'See lesson breakdown and practice accepts.',
+          es: 'Mira el desglose de la lección y los accepts de práctica.',
+        },
+      },
+    ],
     expectedOutput: 'ready',
     mistakes: [
       {
@@ -120,6 +138,24 @@ export const TRACK1 = [
       { part: '$ or >', meaning: { en: 'Ready — your turn to type', es: 'Listo — tu turno de escribir' } },
     ],
     example: 'whoami',
+    reference: [
+      {
+        name: 'whoami',
+        example: 'whoami',
+        purpose: {
+          en: 'Before you type, the computer shows a waiting line. It often tells you who you are, which machine, and which folder. When it ends with $ or >, it is your turn. (Pros call this line the “prompt.” Open the Symbol Index for $ and > anytime.)',
+          es: 'Antes de escribir, la computadora muestra una línea que espera. Suele decir quién eres, qué máquina y qué carpeta. Si termina en $ o >, es tu turno. (Los pros llaman a esto “prompt.” Abre el Índice de símbolos para $ y > cuando quieras.)',
+        },
+        syntax: {
+          en: 'whoami [options] [arguments]',
+          es: 'whoami [opciones] [argumentos]',
+        },
+        flags: {
+          en: 'See lesson breakdown and practice accepts.',
+          es: 'Mira el desglose de la lección y los accepts de práctica.',
+        },
+      },
+    ],
     expectedOutput: 'justi',
     mistakes: [
       {
@@ -190,6 +226,24 @@ export const TRACK1 = [
       { part: 'pwd', meaning: { en: 'print working directory', es: 'imprimir directorio de trabajo' } },
     ],
     example: 'pwd',
+    reference: [
+      {
+        name: 'pwd',
+        example: 'pwd',
+        purpose: {
+          en: 'pwd prints your current working directory — the folder your next relative commands use.',
+          es: 'pwd imprime tu directorio de trabajo actual — la carpeta que usan tus siguientes comandos relativos.',
+        },
+        syntax: {
+          en: 'pwd [options] [arguments]',
+          es: 'pwd [opciones] [argumentos]',
+        },
+        flags: {
+          en: 'See lesson breakdown and practice accepts.',
+          es: 'Mira el desglose de la lección y los accepts de práctica.',
+        },
+      },
+    ],
     expectedOutput: '/home/justi',
     mistakes: [
       {
@@ -262,6 +316,24 @@ export const TRACK1 = [
       { part: '--help', meaning: { en: 'ask for built-in help', es: 'pedir ayuda integrada' } },
     ],
     example: 'ls --help',
+    reference: [
+      {
+        name: 'ls',
+        example: 'ls --help',
+        purpose: {
+          en: 'Most commands document themselves. --help, man, or Get-Help shows syntax without changing your system.',
+          es: 'La mayoría de comandos se documentan solos. --help, man o Get-Help muestran la sintaxis sin cambiar el sistema.',
+        },
+        syntax: {
+          en: 'ls [options] [arguments]',
+          es: 'ls [opciones] [argumentos]',
+        },
+        flags: {
+          en: 'See lesson breakdown and practice accepts.',
+          es: 'Mira el desglose de la lección y los accepts de práctica.',
+        },
+      },
+    ],
     expectedOutput: 'Usage: ls [OPTION]... [FILE]...\nList information about files.',
     mistakes: [
       {
@@ -331,6 +403,24 @@ export const TRACK1 = [
     },
     breakdown: [{ part: 'clear', meaning: { en: 'clear visible terminal output', es: 'limpiar la salida visible' } }],
     example: 'clear',
+    reference: [
+      {
+        name: 'clear',
+        example: 'clear',
+        purpose: {
+          en: 'clear (or cls / Clear-Host) cleans the visible screen. Your command history usually remains.',
+          es: 'clear (o cls / Clear-Host) limpia la pantalla visible. El historial de comandos suele permanecer.',
+        },
+        syntax: {
+          en: 'clear [options] [arguments]',
+          es: 'clear [opciones] [argumentos]',
+        },
+        flags: {
+          en: 'See lesson breakdown and practice accepts.',
+          es: 'Mira el desglose de la lección y los accepts de práctica.',
+        },
+      },
+    ],
     expectedOutput: '(screen cleared)',
     mistakes: [
       {
@@ -397,6 +487,24 @@ export const TRACK1 = [
     },
     breakdown: [{ part: 'history', meaning: { en: 'list remembered commands', es: 'listar comandos recordados' } }],
     example: 'history',
+    reference: [
+      {
+        name: 'history',
+        example: 'history',
+        purpose: {
+          en: 'Shells keep recent commands. Arrow-up recalls them; history lists them.',
+          es: 'Los shells guardan comandos recientes. Flecha arriba los recupera; history los lista.',
+        },
+        syntax: {
+          en: 'history [options] [arguments]',
+          es: 'history [opciones] [argumentos]',
+        },
+        flags: {
+          en: 'See lesson breakdown and practice accepts.',
+          es: 'Mira el desglose de la lección y los accepts de práctica.',
+        },
+      },
+    ],
     expectedOutput: '1  pwd\n2  ls\n3  echo ready',
     mistakes: [
       {
@@ -464,6 +572,24 @@ export const TRACK1 = [
       { part: 'Ctrl+C', meaning: { en: 'interrupt the current foreground process', es: 'interrumpir el proceso en primer plano' } },
     ],
     example: 'sleep 999',
+    reference: [
+      {
+        name: 'sleep',
+        example: 'sleep 999',
+        purpose: {
+          en: 'Ctrl+C sends an interrupt to stop most foreground commands. It does not “undo” file changes already made.',
+          es: 'Ctrl+C envía una interrupción para detener la mayoría de comandos en primer plano. No “deshace” cambios de archivos ya hechos.',
+        },
+        syntax: {
+          en: 'sleep [options] [arguments]',
+          es: 'sleep [opciones] [argumentos]',
+        },
+        flags: {
+          en: 'See lesson breakdown and practice accepts.',
+          es: 'Mira el desglose de la lección y los accepts de práctica.',
+        },
+      },
+    ],
     expectedOutput: '^C\n(interrupted)',
     mistakes: [
       {
@@ -529,6 +655,24 @@ export const TRACK1 = [
     },
     breakdown: [{ part: 'exit', meaning: { en: 'end this shell session', es: 'terminar esta sesión de shell' } }],
     example: 'exit',
+    reference: [
+      {
+        name: 'exit',
+        example: 'exit',
+        purpose: {
+          en: 'exit (or logout) ends the shell session cleanly. Prefer it over force-closing when connected over SSH.',
+          es: 'exit (o logout) termina la sesión del shell limpiamente. Prefiérelo a forzar cierre en SSH.',
+        },
+        syntax: {
+          en: 'exit [options] [arguments]',
+          es: 'exit [opciones] [argumentos]',
+        },
+        flags: {
+          en: 'See lesson breakdown and practice accepts.',
+          es: 'Mira el desglose de la lección y los accepts de práctica.',
+        },
+      },
+    ],
     expectedOutput: '(session closed)',
     mistakes: [
       {

@@ -6,7 +6,9 @@
 export function cloneTree(node) {
   if (node === null || typeof node !== 'object') return node;
   if (node.__file) {
-    return { __file: true, content: node.content, mtime: node.mtime };
+    const out = { __file: true, content: node.content, mtime: node.mtime };
+    if (node.mode != null) out.mode = node.mode;
+    return out;
   }
   const out = {};
   for (const key of Object.keys(node)) {
@@ -15,8 +17,10 @@ export function cloneTree(node) {
   return out;
 }
 
-export function file(content, mtime = 'Aug 5 21:14') {
-  return { __file: true, content: String(content), mtime };
+export function file(content, mtime = 'Aug 5 21:14', mode = null) {
+  const node = { __file: true, content: String(content), mtime };
+  if (mode != null) node.mode = String(mode);
+  return node;
 }
 
 export function isFile(node) {

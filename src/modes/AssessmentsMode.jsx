@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
-import { LESSONS, TRACKS, lessonsForTrack } from '../data/curriculum.js';
+import { TRACKS } from '../data/curriculum.js';
+import { bankQuestionsForTrack } from '../data/assessmentBanks.js';
 import { MODE_COPY } from '../data/modeCopy.js';
 import { shuffledCheck } from '../utils/checkShuffle.js';
 import ToolPageHeader from '../components/ToolPageHeader.jsx';
@@ -13,12 +14,21 @@ export default function AssessmentsMode({ lang, scores, onSaveScore, onOpenLesso
   const [lastScore, setLastScore] = useState(null);
   const [stamp, setStamp] = useState({ show: false, text: '' });
 
-  const questions = lessonsForTrack(trackId)
-    .map((l) => LESSONS.find((x) => x.id === l.id))
-    .filter((l) => l?.check);
+  const questions = useMemo(() => bankQuestionsForTrack(trackId), [trackId]);
 
   const checksById = useMemo(
-    () => Object.fromEntries(questions.map((q) => [q.id, shuffledCheck(q.id, q.check)])),
+    () =>
+      Object.fromEntries(
+        questions.map((q) => [
+          q.id,
+          shuffledCheck(q.id, {
+            question: q.question,
+            choices: q.choices,
+            answer: q.answer,
+            explain: q.explain,
+          }),
+        ]),
+      ),
     [questions],
   );
 
@@ -58,7 +68,7 @@ export default function AssessmentsMode({ lang, scores, onSaveScore, onOpenLesso
     <div className="mode-page">
       <ToolPageHeader title={C.title[lang]} subtitle={C.sub[lang]} />
       <div className="project-picker">
-        {TRACKS.filter((t) => lessonsForTrack(t.id).length > 0).map((t) => (
+        {TRACKS.filter((t) => bankQuestionsForTrack(t.id).length > 0).map((t) => (
           <button
             key={t.id}
             type="button"
@@ -84,8 +94,8 @@ export default function AssessmentsMode({ lang, scores, onSaveScore, onOpenLesso
               const display = checksById[q.id];
               return (
                 <article key={q.id} className="assessment-q">
-                  <h4>{q.title[lang]}</h4>
-                  <p>{q.check.question[lang]}</p>
+                  <h4>{q.id}</h4>
+                  <p>{q.question[lang]}</p>
                   <div className="choices">
                     {display.choices.map((c, idx) => (
                       <button
@@ -127,8 +137,8 @@ export default function AssessmentsMode({ lang, scores, onSaveScore, onOpenLesso
                     const correctIdx = display.answer;
                     return (
                       <li key={q.id} className="assessment-missed-item">
-                        <strong>{q.title[lang]}</strong>
-                        <p>{q.check.question[lang]}</p>
+                        <strong>{q.id}</strong>
+                        <p>{q.question[lang]}</p>
                         {picked !== undefined ? (
                           <p className="dim-line">
                             {lang === 'en' ? 'Your answer:' : 'Tu respuesta:'}{' '}
@@ -139,7 +149,11 @@ export default function AssessmentsMode({ lang, scores, onSaveScore, onOpenLesso
                           {lang === 'en' ? 'Correct:' : 'Correcta:'}{' '}
                           <span className="assessment-right">{display.choices[correctIdx]?.[lang]}</span>
                         </p>
-                        <button type="button" className="btn linkish" onClick={() => onOpenLesson(q.id, trackId)}>
+                        <button
+                          type="button"
+                          className="btn linkish"
+                          onClick={() => onOpenLesson(q.lessonId || q.id, trackId)}
+                        >
                           {lang === 'en' ? 'Open lesson' : 'Abrir lección'}
                         </button>
                       </li>

@@ -30,6 +30,24 @@ export const TRACK12 = [
       { part: 'user@host', meaning: { en: 'account and machine', es: 'cuenta y máquina' } },
     ],
     example: 'ssh justi@192.168.1.50',
+    reference: [
+      {
+        name: 'ssh',
+        example: 'ssh justi@192.168.1.50',
+        purpose: {
+          en: 'SSH lets you run a terminal session on another machine over an encrypted channel.',
+          es: 'SSH te deja correr una sesión de terminal en otra máquina por un canal cifrado.',
+        },
+        syntax: {
+          en: 'ssh [options] [arguments]',
+          es: 'ssh [opciones] [argumentos]',
+        },
+        flags: {
+          en: 'See lesson breakdown and practice accepts.',
+          es: 'Mira el desglose de la lección y los accepts de práctica.',
+        },
+      },
+    ],
     expectedOutput: '(simulated) welcome to remote host',
     mistakes: [{ en: 'Using telnet habits on the public internet.', es: 'Usar hábitos de telnet en internet pública.' }],
     practice: {
@@ -78,6 +96,24 @@ export const TRACK12 = [
       { part: '-t ed25519', meaning: { en: 'modern key type', es: 'tipo de clave moderno' } },
     ],
     example: 'ssh-keygen -t ed25519 -C "justi@justinlenovo"',
+    reference: [
+      {
+        name: 'ssh-keygen',
+        example: 'ssh-keygen -t ed25519 -C "justi@justinlenovo"',
+        purpose: {
+          en: 'ssh-keygen creates a key pair. You keep the private key secret and place the public key on servers you trust.',
+          es: 'ssh-keygen crea un par de claves. Guardas la privada en secreto y pones la pública en servidores de confianza.',
+        },
+        syntax: {
+          en: 'ssh-keygen [options] [arguments]',
+          es: 'ssh-keygen [opciones] [argumentos]',
+        },
+        flags: {
+          en: 'See lesson breakdown and practice accepts.',
+          es: 'Mira el desglose de la lección y los accepts de práctica.',
+        },
+      },
+    ],
     expectedOutput: '(simulated) key pair written to ~/.ssh/',
     mistakes: [{ en: 'Emailing or chat-pasting your private key.', es: 'Enviar por correo o pegar en chat la clave privada.' }],
     practice: {
@@ -129,6 +165,24 @@ export const TRACK12 = [
       { part: 'HostName', meaning: { en: 'real DNS/IP', es: 'DNS/IP real' } },
     ],
     example: 'ssh lab',
+    reference: [
+      {
+        name: 'ssh',
+        example: 'ssh lab',
+        purpose: {
+          en: 'A config file stores Host shortcuts: hostname, user, port, identity file — so you type ssh lab instead of a long line.',
+          es: 'Un archivo config guarda atajos Host: hostname, user, puerto, identity — escribes ssh lab en vez de una línea larga.',
+        },
+        syntax: {
+          en: 'ssh [options] [arguments]',
+          es: 'ssh [opciones] [argumentos]',
+        },
+        flags: {
+          en: 'See lesson breakdown and practice accepts.',
+          es: 'Mira el desglose de la lección y los accepts de práctica.',
+        },
+      },
+    ],
     expectedOutput: '(simulated) connected using ~/.ssh/config Host lab',
     mistakes: [{ en: 'World-readable private keys or config with secrets in chat logs.', es: 'Claves privadas legibles por todos o config con secretos en chats.' }],
     practice: {
@@ -177,6 +231,24 @@ export const TRACK12 = [
       { part: 'justi@host:~/note.txt', meaning: { en: 'remote destination', es: 'destino remoto' } },
     ],
     example: 'scp note.txt justi@192.168.1.50:~/note.txt',
+    reference: [
+      {
+        name: 'scp',
+        example: 'scp note.txt justi@192.168.1.50:~/note.txt',
+        purpose: {
+          en: 'scp copies files over SSH. Same trust model as ssh — keys and known hosts matter.',
+          es: 'scp copia archivos por SSH. Mismo modelo de confianza — importan claves y known hosts.',
+        },
+        syntax: {
+          en: 'scp [options] [arguments]',
+          es: 'scp [opciones] [argumentos]',
+        },
+        flags: {
+          en: 'See lesson breakdown and practice accepts.',
+          es: 'Mira el desglose de la lección y los accepts de práctica.',
+        },
+      },
+    ],
     expectedOutput: '(simulated) note.txt 100%',
     mistakes: [{ en: 'scping secrets into shared directories without checking permissions.', es: 'hacer scp de secretos a directorios compartidos sin mirar permisos.' }],
     practice: {
@@ -227,6 +299,24 @@ export const TRACK12 = [
       { part: 'exit', meaning: { en: 'leave the current shell session', es: 'salir de la sesión de shell actual' } },
     ],
     example: 'exit',
+    reference: [
+      {
+        name: 'exit',
+        example: 'exit',
+        purpose: {
+          en: 'exit (or logout) ends the remote shell. Do not leave admin sessions idle on shared machines.',
+          es: 'exit (o logout) termina el shell remoto. No dejes sesiones admin idle en máquinas compartidas.',
+        },
+        syntax: {
+          en: 'exit [options] [arguments]',
+          es: 'exit [opciones] [argumentos]',
+        },
+        flags: {
+          en: 'See lesson breakdown and practice accepts.',
+          es: 'Mira el desglose de la lección y los accepts de práctica.',
+        },
+      },
+    ],
     expectedOutput: 'Connection to 192.168.1.50 closed.',
     mistakes: [{ en: 'Killing the window mid-command on a shared bastion habitually.', es: 'Matar la ventana a mitad de comando en un bastion compartido por hábito.' }],
     practice: {
@@ -245,4 +335,206 @@ export const TRACK12 = [
       answer: 1,
     },
   },
+  {
+  "id": "t12-sftp",
+  "track": 12,
+  "icon": "06",
+  "minutes": 10,
+  "xp": 50,
+  "title": {
+    "en": "SFTP interactive transfers",
+    "es": "Transferencias interactivas SFTP"
+  },
+  "subtitle": {
+    "en": "sftp session",
+    "es": "sesión sftp"
+  },
+  "what": {
+    "en": "sftp is an interactive file transfer shell over SSH — ls, get, put without retyping passwords.",
+    "es": "sftp es un shell interactivo de transferencia por SSH — ls, get, put sin reescribir contraseñas."
+  },
+  "why": {
+    "en": "When you browse remote folders, SFTP beats one-off scp guesses.",
+    "es": "Cuando exploras carpetas remotas, SFTP supera adivinar scp una vez."
+  },
+  "where": {
+    "en": "sftp user@host from OpenSSH clients.",
+    "es": "sftp user@host desde clientes OpenSSH."
+  },
+  "platforms": {
+    "windows": {
+      "en": "sftp justi@192.168.1.50",
+      "es": "sftp justi@192.168.1.50"
+    },
+    "linux": {
+      "en": "sftp justi@192.168.1.50",
+      "es": "sftp justi@192.168.1.50"
+    },
+    "termux": {
+      "en": "sftp justi@host",
+      "es": "sftp justi@host"
+    }
+  },
+  "breakdown": [
+    {
+      "part": "get",
+      "meaning": {
+        "en": "download remote file",
+        "es": "descargar archivo remoto"
+      }
+    },
+    {
+      "part": "put",
+      "meaning": {
+        "en": "upload local file",
+        "es": "subir archivo local"
+      }
+    }
+  ],
+  "example": "sftp justi@192.168.1.50",
+  "expectedOutput": "Connected to 192.168.1.50.\nsftp>",
+  "mistakes": [
+    {
+      "en": "put into the wrong remote directory without pwd first",
+      "es": "put en directorio remoto equivocado sin pwd antes"
+    }
+  ],
+  "practice": {
+    "prompt": {
+      "en": "Open SFTP to the lab host.",
+      "es": "Abre SFTP al host lab."
+    },
+    "accept": [
+      "sftp justi@192.168.1.50",
+      "sftp justi@host"
+    ],
+    "output": "Connected to 192.168.1.50.\nsftp>",
+    "hint": {
+      "en": "sftp justi@192.168.1.50",
+      "es": "sftp justi@192.168.1.50"
+    }
+  },
+  "check": {
+    "question": {
+      "en": "SFTP differs from plain FTP because…",
+      "es": "SFTP difiere de FTP simple porque…"
+    },
+    "choices": [
+      {
+        "en": "It only works on floppy disks",
+        "es": "Solo funciona en disquetes"
+      },
+      {
+        "en": "It rides inside SSH encryption",
+        "es": "Viaja dentro del cifrado SSH"
+      },
+      {
+        "en": "It disables passwords globally",
+        "es": "Desactiva contraseñas globalmente"
+      }
+    ],
+    "answer": 1
+  }
+},
+{
+  "id": "t12-forward",
+  "track": 12,
+  "icon": "07",
+  "minutes": 11,
+  "xp": 55,
+  "title": {
+    "en": "SSH local port forwarding",
+    "es": "Reenvío local de puertos SSH"
+  },
+  "subtitle": {
+    "en": "ssh -L",
+    "es": "ssh -L"
+  },
+  "what": {
+    "en": "ssh -L localPort:targetHost:targetPort user@bastion forwards a port through a jump host securely.",
+    "es": "ssh -L puertoLocal:hostDestino:puertoDestino user@bastion reenvía un puerto por un salto con seguridad."
+  },
+  "why": {
+    "en": "Databases and admin UIs behind firewalls become reachable without VPN drama.",
+    "es": "Bases y UIs admin detrás de firewalls quedan alcanzables sin drama de VPN."
+  },
+  "where": {
+    "en": "OpenSSH -L / -R forwarding.",
+    "es": "Reenvío -L / -R de OpenSSH."
+  },
+  "platforms": {
+    "windows": {
+      "en": "ssh -L 5432:db.internal:5432 justi@bastion",
+      "es": "ssh -L 5432:db.internal:5432 justi@bastion"
+    },
+    "linux": {
+      "en": "ssh -L 8080:localhost:80 justi@server",
+      "es": "ssh -L 8080:localhost:80 justi@server"
+    },
+    "termux": {
+      "en": "ssh -L 8080:localhost:80 justi@server",
+      "es": "ssh -L 8080:localhost:80 justi@server"
+    }
+  },
+  "breakdown": [
+    {
+      "part": "-L",
+      "meaning": {
+        "en": "local forward bind",
+        "es": "enlace de reenvío local"
+      }
+    },
+    {
+      "part": "bastion",
+      "meaning": {
+        "en": "jump host you SSH into first",
+        "es": "host salto al que entras primero"
+      }
+    }
+  ],
+  "example": "ssh -L 8080:localhost:80 justi@server",
+  "expectedOutput": "(simulated) port 8080 forwarded",
+  "mistakes": [
+    {
+      "en": "Leaving forwards open on shared laptops after debugging",
+      "es": "Dejar forwards abiertos en portátiles compartidos tras depurar"
+    }
+  ],
+  "practice": {
+    "prompt": {
+      "en": "Forward local 8080 to remote port 80 (ssh -L, lab).",
+      "es": "Reenvía 8080 local al puerto 80 remoto (ssh -L, lab)."
+    },
+    "accept": [
+      "ssh -L 8080:localhost:80 justi@server",
+      "ssh -L 8080:127.0.0.1:80 justi@server"
+    ],
+    "output": "(simulated) port 8080 forwarded",
+    "hint": {
+      "en": "ssh -L 8080:localhost:80 justi@server",
+      "es": "ssh -L 8080:localhost:80 justi@server"
+    }
+  },
+  "check": {
+    "question": {
+      "en": "ssh -L creates…",
+      "es": "ssh -L crea…"
+    },
+    "choices": [
+      {
+        "en": "A new Linux kernel",
+        "es": "Un kernel Linux nuevo"
+      },
+      {
+        "en": "A local port tunnel through SSH",
+        "es": "Un túnel de puerto local por SSH"
+      },
+      {
+        "en": "A desktop wallpaper",
+        "es": "Un fondo de escritorio"
+      }
+    ],
+    "answer": 1
+  }
+}
 ];

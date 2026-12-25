@@ -30,6 +30,24 @@ export const TRACK14 = [
       { part: '/usr/bin/env bash', meaning: { en: 'find bash on PATH', es: 'encontrar bash en PATH' } },
     ],
     example: 'head -n 1 hello.sh',
+    reference: [
+      {
+        name: 'head',
+        example: 'head -n 1 hello.sh',
+        purpose: {
+          en: 'A script is a file of commands. The shebang line tells the OS which interpreter should run it.',
+          es: 'Un script es un archivo de comandos. La línea shebang dice al SO qué intérprete debe ejecutarlo.',
+        },
+        syntax: {
+          en: 'head [options] [arguments]',
+          es: 'head [opciones] [argumentos]',
+        },
+        flags: {
+          en: 'See lesson breakdown and practice accepts.',
+          es: 'Mira el desglose de la lección y los accepts de práctica.',
+        },
+      },
+    ],
     expectedOutput: '#!/usr/bin/env bash',
     mistakes: [{ en: 'Windows line endings breaking shebang on Linux.', es: 'Fines de línea Windows rompiendo shebang en Linux.' }],
     practice: {
@@ -78,6 +96,24 @@ export const TRACK14 = [
       { part: './hello.sh', meaning: { en: 'run script from this folder', es: 'ejecutar script desde esta carpeta' } },
     ],
     example: 'chmod +x hello.sh',
+    reference: [
+      {
+        name: 'chmod',
+        example: 'chmod +x hello.sh',
+        purpose: {
+          en: 'Unix needs execute permission to run ./script.sh directly.',
+          es: 'Unix necesita permiso de ejecución para correr ./script.sh directo.',
+        },
+        syntax: {
+          en: 'chmod [options] [arguments]',
+          es: 'chmod [opciones] [argumentos]',
+        },
+        flags: {
+          en: 'See lesson breakdown and practice accepts.',
+          es: 'Mira el desglose de la lección y los accepts de práctica.',
+        },
+      },
+    ],
     expectedOutput: '(no output on success)',
     mistakes: [{ en: 'chmod 777 on scripts “just in case.”', es: 'chmod 777 en scripts “por si acaso.”' }],
     practice: {
@@ -126,6 +162,24 @@ export const TRACK14 = [
       { part: '"$NAME"', meaning: { en: 'expand safely', es: 'expandir con seguridad' } },
     ],
     example: 'NAME=justi; echo "$NAME"',
+    reference: [
+      {
+        name: 'NAME=justi;',
+        example: 'NAME=justi; echo "$NAME"',
+        purpose: {
+          en: 'Variables store values you reuse. Quote expansions to survive spaces.',
+          es: 'Las variables guardan valores que reutilizas. Pon comillas en expansiones para sobrevivir espacios.',
+        },
+        syntax: {
+          en: 'NAME=justi; [options] [arguments]',
+          es: 'NAME=justi; [opciones] [argumentos]',
+        },
+        flags: {
+          en: 'See lesson breakdown and practice accepts.',
+          es: 'Mira el desglose de la lección y los accepts de práctica.',
+        },
+      },
+    ],
     expectedOutput: 'justi',
     mistakes: [{ en: 'spaces around = in bash assignments.', es: 'espacios alrededor de = en asignaciones bash.' }],
     practice: {
@@ -178,6 +232,24 @@ export const TRACK14 = [
       { part: 'then / fi', meaning: { en: 'branch body delimiters', es: 'delimitadores del cuerpo de la rama' } },
     ],
     example: 'if [ -f note.txt ]; then echo yes; fi',
+    reference: [
+      {
+        name: 'if',
+        example: 'if [ -f note.txt ]; then echo yes; fi',
+        purpose: {
+          en: 'if/then branches let scripts react — file exists, command succeeded, string matches.',
+          es: 'if/then deja reaccionar — existe archivo, comando ok, cadena coincide.',
+        },
+        syntax: {
+          en: 'if [options] [arguments]',
+          es: 'if [opciones] [argumentos]',
+        },
+        flags: {
+          en: 'See lesson breakdown and practice accepts.',
+          es: 'Mira el desglose de la lección y los accepts de práctica.',
+        },
+      },
+    ],
     expectedOutput: 'yes',
     mistakes: [{ en: 'Forgetting spaces inside [ ].', es: 'Olvidar espacios dentro de [ ].' }],
     practice: {
@@ -230,6 +302,24 @@ export const TRACK14 = [
       { part: 'do ... done', meaning: { en: 'loop body', es: 'cuerpo del bucle' } },
     ],
     example: 'for f in *.txt; do echo "$f"; done',
+    reference: [
+      {
+        name: 'for',
+        example: 'for f in *.txt; do echo "$f"; done',
+        purpose: {
+          en: 'Loops repeat work across files or lists — rename batches, check many paths, build reports.',
+          es: 'Los bucles repiten trabajo sobre archivos o listas — renombrar lotes, revisar rutas, armar informes.',
+        },
+        syntax: {
+          en: 'for [options] [arguments]',
+          es: 'for [opciones] [argumentos]',
+        },
+        flags: {
+          en: 'See lesson breakdown and practice accepts.',
+          es: 'Mira el desglose de la lección y los accepts de práctica.',
+        },
+      },
+    ],
     expectedOutput: 'a.txt\nb.txt',
     mistakes: [{ en: 'Unquoted "$f" when names have spaces.', es: '"$f" sin comillas cuando hay espacios.' }],
     practice: {

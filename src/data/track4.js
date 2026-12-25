@@ -40,6 +40,24 @@ export const TRACK4 = [
       { part: '-name "*.log"', meaning: { en: 'match names ending in .log', es: 'coincidir nombres que terminan en .log' } },
     ],
     example: 'find . -name "*.log"',
+    reference: [
+      {
+        name: 'find',
+        example: 'find . -name "*.log"',
+        purpose: {
+          en: 'When you know (or almost know) a file name, search tools walk folders for you instead of clicking forever.',
+          es: 'Cuando conoces (o casi) un nombre de archivo, las herramientas de búsqueda recorren carpetas por ti en vez de hacer clic sin fin.',
+        },
+        syntax: {
+          en: 'find [options] [arguments]',
+          es: 'find [opciones] [argumentos]',
+        },
+        flags: {
+          en: 'See lesson breakdown and practice accepts.',
+          es: 'Mira el desglose de la lección y los accepts de práctica.',
+        },
+      },
+    ],
     expectedOutput: './logs/app.log\n./tmp/debug.log',
     mistakes: [
       {
@@ -121,6 +139,24 @@ export const TRACK4 = [
       { part: '.', meaning: { en: 'start here', es: 'empezar aquí' } },
     ],
     example: 'grep -R "error" .',
+    reference: [
+      {
+        name: 'grep',
+        example: 'grep -R "error" .',
+        purpose: {
+          en: 'Filename search finds the file. Content search finds the line — error text, a setting, a TODO.',
+          es: 'Buscar por nombre encuentra el archivo. Buscar contenido encuentra la línea — texto de error, un ajuste, un TODO.',
+        },
+        syntax: {
+          en: 'grep [options] [arguments]',
+          es: 'grep [opciones] [argumentos]',
+        },
+        flags: {
+          en: 'See lesson breakdown and practice accepts.',
+          es: 'Mira el desglose de la lección y los accepts de práctica.',
+        },
+      },
+    ],
     expectedOutput: './app.log: connection error at line 42',
     mistakes: [
       {
@@ -200,6 +236,24 @@ export const TRACK4 = [
       { part: 'sort', meaning: { en: 'second command sorts the lines', es: 'el segundo comando ordena las líneas' } },
     ],
     example: 'ls | sort',
+    reference: [
+      {
+        name: 'ls',
+        example: 'ls | sort',
+        purpose: {
+          en: 'The | mark sends the output of one command into the input of the next — a factory line for text.',
+          es: 'La marca | envía la salida de un comando a la entrada del siguiente — una línea de fábrica para texto.',
+        },
+        syntax: {
+          en: 'ls [options] [arguments]',
+          es: 'ls [opciones] [argumentos]',
+        },
+        flags: {
+          en: 'See lesson breakdown and practice accepts.',
+          es: 'Mira el desglose de la lección y los accepts de práctica.',
+        },
+      },
+    ],
     expectedOutput: 'Documents\nDownloads\nProjects',
     mistakes: [
       {
@@ -273,6 +327,24 @@ export const TRACK4 = [
       { part: 'app.log', meaning: { en: 'which file', es: 'qué archivo' } },
     ],
     example: 'tail -n 20 app.log',
+    reference: [
+      {
+        name: 'tail',
+        example: 'tail -n 20 app.log',
+        purpose: {
+          en: 'Logs are long. head shows the beginning; tail shows the newest lines at the end.',
+          es: 'Los logs son largos. head muestra el inicio; tail muestra las líneas más nuevas al final.',
+        },
+        syntax: {
+          en: 'tail [options] [arguments]',
+          es: 'tail [opciones] [argumentos]',
+        },
+        flags: {
+          en: 'See lesson breakdown and practice accepts.',
+          es: 'Mira el desglose de la lección y los accepts de práctica.',
+        },
+      },
+    ],
     expectedOutput: '(last 20 lines of app.log)',
     mistakes: [
       {
@@ -346,6 +418,24 @@ export const TRACK4 = [
       { part: 'uniq', meaning: { en: 'drop consecutive duplicates', es: 'quitar duplicados consecutivos' } },
     ],
     example: 'sort names.txt | uniq',
+    reference: [
+      {
+        name: 'sort',
+        example: 'sort names.txt | uniq',
+        purpose: {
+          en: 'sort orders lines. uniq drops neighbor duplicates — usually after sort so duplicates sit together.',
+          es: 'sort ordena líneas. uniq quita duplicados vecinos — normalmente después de sort para que los duplicados queden juntos.',
+        },
+        syntax: {
+          en: 'sort [options] [arguments]',
+          es: 'sort [opciones] [argumentos]',
+        },
+        flags: {
+          en: 'See lesson breakdown and practice accepts.',
+          es: 'Mira el desglose de la lección y los accepts de práctica.',
+        },
+      },
+    ],
     expectedOutput: 'alex\njusti\nsam',
     mistakes: [
       {
@@ -418,6 +508,24 @@ export const TRACK4 = [
       { part: 'app.log', meaning: { en: 'target file', es: 'archivo objetivo' } },
     ],
     example: 'wc -l app.log',
+    reference: [
+      {
+        name: 'wc',
+        example: 'wc -l app.log',
+        purpose: {
+          en: 'wc answers “how many?” — lines, words, or bytes — for files or piped text.',
+          es: 'wc responde “¿cuántos?” — líneas, palabras o bytes — de archivos o texto por pipe.',
+        },
+        syntax: {
+          en: 'wc [options] [arguments]',
+          es: 'wc [opciones] [argumentos]',
+        },
+        flags: {
+          en: 'See lesson breakdown and practice accepts.',
+          es: 'Mira el desglose de la lección y los accepts de práctica.',
+        },
+      },
+    ],
     expectedOutput: '128 app.log',
     mistakes: [
       {

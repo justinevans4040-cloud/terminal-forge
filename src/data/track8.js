@@ -30,6 +30,24 @@ export const TRACK8 = [
       { part: '/home', meaning: { en: 'user home folders', es: 'carpetas home de usuarios' } },
     ],
     example: 'ls /',
+    reference: [
+      {
+        name: 'ls',
+        example: 'ls /',
+        purpose: {
+          en: 'Linux starts at / (root). Common folders: /home (people), /etc (config), /var (logs/data), /tmp (temporary).',
+          es: 'Linux empieza en / (raíz). Carpetas comunes: /home (personas), /etc (config), /var (logs/datos), /tmp (temporal).',
+        },
+        syntax: {
+          en: 'ls [options] [arguments]',
+          es: 'ls [opciones] [argumentos]',
+        },
+        flags: {
+          en: 'See lesson breakdown and practice accepts.',
+          es: 'Mira el desglose de la lección y los accepts de práctica.',
+        },
+      },
+    ],
     expectedOutput: 'bin  etc  home  tmp  usr  var',
     mistakes: [{ en: 'Treating /tmp as permanent storage.', es: 'Tratar /tmp como almacenamiento permanente.' }],
     practice: {
@@ -78,6 +96,24 @@ export const TRACK8 = [
       { part: 'id', meaning: { en: 'print uid/gid details', es: 'imprimir detalles uid/gid' } },
     ],
     example: 'id',
+    reference: [
+      {
+        name: 'id',
+        example: 'id',
+        purpose: {
+          en: 'whoami prints your username. id shows user and group numbers — useful before sudo or file ownership work.',
+          es: 'whoami imprime tu usuario. id muestra números de usuario y grupo — útil antes de sudo o propiedad de archivos.',
+        },
+        syntax: {
+          en: 'id [options] [arguments]',
+          es: 'id [opciones] [argumentos]',
+        },
+        flags: {
+          en: 'See lesson breakdown and practice accepts.',
+          es: 'Mira el desglose de la lección y los accepts de práctica.',
+        },
+      },
+    ],
     expectedOutput: 'uid=1000(justi) gid=1000(justi) groups=1000(justi)',
     mistakes: [{ en: 'Ignoring that root is a different identity with more power.', es: 'Ignorar que root es otra identidad con más poder.' }],
     practice: {
@@ -126,6 +162,24 @@ export const TRACK8 = [
       { part: 'PID', meaning: { en: 'process id number', es: 'número de id de proceso' } },
     ],
     example: 'ps aux',
+    reference: [
+      {
+        name: 'ps',
+        example: 'ps aux',
+        purpose: {
+          en: 'ps lists processes. top/htop watch them live. PIDs identify each running program.',
+          es: 'ps lista procesos. top/htop los miran en vivo. Los PID identifican cada programa en ejecución.',
+        },
+        syntax: {
+          en: 'ps [options] [arguments]',
+          es: 'ps [opciones] [argumentos]',
+        },
+        flags: {
+          en: 'See lesson breakdown and practice accepts.',
+          es: 'Mira el desglose de la lección y los accepts de práctica.',
+        },
+      },
+    ],
     expectedOutput: 'USER PID %CPU %MEM COMMAND\njusti 1204 0.1 0.4 bash',
     mistakes: [{ en: 'Killing random PIDs without reading the command name.', es: 'Matar PIDs al azar sin leer el nombre del comando.' }],
     practice: {
@@ -178,6 +232,24 @@ export const TRACK8 = [
       { part: 'free -h', meaning: { en: 'memory summary', es: 'resumen de memoria' } },
     ],
     example: 'df -h',
+    reference: [
+      {
+        name: 'df',
+        example: 'df -h',
+        purpose: {
+          en: 'df shows disk space. free shows memory. -h makes sizes human-readable.',
+          es: 'df muestra espacio en disco. free muestra memoria. -h hace tamaños legibles.',
+        },
+        syntax: {
+          en: 'df [options] [arguments]',
+          es: 'df [opciones] [argumentos]',
+        },
+        flags: {
+          en: 'See lesson breakdown and practice accepts.',
+          es: 'Mira el desglose de la lección y los accepts de práctica.',
+        },
+      },
+    ],
     expectedOutput: 'Filesystem Size Used Avail Use% Mounted on\n/dev/sda1 100G 42G 53G 45% /',
     mistakes: [{ en: 'Ignoring inode exhaustion when df looks fine.', es: 'Ignorar inodos agotados cuando df se ve bien.' }],
     practice: {
@@ -230,6 +302,24 @@ export const TRACK8 = [
       { part: '-n 20', meaning: { en: 'last 20 lines', es: 'últimas 20 líneas' } },
     ],
     example: 'journalctl -n 20 --no-pager',
+    reference: [
+      {
+        name: 'journalctl',
+        example: 'journalctl -n 20 --no-pager',
+        purpose: {
+          en: 'Logs record what happened. On systemd systems journalctl reads the journal; classic files often live under /var/log.',
+          es: 'Los logs registran qué pasó. En sistemas systemd journalctl lee el diario; archivos clásicos suelen vivir bajo /var/log.',
+        },
+        syntax: {
+          en: 'journalctl [options] [arguments]',
+          es: 'journalctl [opciones] [argumentos]',
+        },
+        flags: {
+          en: 'See lesson breakdown and practice accepts.',
+          es: 'Mira el desglose de la lección y los accepts de práctica.',
+        },
+      },
+    ],
     expectedOutput: '(simulated) last 20 journal lines',
     mistakes: [{ en: 'sudo-tailing huge logs into the terminal without a limit.', es: 'hacer sudo-tail de logs enormes sin límite.' }],
     practice: {

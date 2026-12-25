@@ -186,6 +186,48 @@ function runSimple(session, tokens, lang, io) {
   if (cmd === 'git') {
     return runGit(session, args, lang, io);
   }
+  if (cmd === 'chmod') {
+    const modeArg = args.find((a) => /^[0-7]{3,4}$/.test(a) || /^[ugoa+\-=,rwxXst]+$/.test(a));
+    const paths = args.filter((a) => a !== modeArg);
+    if (!modeArg || !paths.length) {
+      io.stderr += msg(lang, 'chmod: missing operand\n', 'chmod: falta operando\n');
+      return 1;
+    }
+    for (const p of paths) {
+      const abs = resolvePath(session.cwd, expandVars(p, session.env, session.home), session.home);
+      const node = getNode(session.root, abs);
+      if (!node || !isFile(node)) {
+        io.stderr += msg(lang, `chmod: ${p}: No such file\n`, `chmod: ${p}: No existe\n`);
+        return 1;
+      }
+      if (/^644$/.test(modeArg) || modeArg.includes('u+rw') || modeArg === 'u+r' || modeArg === 'ugo+r') {
+        node.mode = '644';
+      } else if (/^[0-7]{3,4}$/.test(modeArg) && modeArg !== '000') {
+        node.mode = modeArg;
+      } else if (/\+r/.test(modeArg)) {
+        node.mode = '644';
+      }
+    }
+    return 0;
+  }
+  if (cmd === 'which' || (cmd === 'command' && args[0] === '-v')) {
+    const name = cmd === 'command' ? args[1] : args[0];
+    if (!name) {
+      io.stderr += msg(lang, 'which: missing argument\n', 'which: falta argumento\n');
+      return 1;
+    }
+    const pathKey = session.env.PATH || '/usr/bin:/bin';
+    for (const dir of pathKey.split(':').filter(Boolean)) {
+      const base = dir.startsWith('~') ? joinPath(session.home, dir.slice(1)) : dir;
+      const abs = joinPath(base, name);
+      const node = getNode(session.root, abs);
+      if (node && isFile(node)) {
+        io.stdout += `${abs}\n`;
+        return 0;
+      }
+    }
+    return 1;
+  }
   if (cmd === 'help' || cmd === '?') {
     io.stdout += msg(
       lang,
@@ -293,6 +335,10 @@ function cmdCat(session, args, lang, io) {
     }
     if (isDir(node)) {
       io.stderr += msg(lang, `cat: ${p}: Is a directory\n`, `cat: ${p}: Es un directorio\n`);
+      return 1;
+    }
+    if (node.mode === '000') {
+      io.stderr += msg(lang, `cat: ${p}: Permission denied\n`, `cat: ${p}: Permiso denegado\n`);
       return 1;
     }
     io.stdout += node.content + (node.content.endsWith('\n') ? '' : '\n');

@@ -1,4 +1,4 @@
-import { file } from '../../lab/fsTree.js';
+import { file, getNode, isFile } from '../../lab/fsTree.js';
 
 const CONFIG_OK = `DB_HOST=127.0.0.1\nDB_NAME=alpha\nDB_USER=justi\n`;
 
@@ -122,4 +122,361 @@ Encuentra error.log en esta máquina, muévelo de vuelta a ~/app/logs/error.log 
   },
 };
 
-export const TROUBLESHOOT_MISSIONS = [WRONG_CWD, LOG_ROTATION];
+export const DISK_FULL = {
+  id: 'disk-full',
+  home: '/home/justi',
+  startCwd: '/home/justi/var/log',
+  targetName: 'crash-dump.log',
+  targetLostPath: '/home/justi/var/log/crash-dump.log',
+  targetRestoredPath: '/home/justi/var/log/crash-dump.log',
+  contentMustInclude: 'DISK',
+  skillsFromTracks: [3],
+  title: { en: 'Disk full alert', es: 'Alerta de disco lleno' },
+  stakes: {
+    en: 'Deploys fail with “no space left”. A runaway crash-dump.log ate the volume — delete or truncate it.',
+    es: 'Los despliegues fallan con “sin espacio”. crash-dump.log se comió el volumen — bórralo o vacíalo.',
+  },
+  briefing: {
+    en: `You are in ~/var/log. Monitoring blames crash-dump.log.
+
+Remove crash-dump.log (or empty it with redirect) so the service can write again.
+Win = the file is gone or empty after you act.`,
+    es: `Estás en ~/var/log. El monitoreo culpa a crash-dump.log.
+
+Quita crash-dump.log (o vacíalo con redirección) para que el servicio pueda escribir otra vez.
+Ganas = el archivo desaparece o queda vacío tras tu acción.`,
+  },
+  success: {
+    en: 'Space reclaimed. Logs belong on rotation — but first you unblocked the machine.',
+    es: 'Espacio recuperado. Los logs deben rotar — pero primero desbloqueaste la máquina.',
+  },
+  objectives: [
+    { id: 'orient', flag: 'oriented', en: 'ls and confirm crash-dump.log size', es: 'ls y confirma el tamaño de crash-dump.log' },
+    { id: 'locate', flag: 'located', en: 'Identify crash-dump.log in logs/', es: 'Identifica crash-dump.log en logs/' },
+    { id: 'restore', flag: 'restored', en: 'rm or truncate crash-dump.log', es: 'rm o vacía crash-dump.log' },
+    { id: 'verify', flag: 'verified', en: 'ls shows it gone or empty', es: 'ls muestra que ya no está o está vacío' },
+  ],
+  hints: [
+    { en: 'ls -l shows huge crash-dump.log', es: 'ls -l muestra crash-dump.log enorme' },
+    { en: 'rm crash-dump.log', es: 'rm crash-dump.log' },
+    { en: 'Alternate: > crash-dump.log to truncate', es: 'Alternativa: > crash-dump.log para vaciar' },
+  ],
+  customWin(session) {
+    const path = '/home/justi/var/log/crash-dump.log';
+    const hit = getNode(session.root, path);
+    if (!hit) return true;
+    return isFile(hit) && String(hit.content || '').length < 8;
+  },
+  buildTree() {
+    const huge = `${'DISK\n'.repeat(400)}`;
+    return {
+      home: {
+        justi: {
+          var: {
+            log: {
+              'crash-dump.log': file(huge, 'Aug 7 09:00'),
+              'app.log': file('ok\n', 'Aug 7 08:00'),
+            },
+          },
+        },
+      },
+    };
+  },
+};
+
+export const PERMISSION_DENIED = {
+  id: 'permission-denied',
+  home: '/home/justi',
+  startCwd: '/home/justi/deploy',
+  targetName: 'release.env',
+  targetLostPath: '/home/justi/deploy/release.env',
+  targetRestoredPath: '/home/justi/deploy/release.env',
+  contentMustInclude: 'RELEASE_OK',
+  skillsFromTracks: [5],
+  title: { en: 'Permission denied on deploy', es: 'Permiso denegado en deploy' },
+  stakes: {
+    en: 'CI passed but the box cannot read release.env — permissions were tightened overnight.',
+    es: 'CI pasó pero la caja no puede leer release.env — apretaron permisos anoche.',
+  },
+  briefing: {
+    en: `In ~/deploy, cat release.env fails with Permission denied.
+
+Fix permissions (chmod 644 release.env) and prove you can read RELEASE_OK inside it.`,
+    es: `En ~/deploy, cat release.env falla con Permiso denegado.
+
+Arregla permisos (chmod 644 release.env) y demuestra que puedes leer RELEASE_OK dentro.`,
+  },
+  success: {
+    en: 'Readable again. chmod is surgery — you used a precise mode, not 777.',
+    es: 'Legible otra vez. chmod es cirugía — usaste un modo preciso, no 777.',
+  },
+  objectives: [
+    { id: 'orient', flag: 'oriented', en: 'ls -l and try cat release.env', es: 'ls -l e intenta cat release.env' },
+    { id: 'locate', flag: 'located', en: 'Confirm release.env exists', es: 'Confirma que release.env existe' },
+    { id: 'restore', flag: 'restored', en: 'chmod 644 release.env', es: 'chmod 644 release.env' },
+    { id: 'verify', flag: 'verified', en: 'cat release.env succeeds', es: 'cat release.env funciona' },
+  ],
+  hints: [
+    { en: 'cat release.env shows permission denied', es: 'cat release.env muestra permiso denegado' },
+    { en: 'chmod 644 release.env', es: 'chmod 644 release.env' },
+    { en: 'cat release.env again', es: 'cat release.env otra vez' },
+  ],
+  customWin(session) {
+    const hist = session._shell?.history || [];
+    const chmoded = hist.some((l) => /chmod\s+644\s+release\.env/.test(String(l).trim()));
+    if (!chmoded) return false;
+    const node = getNode(session.root, '/home/justi/deploy/release.env');
+    if (!node || !isFile(node) || node.mode === '000') return false;
+    return String(node.content).includes('RELEASE_OK');
+  },
+  buildTree() {
+    return {
+      home: {
+        justi: {
+          deploy: {
+            'release.env': file('RELEASE_OK=true\n', 'Aug 7 07:00', '000'),
+            'README.md': file('deploy notes\n', 'Aug 6 12:00'),
+          },
+        },
+      },
+    };
+  },
+};
+
+export const LOG_SPIKE = {
+  id: 'log-spike',
+  home: '/home/justi',
+  startCwd: '/home/justi/svc/logs',
+  targetName: 'api.log',
+  targetLostPath: '/home/justi/svc/logs/api.log',
+  targetRestoredPath: '/home/justi/svc/logs/api.log',
+  contentMustInclude: 'ERROR',
+  skillsFromTracks: [4, 19],
+  title: { en: 'Error spike in logs', es: 'Pico de errores en logs' },
+  stakes: {
+    en: 'Pager fired: error rate 10×. Find how many ERROR lines are in api.log and show a sample with tail.',
+    es: 'Pager disparó: tasa de error ×10. Cuenta líneas ERROR en api.log y muestra muestra con tail.',
+  },
+  briefing: {
+    en: `Stay in ~/svc/logs.
+
+Run grep ERROR api.log piped to wc -l, then tail api.log.
+Win = both commands appear in your history with sensible output.`,
+    es: `Quédate en ~/svc/logs.
+
+Ejecuta grep ERROR api.log | wc -l, luego tail api.log.
+Ganas = ambos comandos están en tu historial con salida razonable.`,
+  },
+  success: {
+    en: 'Counted and sampled. That is how you turn a spike into evidence.',
+    es: 'Contaste y muestreaste. Así conviertes un pico en evidencia.',
+  },
+  objectives: [
+    { id: 'orient', flag: 'oriented', en: 'ls logs/', es: 'ls logs/' },
+    { id: 'locate', flag: 'located', en: 'Open api.log with grep', es: 'Abre api.log con grep' },
+    { id: 'restore', flag: 'restored', en: 'Count ERROR lines (wc)', es: 'Cuenta líneas ERROR (wc)' },
+    { id: 'verify', flag: 'verified', en: 'tail api.log', es: 'tail api.log' },
+  ],
+  hints: [
+    { en: 'grep ERROR api.log | wc -l', es: 'grep ERROR api.log | wc -l' },
+    { en: 'tail -n 20 api.log', es: 'tail -n 20 api.log' },
+    { en: 'head shows the top; tail shows recent lines', es: 'head muestra arriba; tail las recientes' },
+  ],
+  customWin(session) {
+    const hist = session._shell?.history || [];
+    const counted = hist.some((l) => /grep\s+ERROR\s+api\.log.*\|\s*wc/.test(String(l)));
+    const tailed = hist.some((l) => /^\s*tail(\s+-n?\s*\d+)?\s+api\.log\s*$/.test(String(l).trim()));
+    return counted && tailed;
+  },
+  buildTree() {
+    const body = ['ok\n', ...Array.from({ length: 12 }, (_, i) => `ERROR spike ${i}\n`), 'ok\n'].join('');
+    return {
+      home: {
+        justi: {
+          svc: { logs: { 'api.log': file(body, 'Aug 7 10:00') } },
+        },
+      },
+    };
+  },
+};
+
+export const BROKEN_PATH = {
+  id: 'broken-path',
+  home: '/home/justi',
+  startCwd: '/home/justi/app',
+  startEnv: { PATH: '/usr/bin:/bin' },
+  targetName: 'run-job',
+  targetLostPath: '/home/justi/app/bin/run-job',
+  targetRestoredPath: '/home/justi/app/bin/run-job',
+  contentMustInclude: 'JOB',
+  skillsFromTracks: [21],
+  title: { en: 'Broken PATH', es: 'PATH roto' },
+  stakes: {
+    en: 'Cron emails “run-job: not found”. PATH was overwritten — the script is still in ~/app/bin.',
+    es: 'Cron manda “run-job: not found”. PATH fue pisado — el script sigue en ~/app/bin.',
+  },
+  briefing: {
+    en: `PATH is wrong for this session. Find run-job with which after fixing PATH:
+
+  export PATH=$PATH:$HOME/app/bin
+
+Then which run-job must print ~/app/bin/run-job.`,
+    es: `PATH está mal en esta sesión. Encuentra run-job con which tras arreglar PATH:
+
+  export PATH=$PATH:$HOME/app/bin
+
+Luego which run-job debe mostrar ~/app/bin/run-job.`,
+  },
+  success: {
+    en: 'PATH fixed and job found. Stale cron env causes this weekly — now you know the fix.',
+    es: 'PATH arreglado y job encontrado. El env viejo de cron causa esto cada semana — ya sabes el arreglo.',
+  },
+  objectives: [
+    { id: 'orient', flag: 'oriented', en: 'echo $PATH and which run-job', es: 'echo $PATH y which run-job' },
+    { id: 'locate', flag: 'located', en: 'export PATH including ~/app/bin', es: 'export PATH incluyendo ~/app/bin' },
+    { id: 'restore', flag: 'restored', en: 'which run-job prints a path', es: 'which run-job muestra una ruta' },
+    { id: 'verify', flag: 'verified', en: 'which run-job succeeds', es: 'which run-job funciona' },
+  ],
+  hints: [
+    { en: 'export PATH=$PATH:/home/justi/app/bin', es: 'export PATH=$PATH:/home/justi/app/bin' },
+    { en: 'which run-job', es: 'which run-job' },
+    { en: 'which run-job (after PATH fix)', es: 'which run-job (tras arreglar PATH)' },
+  ],
+  customWin(session) {
+    const hist = session._shell?.history || [];
+    const pathOk = String(session._shell?.env?.PATH || '').includes('/home/justi/app/bin');
+    const whichRan = hist.some((l) => /^\s*which\s+run-job\s*$/.test(String(l).trim()));
+    return pathOk && whichRan && session._shell?.lastExit === 0;
+  },
+  buildTree() {
+    return {
+      home: {
+        justi: {
+          app: {
+            bin: { 'run-job': file('#!/bin/sh\necho JOB done\n', 'Aug 7 06:00', '755') },
+            'README.md': file('app\n', 'Aug 5 09:00'),
+          },
+        },
+      },
+    };
+  },
+};
+
+export const PORT_CONFLICT = {
+  id: 'port-conflict',
+  home: '/home/justi',
+  startCwd: '/home/justi/stack',
+  targetName: 'service.env',
+  targetLostPath: '/home/justi/stack/service.env',
+  targetRestoredPath: '/home/justi/stack/service.env',
+  contentMustInclude: 'PORT=3000',
+  skillsFromTracks: [11, 19],
+  title: { en: 'Port already in use', es: 'Puerto ya en uso' },
+  stakes: {
+    en: 'API fails to bind: something else owns port 8080. service.env still says PORT=8080 — move it to 3000.',
+    es: 'La API no enlaza: otro proceso usa 8080. service.env sigue en PORT=8080 — cámbialo a 3000.',
+  },
+  briefing: {
+    en: `Edit service.env so PORT=3000 (not 8080). Use cp from service.env.bak or rewrite with echo redirect.
+
+Win = cat service.env shows PORT=3000.`,
+    es: `Edita service.env para PORT=3000 (no 8080). Usa cp desde service.env.bak o reescribe con echo y redirección.
+
+Ganas = cat service.env muestra PORT=3000.`,
+  },
+  success: {
+    en: 'Port moved in config. Binding errors start in files, not in “restart harder”.',
+    es: 'Puerto movido en config. Los errores de bind empiezan en archivos, no en “reinicia más fuerte”.',
+  },
+  objectives: [
+    { id: 'orient', flag: 'oriented', en: 'cat service.env', es: 'cat service.env' },
+    { id: 'locate', flag: 'located', en: 'Compare service.env.bak', es: 'Compara service.env.bak' },
+    { id: 'restore', flag: 'restored', en: 'Set PORT=3000 in service.env', es: 'Pon PORT=3000 en service.env' },
+    { id: 'verify', flag: 'verified', en: 'cat shows PORT=3000', es: 'cat muestra PORT=3000' },
+  ],
+  hints: [
+    { en: 'cat service.env.bak', es: 'cat service.env.bak' },
+    { en: 'cp service.env.bak service.env', es: 'cp service.env.bak service.env' },
+    { en: 'Or: echo PORT=3000 > service.env', es: 'O: echo PORT=3000 > service.env' },
+  ],
+  customWin(session) {
+    const node = getNode(session.root, '/home/justi/stack/service.env');
+    return !!(node && isFile(node) && String(node.content).includes('PORT=3000'));
+  },
+  buildTree() {
+    return {
+      home: {
+        justi: {
+          stack: {
+            'service.env': file('PORT=8080\nHOST=127.0.0.1\n', 'Aug 7 11:00'),
+            'service.env.bak': file('PORT=3000\nHOST=127.0.0.1\n', 'Aug 6 11:00'),
+          },
+        },
+      },
+    };
+  },
+};
+
+export const BAD_REDIRECT = {
+  id: 'bad-redirect',
+  home: '/home/justi',
+  startCwd: '/home/justi/cron',
+  targetName: 'inventory.json',
+  targetLostPath: '/home/justi/cron/inventory.json',
+  targetRestoredPath: '/home/justi/cron/inventory.json',
+  contentMustInclude: '"sku"',
+  skillsFromTracks: [19],
+  title: { en: 'Bad redirect wiped data', es: 'Mala redirección borró datos' },
+  stakes: {
+    en: 'A cron line used > instead of >> and overwrote inventory.json with a single word. Restore from inventory.json.bak.',
+    es: 'Una línea de cron usó > en vez de >> y sobrescribió inventory.json con una palabra. Restaura desde inventory.json.bak.',
+  },
+  briefing: {
+    en: `inventory.json should be JSON with "sku" keys. It was clobbered.
+
+Copy inventory.json.bak back to inventory.json and cat to verify.`,
+    es: `inventory.json debería ser JSON con claves "sku". Fue pisado.
+
+Copia inventory.json.bak a inventory.json y verifica con cat.`,
+  },
+  success: {
+    en: 'Data restored. > truncates; >> appends — the redirect you pick matters.',
+    es: 'Datos restaurados. > trunca; >> añade — la redirección que eliges importa.',
+  },
+  objectives: [
+    { id: 'orient', flag: 'oriented', en: 'cat inventory.json (broken)', es: 'cat inventory.json (roto)' },
+    { id: 'locate', flag: 'located', en: 'ls *.bak', es: 'ls *.bak' },
+    { id: 'restore', flag: 'restored', en: 'cp inventory.json.bak inventory.json', es: 'cp inventory.json.bak inventory.json' },
+    { id: 'verify', flag: 'verified', en: 'cat shows JSON skus', es: 'cat muestra JSON con sku' },
+  ],
+  hints: [
+    { en: 'cat inventory.json — only one word?', es: 'cat inventory.json — ¿solo una palabra?' },
+    { en: 'cp inventory.json.bak inventory.json', es: 'cp inventory.json.bak inventory.json' },
+    { en: 'cat inventory.json again', es: 'cat inventory.json otra vez' },
+  ],
+  buildTree() {
+    const good = '{"sku":"A1","qty":2}\n';
+    return {
+      home: {
+        justi: {
+          cron: {
+            'inventory.json': file('OOPS\n', 'Aug 7 05:00'),
+            'inventory.json.bak': file(good, 'Aug 6 05:00'),
+            'run.sh': file('echo OOPS > inventory.json\n', 'Aug 7 04:00'),
+          },
+        },
+      },
+    };
+  },
+};
+
+export const TROUBLESHOOT_MISSIONS = [
+  WRONG_CWD,
+  LOG_ROTATION,
+  DISK_FULL,
+  PERMISSION_DENIED,
+  LOG_SPIKE,
+  BROKEN_PATH,
+  PORT_CONFLICT,
+  BAD_REDIRECT,
+];

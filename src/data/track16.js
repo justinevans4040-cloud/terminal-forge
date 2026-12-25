@@ -30,6 +30,24 @@ export const TRACK16 = [
       { part: '--version', meaning: { en: 'print version and exit', es: 'imprimir versión y salir' } },
     ],
     example: 'python --version',
+    reference: [
+      {
+        name: 'python',
+        example: 'python --version',
+        purpose: {
+          en: 'Confirm which Python the terminal will run. On some systems it is python3.',
+          es: 'Confirma qué Python correrá la terminal. En algunos sistemas es python3.',
+        },
+        syntax: {
+          en: 'python [options] [arguments]',
+          es: 'python [opciones] [argumentos]',
+        },
+        flags: {
+          en: 'See lesson breakdown and practice accepts.',
+          es: 'Mira el desglose de la lección y los accepts de práctica.',
+        },
+      },
+    ],
     expectedOutput: 'Python 3.12.0',
     mistakes: [{ en: 'Installing packages for a different Python than the one you run.', es: 'Instalar paquetes para un Python distinto al que ejecutas.' }],
     practice: {
@@ -78,6 +96,24 @@ export const TRACK16 = [
       { part: 'print(2+2)', meaning: { en: 'tiny expression', es: 'expresión minúscula' } },
     ],
     example: 'python -c "print(2+2)"',
+    reference: [
+      {
+        name: 'python',
+        example: 'python -c "print(2+2)"',
+        purpose: {
+          en: 'python -c runs a short snippet without opening a file — great for sanity checks.',
+          es: 'python -c corre un snippet corto sin abrir archivo — ideal para comprobaciones.',
+        },
+        syntax: {
+          en: 'python [options] [arguments]',
+          es: 'python [opciones] [argumentos]',
+        },
+        flags: {
+          en: 'See lesson breakdown and practice accepts.',
+          es: 'Mira el desglose de la lección y los accepts de práctica.',
+        },
+      },
+    ],
     expectedOutput: '4',
     mistakes: [{ en: 'Quoting hell across PowerShell vs bash — match your shell.', es: 'Infierno de comillas entre PowerShell y bash — adapta tu shell.' }],
     practice: {
@@ -131,6 +167,24 @@ export const TRACK16 = [
       { part: 'hello.py', meaning: { en: 'script file', es: 'archivo script' } },
     ],
     example: 'python hello.py',
+    reference: [
+      {
+        name: 'python',
+        example: 'python hello.py',
+        purpose: {
+          en: 'Put code in a .py file and run it with the interpreter. Args come after the filename.',
+          es: 'Pon código en un .py y córrelo con el intérprete. Los args van después del nombre.',
+        },
+        syntax: {
+          en: 'python [options] [arguments]',
+          es: 'python [opciones] [argumentos]',
+        },
+        flags: {
+          en: 'See lesson breakdown and practice accepts.',
+          es: 'Mira el desglose de la lección y los accepts de práctica.',
+        },
+      },
+    ],
     expectedOutput: 'hello from Terminal Forge',
     mistakes: [{ en: 'Running from the wrong working directory so imports fail.', es: 'Correr desde el directorio equivocado y fallan imports.' }],
     practice: {
@@ -179,6 +233,24 @@ export const TRACK16 = [
       { part: 'pip install', meaning: { en: 'install packages into the active env', es: 'instalar paquetes en el env activo' } },
     ],
     example: 'python -m venv .venv',
+    reference: [
+      {
+        name: 'python',
+        example: 'python -m venv .venv',
+        purpose: {
+          en: 'venv isolates project packages. pip installs into the active environment.',
+          es: 'venv aísla paquetes del proyecto. pip instala en el entorno activo.',
+        },
+        syntax: {
+          en: 'python [options] [arguments]',
+          es: 'python [opciones] [argumentos]',
+        },
+        flags: {
+          en: 'See lesson breakdown and practice accepts.',
+          es: 'Mira el desglose de la lección y los accepts de práctica.',
+        },
+      },
+    ],
     expectedOutput: '(simulated) created .venv',
     mistakes: [{ en: 'pip installing with sudo into system Python casually.', es: 'pip install con sudo al Python del sistema a la ligera.' }],
     practice: {

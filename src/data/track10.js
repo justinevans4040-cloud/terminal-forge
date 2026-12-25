@@ -317,6 +317,24 @@ export const TRACK10 = [
       { part: 'git pull', meaning: { en: 'fetch and integrate remote updates', es: 'traer e integrar actualizaciones remotas' } },
     ],
     example: 'git remote -v',
+    reference: [
+      {
+        name: 'git',
+        example: 'git remote -v',
+        purpose: {
+          en: 'A remote is another copy of the repo (often GitHub). push sends commits; pull brings updates.',
+          es: 'Un remoto es otra copia del repo (a menudo GitHub). push envía commits; pull trae actualizaciones.',
+        },
+        syntax: {
+          en: 'git [options] [arguments]',
+          es: 'git [opciones] [argumentos]',
+        },
+        flags: {
+          en: 'See lesson breakdown and practice accepts.',
+          es: 'Mira el desglose de la lección y los accepts de práctica.',
+        },
+      },
+    ],
     expectedOutput: 'origin  https://github.com/you/project.git (fetch)\norigin  https://github.com/you/project.git (push)',
     mistakes: [{ en: 'Force-pushing to shared main without understanding the blast radius.', es: 'Force-push a main compartido sin entender el radio de daño.' }],
     practice: {
@@ -369,6 +387,24 @@ export const TRACK10 = [
       { part: 'URL', meaning: { en: 'where the remote lives', es: 'dónde vive el remoto' } },
     ],
     example: 'git clone https://github.com/you/demo.git',
+    reference: [
+      {
+        name: 'git',
+        example: 'git clone https://github.com/you/demo.git',
+        purpose: {
+          en: 'git clone copies a remote repository (for example on GitHub) into a new folder with history.',
+          es: 'git clone copia un repositorio remoto (por ejemplo en GitHub) en una carpeta nueva con historial.',
+        },
+        syntax: {
+          en: 'git [options] [arguments]',
+          es: 'git [opciones] [argumentos]',
+        },
+        flags: {
+          en: 'See lesson breakdown and practice accepts.',
+          es: 'Mira el desglose de la lección y los accepts de práctica.',
+        },
+      },
+    ],
     expectedOutput: "Cloning into 'demo'...\n done.",
     mistakes: [{ en: 'Cloning into a folder that already has uncommitted work you care about.', es: 'Clonar dentro de una carpeta que ya tiene trabajo sin commit que importa.' }],
     practice: {
@@ -421,6 +457,24 @@ export const TRACK10 = [
       { part: 'git diff', meaning: { en: 'unstaged edits vs index/HEAD', es: 'cambios sin stage vs índice/HEAD' } },
     ],
     example: 'git log --oneline',
+    reference: [
+      {
+        name: 'git',
+        example: 'git log --oneline',
+        purpose: {
+          en: 'git log --oneline lists compact commits. git diff shows line changes between working tree, stage, and HEAD.',
+          es: 'git log --oneline lista commits compactos. git diff muestra cambios de línea entre working tree, stage y HEAD.',
+        },
+        syntax: {
+          en: 'git [options] [arguments]',
+          es: 'git [opciones] [argumentos]',
+        },
+        flags: {
+          en: 'See lesson breakdown and practice accepts.',
+          es: 'Mira el desglose de la lección y los accepts de práctica.',
+        },
+      },
+    ],
     expectedOutput: 'a1b2c3d Add readme\n9f8e7d6 Initial commit',
     mistakes: [{ en: 'Committing without reading diff — surprises in review.', es: 'Commitear sin leer diff — sorpresas en la revisión.' }],
     practice: {
@@ -473,6 +527,24 @@ export const TRACK10 = [
       { part: 'git revert', meaning: { en: 'new commit that backs out an old one', es: 'commit nuevo que deshace uno antiguo' } },
     ],
     example: 'git restore notes.txt',
+    reference: [
+      {
+        name: 'git',
+        example: 'git restore notes.txt',
+        purpose: {
+          en: 'git restore discards local edits (or unstages). git revert (real Git) adds a new commit that undoes an old one.',
+          es: 'git restore descarta cambios locales (o quita del stage). git revert (Git real) añade un commit nuevo que deshace uno viejo.',
+        },
+        syntax: {
+          en: 'git [options] [arguments]',
+          es: 'git [opciones] [argumentos]',
+        },
+        flags: {
+          en: 'See lesson breakdown and practice accepts.',
+          es: 'Mira el desglose de la lección y los accepts de práctica.',
+        },
+      },
+    ],
     expectedOutput: '(file notes.txt matches last commit)',
     mistakes: [{ en: 'Using restore on files you still need — copy elsewhere first.', es: 'Usar restore en archivos que aún necesitas — copia antes en otro sitio.' }],
     practice: {
@@ -525,6 +597,24 @@ export const TRACK10 = [
       { part: '*.log', meaning: { en: 'wildcard pattern', es: 'patrón comodín' } },
     ],
     example: 'git status',
+    reference: [
+      {
+        name: 'git',
+        example: 'git status',
+        purpose: {
+          en: '.gitignore lists patterns Git should skip so logs, caches, and .env files never get staged.',
+          es: '.gitignore lista patrones que Git omite para que logs, cachés y .env no entren al stage.',
+        },
+        syntax: {
+          en: 'git [options] [arguments]',
+          es: 'git [opciones] [argumentos]',
+        },
+        flags: {
+          en: 'See lesson breakdown and practice accepts.',
+          es: 'Mira el desglose de la lección y los accepts de práctica.',
+        },
+      },
+    ],
     expectedOutput: 'nothing to commit (secrets.log is ignored)',
     mistakes: [{ en: 'Committing .env “just once” — history keeps it.', es: 'Commitear .env “solo una vez” — el historial lo guarda.' }],
     practice: {
@@ -577,6 +667,24 @@ export const TRACK10 = [
       { part: '>>>>>>>', meaning: { en: 'incoming branch side', es: 'lado de la rama entrante' } },
     ],
     example: 'git merge feature',
+    reference: [
+      {
+        name: 'git',
+        example: 'git merge feature',
+        purpose: {
+          en: 'When two branches edit the same lines, merge stops with conflict markers <<<<<<< ======= >>>>>>> in files.',
+          es: 'Cuando dos ramas editan las mismas líneas, merge se detiene con marcadores <<<<<<< ======= >>>>>>> en archivos.',
+        },
+        syntax: {
+          en: 'git [options] [arguments]',
+          es: 'git [opciones] [argumentos]',
+        },
+        flags: {
+          en: 'See lesson breakdown and practice accepts.',
+          es: 'Mira el desglose de la lección y los accepts de práctica.',
+        },
+      },
+    ],
     expectedOutput: 'Automatic merge failed; fix conflicts and then commit the result.',
     mistakes: [{ en: 'Committing with conflict markers still inside the file.', es: 'Commitear con marcadores de conflicto aún dentro del archivo.' }],
     practice: {
@@ -629,6 +737,24 @@ export const TRACK10 = [
       { part: 'upstream', meaning: { en: 'remote branch your local branch tracks', es: 'rama remota que tu rama local rastrea' } },
     ],
     example: 'git pull origin main',
+    reference: [
+      {
+        name: 'git',
+        example: 'git pull origin main',
+        purpose: {
+          en: 'origin is the default remote name. pull fetches and merges remote work; upstream often means the branch you track on the server.',
+          es: 'origin es el nombre remoto por defecto. pull trae y fusiona trabajo remoto; upstream suele ser la rama que rastreas en el servidor.',
+        },
+        syntax: {
+          en: 'git [options] [arguments]',
+          es: 'git [opciones] [argumentos]',
+        },
+        flags: {
+          en: 'See lesson breakdown and practice accepts.',
+          es: 'Mira el desglose de la lección y los accepts de práctica.',
+        },
+      },
+    ],
     expectedOutput: '(simulated) Already up to date.',
     mistakes: [{ en: 'Pushing without pulling on active shared branches.', es: 'Push sin pull en ramas compartidas activas.' }],
     practice: {

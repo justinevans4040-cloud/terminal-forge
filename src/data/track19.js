@@ -64,6 +64,24 @@ export const TRACK19 = [
       }
     ],
     example: "echo hello > notes.txt",
+    reference: [
+      {
+        name: "echo",
+        example: "echo hello > notes.txt",
+        purpose: {
+          en: "By default, a command prints to the screen (stdout). > sends that stream into a file instead — replacing what was there. >> adds to the end without wiping earlier content.",
+          es: "Por defecto, un comando imprime en pantalla (stdout). > manda ese flujo a un archivo — reemplazando lo que había. >> añade al final sin borrar lo anterior."
+        },
+        syntax: {
+          en: "echo [options] [arguments]",
+          es: "echo [opciones] [argumentos]"
+        },
+        flags: {
+          en: "See lesson breakdown and practice accepts.",
+          es: "Mira el desglose de la lección y los accepts de práctica."
+        }
+      }
+    ],
     expectedOutput: "(no screen output — file notes.txt now contains hello)",
     mistakes: [
       {
@@ -177,6 +195,24 @@ export const TRACK19 = [
       }
     ],
     example: "sort < notes.txt",
+    reference: [
+      {
+        name: "sort",
+        example: "sort < notes.txt",
+        purpose: {
+          en: "< tells the shell to take a command’s standard input from a file instead of the keyboard. Many commands accept either a filename argument or redirected stdin.",
+          es: "< indica al shell que tome la entrada estándar de un archivo en vez del teclado. Muchos comandos aceptan un nombre de archivo como argumento o stdin redirigido."
+        },
+        syntax: {
+          en: "sort [options] [arguments]",
+          es: "sort [opciones] [argumentos]"
+        },
+        flags: {
+          en: "See lesson breakdown and practice accepts.",
+          es: "Mira el desglose de la lección y los accepts de práctica."
+        }
+      }
+    ],
     expectedOutput: "alpha\nbeta\n",
     mistakes: [
       {
@@ -289,6 +325,24 @@ export const TRACK19 = [
       }
     ],
     example: "cd nowhere 2> err.txt",
+    reference: [
+      {
+        name: "cd",
+        example: "cd nowhere 2> err.txt",
+        purpose: {
+          en: "Programs use stream 1 for normal output and stream 2 for errors. 2> file saves only errors. 2>&1 means “send errors where stdout already goes” — often used before a final > file.",
+          es: "Los programas usan el flujo 1 para salida normal y el 2 para errores. 2> archivo guarda solo errores. 2>&1 significa “mandar errores donde ya va stdout” — a menudo antes de un > archivo final."
+        },
+        syntax: {
+          en: "cd [options] [arguments]",
+          es: "cd [opciones] [argumentos]"
+        },
+        flags: {
+          en: "See lesson breakdown and practice accepts.",
+          es: "Mira el desglose de la lección y los accepts de práctica."
+        }
+      }
+    ],
     expectedOutput: "(error message lands in err.txt, screen stays quieter)",
     mistakes: [
       {
@@ -395,6 +449,24 @@ export const TRACK19 = [
       }
     ],
     example: "echo quiet > /dev/null",
+    reference: [
+      {
+        name: "echo",
+        example: "echo quiet > /dev/null",
+        purpose: {
+          en: "/dev/null is a special “bit bucket” on Unix-like systems: anything written there disappears. Scripts use it to silence chatter you do not need while keeping real errors elsewhere.",
+          es: "/dev/null es un “cubo de bits” especial en sistemas tipo Unix: lo que se escribe ahí desaparece. Los scripts lo usan para silenciar ruido que no necesitas mientras guardan errores reales en otro sitio."
+        },
+        syntax: {
+          en: "echo [options] [arguments]",
+          es: "echo [opciones] [argumentos]"
+        },
+        flags: {
+          en: "See lesson breakdown and practice accepts.",
+          es: "Mira el desglose de la lección y los accepts de práctica."
+        }
+      }
+    ],
     expectedOutput: "(nothing printed — output discarded)",
     mistakes: [
       {
@@ -608,6 +680,24 @@ export const TRACK19 = [
       }
     ],
     example: "echo build | tee build.log",
+    reference: [
+      {
+        name: "echo",
+        example: "echo \"b a c\" | sort | head -n 2",
+        purpose: {
+          en: "Each | passes the left command’s stdout into the right command’s stdin. Long chains are how you sort, filter, count, and slice without temporary files.",
+          es: "Cada | pasa el stdout del comando izquierdo al stdin del derecho. Las cadenas largas son cómo ordenas, filtras, cuentas y cortas sin archivos temporales."
+        },
+        syntax: {
+          en: "echo [options] [arguments]",
+          es: "echo [opciones] [argumentos]"
+        },
+        flags: {
+          en: "See lesson breakdown and practice accepts.",
+          es: "Mira el desglose de la lección y los accepts de práctica."
+        }
+      }
+    ],
     expectedOutput: "build\n(screen and build.log both get the line)",
     mistakes: [
       {
@@ -720,6 +810,24 @@ export const TRACK19 = [
       }
     ],
     example: "false || echo recovered",
+    reference: [
+      {
+        name: "false",
+        example: "false || echo recovered",
+        purpose: {
+          en: "&& runs the next command only if the previous succeeded (exit 0). || runs the next only if the previous failed. ; always runs the next command. xargs builds argument lists from stdin — common after find.",
+          es: "&& ejecuta el siguiente solo si el anterior tuvo éxito (salida 0). || solo si el anterior falló. ; siempre ejecuta el siguiente. xargs arma listas de argumentos desde stdin — común después de find."
+        },
+        syntax: {
+          en: "false [options] [arguments]",
+          es: "false [opciones] [argumentos]"
+        },
+        flags: {
+          en: "See lesson breakdown and practice accepts.",
+          es: "Mira el desglose de la lección y los accepts de práctica."
+        }
+      }
+    ],
     expectedOutput: "recovered\n",
     mistakes: [
       {

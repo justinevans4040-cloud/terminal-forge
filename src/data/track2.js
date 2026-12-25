@@ -39,6 +39,24 @@ export const TRACK2 = [
       { part: '-la', meaning: { en: 'long format + almost all (includes hidden)', es: 'formato largo + casi todos (incluye ocultos)' } },
     ],
     example: 'ls',
+    reference: [
+      {
+        name: 'ls',
+        example: 'ls',
+        purpose: {
+          en: 'Listing shows files and folders in the current directory so you can see what exists before acting.',
+          es: 'Listar muestra archivos y carpetas del directorio actual para ver qué existe antes de actuar.',
+        },
+        syntax: {
+          en: 'ls [options] [arguments]',
+          es: 'ls [opciones] [argumentos]',
+        },
+        flags: {
+          en: 'See lesson breakdown and practice accepts.',
+          es: 'Mira el desglose de la lección y los accepts de práctica.',
+        },
+      },
+    ],
     expectedOutput: 'Documents  Downloads  Projects',
     mistakes: [
       {
@@ -123,6 +141,24 @@ export const TRACK2 = [
       { part: 'Projects', meaning: { en: 'destination folder name', es: 'nombre de la carpeta destino' } },
     ],
     example: 'cd Projects',
+    reference: [
+      {
+        name: 'cd',
+        example: 'cd Projects',
+        purpose: {
+          en: 'cd changes the current working directory. Relative paths start from here; absolute paths start from a root.',
+          es: 'cd cambia el directorio de trabajo. Las rutas relativas parten de aquí; las absolutas desde una raíz.',
+        },
+        syntax: {
+          en: 'cd [options] [arguments]',
+          es: 'cd [opciones] [argumentos]',
+        },
+        flags: {
+          en: 'See lesson breakdown and practice accepts.',
+          es: 'Mira el desglose de la lección y los accepts de práctica.',
+        },
+      },
+    ],
     expectedOutput: '(now in /home/justi/Projects)',
     mistakes: [
       {
@@ -183,6 +219,24 @@ export const TRACK2 = [
       { part: '..', meaning: { en: 'parent directory', es: 'directorio padre' } },
     ],
     example: 'cd ..',
+    reference: [
+      {
+        name: 'cd',
+        example: 'cd ..',
+        purpose: {
+          en: '.. means the parent folder. cd .. moves up one level.',
+          es: '.. significa la carpeta padre. cd .. sube un nivel.',
+        },
+        syntax: {
+          en: 'cd [options] [arguments]',
+          es: 'cd [opciones] [argumentos]',
+        },
+        flags: {
+          en: 'See lesson breakdown and practice accepts.',
+          es: 'Mira el desglose de la lección y los accepts de práctica.',
+        },
+      },
+    ],
     expectedOutput: '(now in /home/justi)',
     mistakes: [
       {
@@ -239,6 +293,24 @@ export const TRACK2 = [
       { part: '~', meaning: { en: 'home directory shortcut', es: 'atajo al directorio home' } },
     ],
     example: 'cd ~',
+    reference: [
+      {
+        name: 'cd',
+        example: 'cd ~',
+        purpose: {
+          en: 'Your home folder is your personal starting place. The ~ mark is a short way to say "home" on many Linux-style windows (and often in PowerShell too). Open Symbol Index for ~ anytime.',
+          es: 'Tu carpeta home es tu punto de partida personal. La marca ~ es un atajo para decir "home" en muchas ventanas estilo Linux (y a menudo en PowerShell también). Abre el Índice de símbolos para ~ cuando quieras.',
+        },
+        syntax: {
+          en: 'cd [options] [arguments]',
+          es: 'cd [opciones] [argumentos]',
+        },
+        flags: {
+          en: 'See lesson breakdown and practice accepts.',
+          es: 'Mira el desglose de la lección y los accepts de práctica.',
+        },
+      },
+    ],
     expectedOutput: '(now in /home/justi)',
     mistakes: [
       {
@@ -295,6 +367,24 @@ export const TRACK2 = [
       { part: '/home/justi/Documents', meaning: { en: 'absolute destination', es: 'destino absoluto' } },
     ],
     example: 'cd /home/justi/Documents',
+    reference: [
+      {
+        name: 'cd',
+        example: 'cd /home/justi/Documents',
+        purpose: {
+          en: 'A full path names a place from the top of the drive (C:\\… or /…), not from the folder you are standing in. Pros say "absolute path."',
+          es: 'Una ruta completa nombra un lugar desde arriba del disco (C:\\… o /…), no desde la carpeta donde estás. Los pros dicen "ruta absoluta."',
+        },
+        syntax: {
+          en: 'cd [options] [arguments]',
+          es: 'cd [opciones] [argumentos]',
+        },
+        flags: {
+          en: 'See lesson breakdown and practice accepts.',
+          es: 'Mira el desglose de la lección y los accepts de práctica.',
+        },
+      },
+    ],
     expectedOutput: '(now in /home/justi/Documents)',
     mistakes: [
       {
@@ -357,6 +447,24 @@ export const TRACK2 = [
       { part: '"My Notes"', meaning: { en: 'one path argument with a space', es: 'un argumento de ruta con espacio' } },
     ],
     example: 'cd "My Notes"',
+    reference: [
+      {
+        name: 'cd',
+        example: 'cd "My Notes"',
+        purpose: {
+          en: 'Spaces split your words apart. Put quotes around folder names with spaces so the computer treats them as one name.',
+          es: 'Los espacios parten tus palabras. Pon comillas alrededor de nombres con espacios para que la computadora los trate como un solo nombre.',
+        },
+        syntax: {
+          en: 'cd [options] [arguments]',
+          es: 'cd [opciones] [argumentos]',
+        },
+        flags: {
+          en: 'See lesson breakdown and practice accepts.',
+          es: 'Mira el desglose de la lección y los accepts de práctica.',
+        },
+      },
+    ],
     expectedOutput: '(now in /home/justi/My Notes)',
     mistakes: [
       {

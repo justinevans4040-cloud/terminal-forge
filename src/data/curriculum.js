@@ -20,6 +20,10 @@ import { TRACK19 } from './track19.js';
 import { TRACK20 } from './track20.js';
 import { TRACK21 } from './track21.js';
 import { TRACK22 } from './track22.js';
+import { TRACK23 } from './track23.js';
+import { TRACK24 } from './track24.js';
+import { TRACK25 } from './track25.js';
+import { TRACK26 } from './track26.js';
 import { TRACKS, STR, LEARNING_MODES } from './meta.js';
 
 export { TRACKS, STR, LEARNING_MODES };
@@ -47,6 +51,10 @@ export const LESSONS = [
   ...TRACK20,
   ...TRACK21,
   ...TRACK22,
+  ...TRACK23,
+  ...TRACK24,
+  ...TRACK25,
+  ...TRACK26,
 ];
 
 export function lessonsForTrack(trackId) {

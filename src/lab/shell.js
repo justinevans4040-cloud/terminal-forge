@@ -24,6 +24,7 @@ export function createLabSession(mission) {
     root: mission.buildTree(),
     cwd: start,
     home,
+    env: mission.startEnv,
   });
   return {
     missionId: mission.id,

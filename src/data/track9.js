@@ -29,6 +29,24 @@ export const TRACK9 = [
       { part: 'Termux', meaning: { en: 'terminal + pkg environment on Android', es: 'terminal + entorno pkg en Android' } },
     ],
     example: 'uname -a',
+    reference: [
+      {
+        name: 'uname',
+        example: 'uname -a',
+        purpose: {
+          en: 'Termux is an Android app that gives you a Linux-style terminal and package tools on your phone — without requiring root access on the device.',
+          es: 'Termux es una app Android que te da una terminal estilo Linux y herramientas de paquetes en el teléfono — sin requerir acceso root en el dispositivo.',
+        },
+        syntax: {
+          en: 'uname [options] [arguments]',
+          es: 'uname [opciones] [argumentos]',
+        },
+        flags: {
+          en: 'See lesson breakdown and practice accepts.',
+          es: 'Mira el desglose de la lección y los accepts de práctica.',
+        },
+      },
+    ],
     expectedOutput: 'Linux localhost ... aarch64 Android',
     mistakes: [{ en: 'Installing Termux from untrusted random APK sites.', es: 'Instalar Termux desde sitios APK al azar.' }],
     practice: {
@@ -77,6 +95,24 @@ export const TRACK9 = [
       { part: 'pkg install', meaning: { en: 'install a package', es: 'instalar un paquete' } },
     ],
     example: 'pkg update',
+    reference: [
+      {
+        name: 'pkg',
+        example: 'pkg update',
+        purpose: {
+          en: 'Termux uses pkg (apt-compatible) to refresh lists and install tools like git, python, openssh.',
+          es: 'Termux usa pkg (compatible apt) para refrescar listas e instalar herramientas como git, python, openssh.',
+        },
+        syntax: {
+          en: 'pkg [options] [arguments]',
+          es: 'pkg [opciones] [argumentos]',
+        },
+        flags: {
+          en: 'See lesson breakdown and practice accepts.',
+          es: 'Mira el desglose de la lección y los accepts de práctica.',
+        },
+      },
+    ],
     expectedOutput: '(simulated) Checking availability... Done',
     mistakes: [
       { en: 'Skipping update then wondering why install cannot find a package.', es: 'Saltar update y preguntarse por qué install no encuentra un paquete.' },
@@ -127,6 +163,24 @@ export const TRACK9 = [
       { part: 'termux-setup-storage', meaning: { en: 'request Android storage permission', es: 'pedir permiso de almacenamiento Android' } },
     ],
     example: 'termux-setup-storage',
+    reference: [
+      {
+        name: 'termux-setup-storage',
+        example: 'termux-setup-storage',
+        purpose: {
+          en: 'Shared Android folders need an explicit grant. termux-setup-storage creates ~/storage links after you approve.',
+          es: 'Las carpetas compartidas de Android necesitan permiso explícito. termux-setup-storage crea enlaces ~/storage tras aprobar.',
+        },
+        syntax: {
+          en: 'termux-setup-storage [options] [arguments]',
+          es: 'termux-setup-storage [opciones] [argumentos]',
+        },
+        flags: {
+          en: 'See lesson breakdown and practice accepts.',
+          es: 'Mira el desglose de la lección y los accepts de práctica.',
+        },
+      },
+    ],
     expectedOutput: '(simulated) storage access requested',
     mistakes: [{ en: 'Assuming Download is already mounted under ~.', es: 'Asumir que Download ya está montado bajo ~.' }],
     practice: {
@@ -175,6 +229,24 @@ export const TRACK9 = [
       { part: 'git python', meaning: { en: 'tools to install', es: 'herramientas a instalar' } },
     ],
     example: 'pkg install git python',
+    reference: [
+      {
+        name: 'pkg',
+        example: 'pkg install git python',
+        purpose: {
+          en: 'After pkg update, install the tools you need for later tracks: git, python, openssh, editors.',
+          es: 'Tras pkg update, instala las herramientas de tracks posteriores: git, python, openssh, editores.',
+        },
+        syntax: {
+          en: 'pkg [options] [arguments]',
+          es: 'pkg [opciones] [argumentos]',
+        },
+        flags: {
+          en: 'See lesson breakdown and practice accepts.',
+          es: 'Mira el desglose de la lección y los accepts de práctica.',
+        },
+      },
+    ],
     expectedOutput: '(simulated) git and python installed',
     mistakes: [{ en: 'Installing random scripts instead of packages from Termux repos.', es: 'Instalar scripts al azar en vez de paquetes de repos Termux.' }],
     practice: {
@@ -223,6 +295,24 @@ export const TRACK9 = [
       { part: 'user@host', meaning: { en: 'who and which machine', es: 'quién y qué máquina' } },
     ],
     example: 'pkg install openssh',
+    reference: [
+      {
+        name: 'pkg',
+        example: 'pkg install openssh',
+        purpose: {
+          en: 'With OpenSSH installed, Termux can act as SSH client (and carefully as a server). Keys beat passwords.',
+          es: 'Con OpenSSH instalado, Termux puede ser cliente SSH (y con cuidado servidor). Las claves ganan a las contraseñas.',
+        },
+        syntax: {
+          en: 'pkg [options] [arguments]',
+          es: 'pkg [opciones] [argumentos]',
+        },
+        flags: {
+          en: 'See lesson breakdown and practice accepts.',
+          es: 'Mira el desglose de la lección y los accepts de práctica.',
+        },
+      },
+    ],
     expectedOutput: '(simulated) openssh installed',
     mistakes: [{ en: 'Exposing password SSH on public Wi‑Fi without keys or limits.', es: 'Exponer SSH con contraseña en Wi‑Fi pública sin claves ni límites.' }],
     practice: {

@@ -39,6 +39,24 @@ export const TRACK6 = [
       { part: 'search / install', meaning: { en: 'find then add software', es: 'buscar y luego añadir software' } },
     ],
     example: 'winget search git',
+    reference: [
+      {
+        name: 'winget',
+        example: 'winget search git',
+        purpose: {
+          en: 'A package manager installs software from known repositories, tracks versions, and helps update or remove cleanly — better than random download buttons.',
+          es: 'Un gestor de paquetes instala software desde repositorios conocidos, sigue versiones y ayuda a actualizar o quitar limpio — mejor que botones de descarga al azar.',
+        },
+        syntax: {
+          en: 'winget [options] [arguments]',
+          es: 'winget [opciones] [argumentos]',
+        },
+        flags: {
+          en: 'See lesson breakdown and practice accepts.',
+          es: 'Mira el desglose de la lección y los accepts de práctica.',
+        },
+      },
+    ],
     expectedOutput: 'Name  Id       Version\nGit   Git.Git  ...',
     mistakes: [
       {
@@ -119,6 +137,24 @@ export const TRACK6 = [
       { part: 'apt update', meaning: { en: 'refresh package metadata', es: 'refrescar metadatos de paquetes' } },
     ],
     example: 'sudo apt update',
+    reference: [
+      {
+        name: 'sudo',
+        example: 'sudo apt update',
+        purpose: {
+          en: 'Many managers need a refresh so they know what versions exist. On apt that is apt update. On Termux: pkg update.',
+          es: 'Muchos gestores necesitan refrescar para saber qué versiones existen. En apt es apt update. En Termux: pkg update.',
+        },
+        syntax: {
+          en: 'sudo [options] [arguments]',
+          es: 'sudo [opciones] [argumentos]',
+        },
+        flags: {
+          en: 'See lesson breakdown and practice accepts.',
+          es: 'Mira el desglose de la lección y los accepts de práctica.',
+        },
+      },
+    ],
     expectedOutput: '(simulated) package lists refreshed',
     mistakes: [
       {
@@ -198,6 +234,24 @@ export const TRACK6 = [
       { part: 'git', meaning: { en: 'package name in this example', es: 'nombre del paquete en este ejemplo' } },
     ],
     example: 'sudo apt install git',
+    reference: [
+      {
+        name: 'sudo',
+        example: 'sudo apt install git',
+        purpose: {
+          en: 'After you know the package name/id, install pulls it and its dependencies into your system (simulated here).',
+          es: 'Cuando conoces el nombre/id del paquete, install lo trae con dependencias a tu sistema (aquí simulado).',
+        },
+        syntax: {
+          en: 'sudo [options] [arguments]',
+          es: 'sudo [opciones] [argumentos]',
+        },
+        flags: {
+          en: 'See lesson breakdown and practice accepts.',
+          es: 'Mira el desglose de la lección y los accepts de práctica.',
+        },
+      },
+    ],
     expectedOutput: '(simulated) git installed',
     mistakes: [
       {
@@ -281,6 +335,24 @@ export const TRACK6 = [
       { part: '--version', meaning: { en: 'print version and confirm it runs', es: 'imprimir versión y confirmar que corre' } },
     ],
     example: 'git --version',
+    reference: [
+      {
+        name: 'git',
+        example: 'git --version',
+        purpose: {
+          en: 'After install, prove the tool is on PATH and runnable. Version flags and “where is this binary?” questions save hours.',
+          es: 'Tras instalar, prueba que la herramienta está en PATH y se puede ejecutar. Las banderas de versión y “¿dónde está el binario?” ahorran horas.',
+        },
+        syntax: {
+          en: 'git [options] [arguments]',
+          es: 'git [opciones] [argumentos]',
+        },
+        flags: {
+          en: 'See lesson breakdown and practice accepts.',
+          es: 'Mira el desglose de la lección y los accepts de práctica.',
+        },
+      },
+    ],
     expectedOutput: 'git version 2.45.0',
     mistakes: [
       {
@@ -363,6 +435,24 @@ export const TRACK6 = [
       { part: 'install requests', meaning: { en: 'add the requests library', es: 'añadir la librería requests' } },
     ],
     example: 'python -m pip install requests',
+    reference: [
+      {
+        name: 'python',
+        example: 'python -m pip install requests',
+        purpose: {
+          en: 'Besides OS packages, languages have their own managers: pip for Python, npm for Node, and Install-Module for PowerShell.',
+          es: 'Además de paquetes del SO, los lenguajes tienen gestores propios: pip para Python, npm para Node e Install-Module para PowerShell.',
+        },
+        syntax: {
+          en: 'python [options] [arguments]',
+          es: 'python [opciones] [argumentos]',
+        },
+        flags: {
+          en: 'See lesson breakdown and practice accepts.',
+          es: 'Mira el desglose de la lección y los accepts de práctica.',
+        },
+      },
+    ],
     expectedOutput: '(simulated) Successfully installed requests',
     mistakes: [
       {
@@ -408,4 +498,105 @@ export const TRACK6 = [
       answer: 1,
     },
   },
+  {
+  "id": "t6-cleanup",
+  "track": 6,
+  "icon": "06",
+  "minutes": 10,
+  "xp": 50,
+  "title": {
+    "en": "Fix broken installs",
+    "es": "Arreglar instalaciones rotas"
+  },
+  "subtitle": {
+    "en": "remove / repair / purge",
+    "es": "quitar / reparar / purgar"
+  },
+  "what": {
+    "en": "When installs fail half-way, remove the broken package, refresh indexes, reinstall cleanly — avoid Frankenstein toolchains.",
+    "es": "Cuando una instalación falla a medias, quita el paquete roto, refresca índices, reinstala limpio — evita toolchains frankenstein."
+  },
+  "why": {
+    "en": "Support tickets often start with “it worked until I forced an upgrade.”",
+    "es": "Tickets de soporte empiezan con “funcionaba hasta que forcé una actualización”."
+  },
+  "where": {
+    "en": "apt --purge, winget uninstall, pip uninstall, npm uninstall.",
+    "es": "apt --purge, winget uninstall, pip uninstall, npm uninstall."
+  },
+  "platforms": {
+    "windows": {
+      "en": "winget uninstall Git.Git",
+      "es": "winget uninstall Git.Git"
+    },
+    "linux": {
+      "en": "sudo apt remove --purge broken-pkg",
+      "es": "sudo apt remove --purge broken-pkg"
+    },
+    "termux": {
+      "en": "pkg uninstall broken-pkg",
+      "es": "pkg uninstall broken-pkg"
+    }
+  },
+  "breakdown": [
+    {
+      "part": "remove --purge",
+      "meaning": {
+        "en": "delete package and config",
+        "es": "borrar paquete y config"
+      }
+    },
+    {
+      "part": "autoremove",
+      "meaning": {
+        "en": "drop unused dependencies",
+        "es": "quitar dependencias sin uso"
+      }
+    }
+  ],
+  "example": "sudo apt autoremove",
+  "expectedOutput": "(simulated) 0 upgraded, 0 newly installed, 2 to remove",
+  "mistakes": [
+    {
+      "en": "Layering fixes without removing the broken package first",
+      "es": "Apilar arreglos sin quitar primero el paquete roto"
+    }
+  ],
+  "practice": {
+    "prompt": {
+      "en": "Clean unused dependencies (apt autoremove, lab).",
+      "es": "Limpia dependencias sin uso (apt autoremove, lab)."
+    },
+    "accept": [
+      "sudo apt autoremove",
+      "apt autoremove"
+    ],
+    "output": "(simulated) 0 upgraded, 0 newly installed, 2 to remove",
+    "hint": {
+      "en": "sudo apt autoremove",
+      "es": "sudo apt autoremove"
+    }
+  },
+  "check": {
+    "question": {
+      "en": "After a failed package install you should…",
+      "es": "Tras un fallo de instalación deberías…"
+    },
+    "choices": [
+      {
+        "en": "Ignore errors and keep forcing installs",
+        "es": "Ignorar errores y seguir forzando instalaciones"
+      },
+      {
+        "en": "Remove/repair the broken package before retrying",
+        "es": "Quitar/reparar el paquete roto antes de reintentar"
+      },
+      {
+        "en": "Delete your entire home folder",
+        "es": "Borrar toda tu carpeta home"
+      }
+    ],
+    "answer": 1
+  }
+}
 ];

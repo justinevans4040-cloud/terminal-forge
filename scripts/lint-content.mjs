@@ -3,6 +3,9 @@
  */
 import { LESSONS } from '../src/data/curriculum.js';
 import { validateLessonLabIds } from '../src/data/lessonLabs.js';
+import { ASSESSMENT_BANKS } from '../src/data/assessmentBanks.js';
+import { PLACEMENT_QUESTIONS } from '../src/data/placement.js';
+import { BANDIT_LADDER } from '../src/data/banditLadder.js';
 let failed = false;
 
 function fail(msg) {
@@ -42,6 +45,25 @@ for (const lesson of LESSONS) {
 
 const badLabs = validateLessonLabIds();
 if (badLabs.length) fail(`Unknown lesson lab ids: ${badLabs.join(', ')}`);
+
+for (const [trackKey, rows] of Object.entries(ASSESSMENT_BANKS)) {
+  for (const q of rows) {
+    const id = q.id || trackKey;
+    if (!q.question?.en?.trim() || !q.question?.es?.trim()) fail(`${id}: bank question missing en/es`);
+    if (!q.choices?.length || q.choices.length < 3) fail(`${id}: bank need >=3 choices`);
+    if (typeof q.answer !== 'number' || q.answer === 0) fail(`${id}: bank answer must be > 0 index`);
+    for (const c of q.choices) {
+      if (!c.en?.trim() || !c.es?.trim()) fail(`${id}: bank choice missing en/es`);
+    }
+  }
+}
+
+for (const q of PLACEMENT_QUESTIONS) {
+  if (!q.question?.en || !q.question?.es) fail(`${q.id}: placement missing en/es`);
+  if (q.answer === 0) fail(`${q.id}: placement answer is 0`);
+}
+
+if (BANDIT_LADDER.length !== 15) fail(`Bandit ladder must have 15 levels (has ${BANDIT_LADDER.length})`);
 
 if (failed) process.exit(1);
 console.log(`Content lint OK (${LESSONS.length} lessons).`);

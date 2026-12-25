@@ -30,6 +30,24 @@ export const TRACK15 = [
       { part: '.ps1', meaning: { en: 'PowerShell script extension', es: 'extensión de script PowerShell' } },
     ],
     example: 'Get-ExecutionPolicy',
+    reference: [
+      {
+        name: 'Get-ExecutionPolicy',
+        example: 'Get-ExecutionPolicy',
+        purpose: {
+          en: '.ps1 files hold PowerShell automation. Execution policy may block unsigned scripts until you understand the trust model.',
+          es: 'Los .ps1 guardan automatización PowerShell. La execution policy puede bloquear scripts sin firmar hasta que entiendas la confianza.',
+        },
+        syntax: {
+          en: 'Get-ExecutionPolicy [options] [arguments]',
+          es: 'Get-ExecutionPolicy [opciones] [argumentos]',
+        },
+        flags: {
+          en: 'See lesson breakdown and practice accepts.',
+          es: 'Mira el desglose de la lección y los accepts de práctica.',
+        },
+      },
+    ],
     expectedOutput: 'RemoteSigned',
     mistakes: [{ en: 'Set-ExecutionPolicy Unrestricted globally without understanding risk.', es: 'Set-ExecutionPolicy Unrestricted global sin entender el riesgo.' }],
     practice: {
@@ -129,6 +147,24 @@ export const TRACK15 = [
       { part: 'catch', meaning: { en: 'handle failure', es: 'manejar el fallo' } },
     ],
     example: 'try { Get-Item nofile -ErrorAction Stop } catch { "missing" }',
+    reference: [
+      {
+        name: 'try',
+        example: 'try { Get-Item nofile -ErrorAction Stop } catch { "missing" }',
+        purpose: {
+          en: 'try/catch traps failures. -ErrorAction Stop turns many non-terminating errors into catchable ones.',
+          es: 'try/catch atrapa fallos. -ErrorAction Stop vuelve muchos errores no terminantes en atrapables.',
+        },
+        syntax: {
+          en: 'try [options] [arguments]',
+          es: 'try [opciones] [argumentos]',
+        },
+        flags: {
+          en: 'See lesson breakdown and practice accepts.',
+          es: 'Mira el desglose de la lección y los accepts de práctica.',
+        },
+      },
+    ],
     expectedOutput: 'missing',
     mistakes: [{ en: 'Empty catch blocks that swallow errors forever.', es: 'catch vacíos que tragan errores para siempre.' }],
     practice: {
@@ -180,6 +216,24 @@ export const TRACK15 = [
       { part: '-NoTypeInformation', meaning: { en: 'skip #TYPE header noise', es: 'omitir ruido de cabecera #TYPE' } },
     ],
     example: 'Get-Process | Select-Object Name,Id | Export-Csv procs.csv -NoTypeInformation',
+    reference: [
+      {
+        name: 'Get-Process',
+        example: 'Get-Process | Select-Object Name,Id | Export-Csv procs.csv -NoTypeInformation',
+        purpose: {
+          en: 'Inventory scripts often export selected properties to CSV for humans and tickets.',
+          es: 'Los scripts de inventario suelen exportar propiedades seleccionadas a CSV para humanos y tickets.',
+        },
+        syntax: {
+          en: 'Get-Process [options] [arguments]',
+          es: 'Get-Process [opciones] [argumentos]',
+        },
+        flags: {
+          en: 'See lesson breakdown and practice accepts.',
+          es: 'Mira el desglose de la lección y los accepts de práctica.',
+        },
+      },
+    ],
     expectedOutput: '(simulated) procs.csv written',
     mistakes: [{ en: 'Exporting Format-Table strings instead of objects.', es: 'Exportar strings de Format-Table en vez de objetos.' }],
     practice: {
@@ -231,6 +285,24 @@ export const TRACK15 = [
       { part: 'cron', meaning: { en: 'Linux time-based scheduler', es: 'programador por tiempo en Linux' } },
     ],
     example: 'Get-ScheduledTask',
+    reference: [
+      {
+        name: 'Get-ScheduledTask',
+        example: 'Get-ScheduledTask',
+        purpose: {
+          en: 'Scheduled tasks run scripts on a clock — backups, inventories, cleanup — without you watching.',
+          es: 'Las tareas programadas corren scripts con reloj — respaldos, inventarios, limpieza — sin que mires.',
+        },
+        syntax: {
+          en: 'Get-ScheduledTask [options] [arguments]',
+          es: 'Get-ScheduledTask [opciones] [argumentos]',
+        },
+        flags: {
+          en: 'See lesson breakdown and practice accepts.',
+          es: 'Mira el desglose de la lección y los accepts de práctica.',
+        },
+      },
+    ],
     expectedOutput: '(simulated) TaskName State',
     mistakes: [{ en: 'Scheduling destructive scripts without logs or dry-run flags.', es: 'Programar scripts destructivos sin logs ni banderas dry-run.' }],
     practice: {

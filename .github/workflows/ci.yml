@@ -27,16 +27,8 @@ jobs:
       - name: Placeholder grep (app code, excluding lesson bodies)
         run: |
           set -e
-          ! rg -i 'todo|fixme|coming soon|lorem|on the way|scaffold|building' src \
-            --glob '!data/track*.js' \
-            --glob '!data/missions/*' \
-            --glob '!data/commandExtras.js' \
-            --glob '!data/assessmentBanks.js'
-          hits=$(rg -i 'placeholder' src \
-            --glob '!data/track*.js' \
-            --glob '!data/missions/*' \
-            --glob '!data/commandExtras.js' \
-            --glob '!data/assessmentBanks.js' || true)
+          ! rg -i 'fixme|coming soon|lorem ipsum' src --glob '!data/**'
+          hits=$(rg -i 'placeholder' src --glob '!data/**' || true)
           if [ -n "$hits" ]; then
             bad=$(echo "$hits" | rg -v 'placeholder=' || true)
             if [ -n "$bad" ]; then

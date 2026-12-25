@@ -110,8 +110,8 @@ async function completeLessonEitherOrder(page, lessonHeading) {
   await markDone();
 }
 
-async function openTool(page, labelRe) {
-  await page.getByRole('button', { name: labelRe }).click();
+async function openHubTool(page, exactName) {
+  await page.locator('.hub-tools').getByRole('button', { name: exactName, exact: true }).click();
   await page.getByRole('button', { name: /Home|Inicio/i }).first().waitFor({ timeout: 10000 });
 }
 
@@ -152,21 +152,27 @@ async function runBrowserChecks(baseUrl) {
 
   const toolLabels =
     TARGET_LANG === 'es'
-      ? [/Desafíos/i, /Diagnóstico/i, /Proyectos/i, /Evaluaciones/i, /Recuperación/i]
-      : [/Challenges/i, /Troubleshooting/i, /Projects/i, /Assessments/i, /Recovery/i];
+      ? ['Desafíos', 'Diagnóstico', 'Proyectos', 'Evaluaciones', 'Recuperación']
+      : ['Challenges', 'Troubleshooting', 'Projects', 'Assessments', 'Recovery'];
 
-  for (const re of toolLabels) {
+  for (const name of toolLabels) {
     // eslint-disable-next-line no-await-in-loop
-    await openTool(page, re);
+    await openHubTool(page, name);
     // eslint-disable-next-line no-await-in-loop
     await page.getByRole('button', { name: /Home|Inicio/i }).click();
   }
 
-  await page.getByRole('button', { name: /Command reference|Referencia de comandos/i }).click();
+  await page.locator('.hub-tools').getByRole('button', {
+    name: TARGET_LANG === 'es' ? 'Referencia de comandos' : 'Command reference',
+    exact: true,
+  }).click();
   await page.getByPlaceholder(/Search a command|Busca un comando/i).waitFor({ timeout: 10000 });
   await page.getByRole('button', { name: /Home|Inicio/i }).click();
 
-  await page.getByRole('button', { name: /Symbol index|Índice de símbolos/i }).click();
+  await page.locator('.hub-tools').getByRole('button', {
+    name: TARGET_LANG === 'es' ? 'Índice de símbolos' : 'Symbol index',
+    exact: true,
+  }).click();
   await page.getByPlaceholder(/Search a mark|Busca una marca/i).waitFor({ timeout: 10000 });
   await page.getByRole('button', { name: /Home|Inicio/i }).click();
 

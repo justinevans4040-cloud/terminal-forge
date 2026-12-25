@@ -79,18 +79,18 @@ async function main() {
   const tools = ['Challenges', 'Troubleshooting', 'Projects', 'Assessments', 'Recovery'];
   let i = 10;
   for (const label of tools) {
-    await page.getByRole('button', { name: label }).click();
+    await page.locator('.hub-tools').getByRole('button', { name: label, exact: true }).click();
     await page.getByRole('button', { name: /Home/i }).waitFor({ timeout: 10000 });
     await shot(page, `${i}-tool-${label.toLowerCase()}.png`);
     i += 1;
     await page.getByRole('button', { name: /Home/i }).click();
   }
 
-  await page.getByRole('button', { name: /Command reference/i }).click();
+  await page.locator('.hub-tools').getByRole('button', { name: 'Command reference', exact: true }).click();
   await shot(page, '16-command-reference.png');
   await page.getByRole('button', { name: /Home/i }).click();
 
-  await page.getByRole('button', { name: /Symbol index/i }).click();
+  await page.locator('.hub-tools').getByRole('button', { name: 'Symbol index', exact: true }).click();
   await shot(page, '17-symbol-index.png');
   await page.getByRole('button', { name: /Home/i }).click();
 
@@ -100,7 +100,7 @@ async function main() {
   await page.getByRole('button', { name: /Hub|Home/i }).first().click();
 
   await page.emulateMedia({ reducedMotion: 'no-preference' });
-  await page.getByRole('button', { name: /Symbol index/i }).click();
+  await page.locator('.hub-tools').getByRole('button', { name: 'Symbol index', exact: true }).click();
   const focusTarget = page.locator('.symbol-search, input.symbol-search').first();
   await focusTarget.focus();
   await shot(page, '19-keyboard-focus.png');

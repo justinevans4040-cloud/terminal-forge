@@ -344,6 +344,7 @@ async function runBrowserChecks(baseUrl) {
   const browser = await chromium.launch({ headless: true });
   const page = await browser.newPage();
   page.on('pageerror', (err) => console.error('[smoke pageerror]', err));
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   try {
   await armBootSkip(page);
 

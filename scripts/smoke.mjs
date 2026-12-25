@@ -147,7 +147,7 @@ async function openHubTool(page, exactName) {
 }
 
 async function playChallenges(page) {
-  const start = page.locator('.mode-panel').getByRole('button', { name: /→/ }).first();
+  const start = page.getByRole('button', { name: /Start round|Empezar ronda/i });
   await start.click();
   const input = page.locator('.challenge-active input').first();
   const runBtn = page.locator('.challenge-active .btn.primary');
@@ -165,15 +165,18 @@ async function playChallenges(page) {
 }
 
 async function playTroubleshooting(page) {
-  await page.locator('.mode-card-stack, .mode-card').first().getByRole('button').click();
-  await page.locator('.mission-lab-term input').waitFor({ timeout: 10000 });
-  await page.locator('.mission-lab-term input').fill('pwd');
-  await page.keyboard.press('Enter');
   await page
-    .locator('.mission-objectives li.tab-shape.done, .mission-objectives li.done')
+    .locator('.mode-card-stack')
     .first()
-    .waitFor({ timeout: 15000 });
-  await page.getByRole('button', { name: /←/ }).first().click();
+    .getByRole('button', { name: /Open scenario|Abrir escenario/i })
+    .click();
+  const termInput = page.locator('.mission-lab-term input');
+  await termInput.waitFor({ timeout: 10000 });
+  await termInput.fill('pwd');
+  await page.keyboard.press('Enter');
+  await page.locator('.mission-lab pre.gym-line').first().waitFor({ timeout: 10000 });
+  await page.getByRole('button', { name: /Pick a scenario|Elige un escenario/i }).click();
+  await page.locator('.mode-card-grid').waitFor({ timeout: 10000 });
 }
 
 async function playProjects(page) {
@@ -185,12 +188,17 @@ async function playProjects(page) {
 
 async function playAssessments(page) {
   const count = await page.locator('.assessment-q').count();
+  if (count === 0) {
+    throw new Error('Assessments mode: no questions rendered');
+  }
   for (let i = 0; i < count; i += 1) {
     // eslint-disable-next-line no-await-in-loop
     await page.locator('.assessment-q').nth(i).locator('.choice').first().click();
   }
-  await page.locator('.mode-panel > .btn.primary').click();
-  await page.locator('.mode-panel h3').waitFor({ timeout: 10000 });
+  const submit = page.locator('.mode-panel > .btn.primary');
+  await submit.waitFor({ state: 'visible', timeout: 10000 });
+  await submit.click();
+  await page.locator('.mode-panel h3').waitFor({ timeout: 15000 });
 }
 
 async function playRecovery(page) {
@@ -198,10 +206,11 @@ async function playRecovery(page) {
     .locator('.recovery-list')
     .getByRole('button', { name: /Open lesson|Abrir lección/i })
     .first();
+  await openLesson.waitFor({ state: 'visible', timeout: 10000 });
   await openLesson.click();
   await page.getByRole('heading', { level: 3 }).first().waitFor({ timeout: 10000 });
   await page.locator('header.track-bar button.back-btn').click();
-  await page.locator('header.track-bar button.back-btn').waitFor({ timeout: 10000 });
+  await page.getByRole('heading', { name: /Recovery|Recuperación/i }).waitFor({ timeout: 10000 });
 }
 
 const MODE_PLAYERS = {

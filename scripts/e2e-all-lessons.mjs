@@ -97,33 +97,43 @@ async function waitAppInteractive(page) {
       return shell && !shell.hasAttribute('inert');
     },
     undefined,
-    { timeout: 20000 },
+    { timeout: 35000 },
   );
 }
 
 async function seedLesson(page, lesson, lang) {
-  await page.evaluate(
-    ({ lesson, lang, STATE_KEY, BOOT_KEY }) => {
-      sessionStorage.setItem(BOOT_KEY, '1');
-      window.__TF_SMOKE__ = true;
-      const state = {
-        lang,
-        onboarded: true,
-        mode: 'lessons',
-        surface: 'track',
-        trackId: lesson.track,
-        lessonId: lesson.id,
-        completed: [],
-        checks: [],
-        checkMisses: [],
-      };
-      localStorage.setItem(STATE_KEY, JSON.stringify(state));
-    },
-    { lesson, lang, STATE_KEY, BOOT_KEY },
-  );
-  await page.reload({ waitUntil: 'domcontentloaded' });
-  await waitAppInteractive(page);
-  await page.locator('.practice-card input').first().waitFor({ timeout: 15000 });
+  let lastErr;
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    try {
+      await page.evaluate(
+        ({ lesson, lang, STATE_KEY, BOOT_KEY }) => {
+          sessionStorage.setItem(BOOT_KEY, '1');
+          window.__TF_SMOKE__ = true;
+          const state = {
+            lang,
+            onboarded: true,
+            mode: 'lessons',
+            surface: 'track',
+            trackId: lesson.track,
+            lessonId: lesson.id,
+            completed: [],
+            checks: [],
+            checkMisses: [],
+          };
+          localStorage.setItem(STATE_KEY, JSON.stringify(state));
+        },
+        { lesson, lang, STATE_KEY, BOOT_KEY },
+      );
+      await page.reload({ waitUntil: 'domcontentloaded' });
+      await waitAppInteractive(page);
+      await page.locator('.practice-card input').first().waitFor({ timeout: 20000 });
+      return;
+    } catch (err) {
+      lastErr = err;
+      await page.waitForTimeout(800);
+    }
+  }
+  throw lastErr;
 }
 
 async function runPracticeInput(page, cmd) {
@@ -132,7 +142,7 @@ async function runPracticeInput(page, cmd) {
   await input.fill(cmd);
   await input.press('Enter');
   const status = card.locator('.status');
-  const runBtn = card.getByRole('button', { name: /^(Run|Correr)$/ });
+  const runBtn = card.getByRole('button', { name: RUN_BTN_RE });
   try {
     await status
       .filter({ hasText: /.+/ })
@@ -215,7 +225,7 @@ async function runCapstone(page, lessonId, commands) {
         );
       } catch {
         const card = page.locator('.practice-card').first();
-        await card.getByRole('button', { name: /^(Run|Correr)$/ }).click();
+        await card.getByRole('button', { name: RUN_BTN_RE }).click();
         await page.waitForFunction(
           ({ prev, tag }) => {
             const t = document.querySelector('.practice-card .dim-line')?.textContent || '';

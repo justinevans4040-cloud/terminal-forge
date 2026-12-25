@@ -1,13 +1,4 @@
 :root {
-  --bg: #050806;
-  --panel: #0b110d;
-  --line: #26382c;
-  --green: #67f52f;
-  --green2: #2fbf37;
-  --text: #f3f7f3;
-  --muted: #9aae9f;
-  --danger: #ff6b6b;
-  --shadow: 0 24px 80px rgba(0, 0, 0, 0.45);
   --font: 'Segoe UI', Inter, Roboto, Arial, sans-serif;
   --mono: Consolas, 'Cascadia Mono', 'Courier New', monospace;
 }
@@ -24,10 +15,6 @@ body,
 }
 
 body {
-  background:
-    radial-gradient(circle at 20% 0, rgba(103, 245, 47, 0.1), transparent 34%),
-    radial-gradient(circle at 100% 100%, rgba(47, 191, 55, 0.08), transparent 40%),
-    var(--bg);
   color: var(--text);
   font-family: var(--font);
 }
@@ -329,7 +316,7 @@ button {
   border-color: #4a8a52;
 }
 
-.hub-tool.building {
+.hub-tool.locked {
   opacity: 0.72;
   display: inline-flex;
   flex-direction: column;
@@ -337,7 +324,7 @@ button {
   gap: 4px;
 }
 
-.hub-tool.building small {
+.hub-tool.locked small {
   color: var(--muted);
   font-weight: 600;
   font-size: 10px;
@@ -743,7 +730,7 @@ h1 {
   padding-right: 2px;
 }
 
-.mode-switch button.building:not(.active) {
+.mode-switch button.locked:not(.active) {
   opacity: 0.85;
   border-style: dashed;
 }
@@ -765,7 +752,7 @@ h1 {
   background: var(--green);
 }
 
-.status-pill.building {
+.status-pill.locked {
   color: #d9e2dc;
   background: #243328;
   border: 1px solid #3b6244;
@@ -776,7 +763,7 @@ h1 {
   overflow: auto;
 }
 
-.module.building {
+.module.locked {
   opacity: 0.92;
 }
 

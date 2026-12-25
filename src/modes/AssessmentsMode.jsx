@@ -1,0 +1,102 @@
+import { useState } from 'react';
+import { LESSONS, TRACKS, lessonsForTrack } from '../data/curriculum.js';
+import { MODE_COPY } from '../data/modeCopy.js';
+import ToolPageHeader from '../components/ToolPageHeader.jsx';
+
+export default function AssessmentsMode({ lang, scores, onSaveScore, onOpenLesson }) {
+  const C = MODE_COPY.assessments;
+  const [trackId, setTrackId] = useState(1);
+  const [answers, setAnswers] = useState({});
+  const [submitted, setSubmitted] = useState(false);
+  const [lastScore, setLastScore] = useState(null);
+
+  const questions = lessonsForTrack(trackId).map((l) => {
+    const lesson = LESSONS.find((x) => x.id === l.id);
+    return lesson;
+  }).filter((l) => l?.check);
+
+  const saved = scores?.[trackId];
+
+  function submit() {
+    let right = 0;
+    questions.forEach((q) => {
+      if (answers[q.id] === q.check.answer) right += 1;
+    });
+    const total = questions.length;
+    const pct = total ? Math.round((right / total) * 100) : 0;
+    setLastScore({ right, total, pct });
+    setSubmitted(true);
+    onSaveScore(trackId, { right, total, pct, at: Date.now() });
+  }
+
+  function reset() {
+    setAnswers({});
+    setSubmitted(false);
+    setLastScore(null);
+  }
+
+  return (
+    <div className="mode-page">
+      <ToolPageHeader title={C.title[lang]} subtitle={C.sub[lang]} />
+      <div className="project-picker">
+        {TRACKS.filter((t) => lessonsForTrack(t.id).length > 0).map((t) => (
+          <button
+            key={t.id}
+            type="button"
+            className={`btn${t.id === trackId ? ' primary' : ''}`}
+            onClick={() => {
+              setTrackId(t.id);
+              reset();
+            }}
+          >
+            {t.title[lang]}
+          </button>
+        ))}
+      </div>
+      {saved ? (
+        <p className="dim-line">
+          {C.saved[lang]}: {saved.pct}% ({saved.right}/{saved.total})
+        </p>
+      ) : null}
+      <section className="ff-plate reg-marks mode-panel">
+        {!submitted ? (
+          <>
+            {questions.map((q) => (
+              <article key={q.id} className="assessment-q">
+                <h4>{q.title[lang]}</h4>
+                <p>{q.check.question[lang]}</p>
+                <div className="choices">
+                  {q.check.choices.map((c, idx) => (
+                    <button
+                      key={c.en}
+                      type="button"
+                      className={`choice${answers[q.id] === idx ? ' picked' : ''}`}
+                      onClick={() => setAnswers((prev) => ({ ...prev, [q.id]: idx }))}
+                    >
+                      {c[lang]}
+                    </button>
+                  ))}
+                </div>
+              </article>
+            ))}
+            <button type="button" className="btn primary" onClick={submit} disabled={questions.some((q) => answers[q.id] === undefined)}>
+              {C.submit[lang]}
+            </button>
+          </>
+        ) : (
+          <>
+            <h3>
+              {lastScore.right}/{lastScore.total} · {lastScore.pct}%
+            </h3>
+            <button type="button" className="btn" onClick={reset}>
+              {C.retake[lang]}
+            </button>
+            <button type="button" className="btn" onClick={() => onOpenLesson(questions[0].id, trackId)}>
+              {lang === 'en' ? 'Review first lesson' : 'Revisar primera lección'}
+            </button>
+          </>
+        )}
+      </section>
+    </div>
+  );
+}

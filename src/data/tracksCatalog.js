@@ -4,7 +4,7 @@
  *
  * status:
  *   live      — lessons exist and are playable
- *   building  — blueprint locked; lessons filling next
+ *   locked    — blueprint only (no lessons yet)
  */
 
 /** @typedef {{ en: string, es: string }} Bi */
@@ -13,7 +13,7 @@
  * @typedef {object} TrackMeta
  * @property {number} id
  * @property {string} icon
- * @property {'live'|'building'} status
+ * @property {'live'|'locked'} status
  * @property {Bi} title
  * @property {Bi} desc
  * @property {Bi[]} modules  — bible module list (always present)
@@ -338,17 +338,17 @@ export const LEARNING_MODES = [
   },
   {
     id: 'challenges',
-    status: 'building',
+    status: 'live',
     title: { en: 'Challenge mode', es: 'Modo desafío' },
   },
   {
     id: 'troubleshoot',
-    status: 'building',
+    status: 'live',
     title: { en: 'Troubleshooting', es: 'Diagnóstico de errores' },
   },
   {
     id: 'projects',
-    status: 'building',
+    status: 'live',
     title: { en: 'Projects', es: 'Proyectos' },
   },
   {
@@ -358,12 +358,12 @@ export const LEARNING_MODES = [
   },
   {
     id: 'assessments',
-    status: 'building',
+    status: 'live',
     title: { en: 'Assessments', es: 'Evaluaciones' },
   },
   {
     id: 'recovery',
-    status: 'building',
+    status: 'live',
     title: { en: 'Recovery & safety', es: 'Recuperación y seguridad' },
   },
 ];

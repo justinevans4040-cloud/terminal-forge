@@ -18,7 +18,11 @@ export function gradeLessonPractice(session, line, shellResult, lesson, lab, lan
   if (goal?.exitCode !== undefined && exitCode !== goal.exitCode) {
     return fail(lang, stderr || stdout || `exit ${exitCode}`);
   }
-  if (goal?.stdoutIncludes && !stdout.includes(goal.stdoutIncludes)) {
+  if (goal?.stdoutIncludesAny?.length) {
+    if (!goal.stdoutIncludesAny.some((needle) => stdout.includes(needle))) {
+      return fail(lang, stdout || stderr);
+    }
+  } else if (goal?.stdoutIncludes && !stdout.includes(goal.stdoutIncludes)) {
     return fail(lang, stdout || stderr);
   }
   if (goal?.stdoutEmpty && stdout.trim().length > 0) {

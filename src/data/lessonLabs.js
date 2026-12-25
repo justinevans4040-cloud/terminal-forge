@@ -399,7 +399,11 @@ export const LESSON_LAB_BY_ID = {
       commits: [{ id: 'c100001', message: 'init', tree: { 'README.md': '# Demo\n' } }],
       tree: { 'README.md': '# Demo\n' },
     },
-    goal: { stdoutIncludes: 'working tree clean', exitCode: 0, commandIncludes: 'status' },
+    goal: {
+      stdoutIncludesAny: ['working tree clean', 'working tree limpio'],
+      exitCode: 0,
+      commandIncludes: 'status',
+    },
   },
   't10-add-commit': {
     fs: gitFs(),
@@ -440,7 +444,7 @@ export const LESSON_LAB_BY_ID = {
     fs: gitFs(),
     cwd: `${HOME}/projects`,
     mode: 'shell',
-    goal: { stdoutIncludes: 'Cloning', exitCode: 0, commandIncludes: 'clone' },
+    goal: { stdoutIncludesAny: ['Cloning', 'Clonando'], exitCode: 0, commandIncludes: 'clone' },
   },
   't10-log-diff': {
     fs: gitFs(),
@@ -476,7 +480,11 @@ export const LESSON_LAB_BY_ID = {
       commits: [{ id: 'c300001', message: 'init', tree: { 'index.js': "console.log('ok')\n", '.gitignore': '*.log\n.env\n' } }],
       tree: { 'index.js': "console.log('ok')\n", '.gitignore': '*.log\n.env\n', 'secrets.log': 'noise\n' },
     },
-    goal: { stdoutIncludes: 'working tree clean', exitCode: 0, commandIncludes: 'status' },
+    goal: {
+      stdoutIncludesAny: ['working tree clean', 'working tree limpio'],
+      exitCode: 0,
+      commandIncludes: 'status',
+    },
   },
   't10-merge-conflict': {
     fs: gitFs(),
@@ -504,7 +512,11 @@ export const LESSON_LAB_BY_ID = {
       remotes: { origin: 'https://github.com/you/project.git' },
       tree: { 'README.md': '# Demo\n' },
     },
-    goal: { stdoutIncludes: 'up to date', exitCode: 0, commandIncludes: 'pull' },
+    goal: {
+      stdoutIncludesAny: ['up to date', 'actualizado'],
+      exitCode: 0,
+      commandIncludes: 'pull',
+    },
   },
 };
 

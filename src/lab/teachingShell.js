@@ -18,6 +18,7 @@ import {
   writeFileContent,
 } from './fsTree.js';
 import { ensureNodeMeta, formatModeLong } from './fsPermissions.js';
+import { createGitContext, runGit } from './gitState.js';
 
 const DEFAULT_ENV = {
   HOME: '/home/justi',
@@ -37,6 +38,7 @@ export function createShellSession({ root, cwd, home = '/home/justi', env } = {}
     env: { ...DEFAULT_ENV, HOME: home, PWD: cwd || home, ...(env || {}) },
     lastExit: 0,
     history: [],
+    git: createGitContext(),
   };
   ensureNodeMeta(session.root, true);
   return session;
@@ -181,11 +183,14 @@ function runSimple(session, tokens, lang, io) {
   if (cmd === 'tail') {
     return cmdTail(session, args, io);
   }
+  if (cmd === 'git') {
+    return runGit(session, args, lang, io);
+  }
   if (cmd === 'help' || cmd === '?') {
     io.stdout += msg(
       lang,
-      'Teaching shell: pwd, ls, cd, cat, echo, mkdir, touch, cp, mv, rm, find, grep, sort, wc, head, tail, pipes (|), redirection (> >> <), &&, ||, ;, export, env\n',
-      'Shell didáctico: pwd, ls, cd, cat, echo, mkdir, touch, cp, mv, rm, find, grep, sort, wc, head, tail, tuberías (|), redirección (> >> <), &&, ||, ;, export, env\n',
+      'Teaching shell: pwd, ls, cd, cat, echo, mkdir, touch, cp, mv, rm, find, grep, sort, wc, head, tail, git, pipes (|), redirection (> >> <), &&, ||, ;, export, env\n',
+      'Shell didáctico: pwd, ls, cd, cat, echo, mkdir, touch, cp, mv, rm, find, grep, sort, wc, head, tail, git, tuberías (|), redirección (> >> <), &&, ||, ;, export, env\n',
     );
     return 0;
   }

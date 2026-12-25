@@ -4,6 +4,33 @@
 import { getLesson } from './curriculum.js';
 
 const HOME = '/home/justi';
+const DEMO = `${HOME}/projects/demo`;
+const APP = `${HOME}/projects/app`;
+const SECURE = `${HOME}/projects/secure`;
+const MERGE = `${HOME}/projects/mergeplay`;
+
+function gitFs(extra = {}) {
+  return tree({
+    projects: {
+      demo: {
+        'README.md': { __file: true, content: '# Demo\n', mtime: 'Aug 5 21:14' },
+      },
+      app: {
+        'README.md': { __file: true, content: '# App\n', mtime: 'Aug 5 21:14' },
+        'notes.txt': { __file: true, content: 'wip edit\n', mtime: 'Aug 6 09:00' },
+      },
+      secure: {
+        '.gitignore': { __file: true, content: '*.log\n.env\n', mtime: 'Aug 5 21:14' },
+        'index.js': { __file: true, content: "console.log('ok')\n", mtime: 'Aug 5 21:14' },
+        'secrets.log': { __file: true, content: 'noise\n', mtime: 'Aug 6 09:00' },
+      },
+      mergeplay: {
+        'config.txt': { __file: true, content: 'port=3000\n', mtime: 'Aug 5 21:14' },
+      },
+      ...(extra.projects || {}),
+    },
+  });
+}
 
 function tree(extra = {}) {
   return {
@@ -100,6 +127,128 @@ export const LESSON_LAB_BY_ID = {
   },
   't21-env': { fs: tree(), cwd: HOME, mode: 'shell', goal: { stdoutIncludes: 'stage', exitCode: 0 } },
   't21-path': { fs: tree(), cwd: HOME, mode: 'shell', goal: { stdoutIncludes: '/usr', exitCode: 0 } },
+  't10-what-git': {
+    fs: gitFs(),
+    cwd: HOME,
+    mode: 'shell',
+    goal: { stdoutIncludes: 'git version', exitCode: 0 },
+  },
+  't10-init-status': {
+    fs: gitFs(),
+    cwd: DEMO,
+    mode: 'shell',
+    gitSeed: {
+      repoRoot: DEMO,
+      commits: [{ id: 'c100001', message: 'init', tree: { 'README.md': '# Demo\n' } }],
+      tree: { 'README.md': '# Demo\n' },
+    },
+    goal: { stdoutIncludes: 'working tree clean', exitCode: 0, commandIncludes: 'status' },
+  },
+  't10-add-commit': {
+    fs: gitFs(),
+    cwd: APP,
+    mode: 'shell',
+    gitSeed: {
+      repoRoot: APP,
+      commits: [{ id: 'c200001', message: 'init', tree: { 'README.md': '# App\n', 'notes.txt': 'saved\n' } }],
+      tree: { 'README.md': '# App\n', 'notes.txt': 'wip edit\n' },
+      index: { 'notes.txt': 'wip edit\n' },
+    },
+    goal: { stdoutIncludes: 'file changed', exitCode: 0, commandIncludes: 'commit' },
+  },
+  't10-branch': {
+    fs: gitFs(),
+    cwd: DEMO,
+    mode: 'shell',
+    gitSeed: {
+      repoRoot: DEMO,
+      commits: [{ id: 'c100002', message: 'init', tree: { 'README.md': '# Demo\n' } }],
+      tree: { 'README.md': '# Demo\n' },
+    },
+    goal: { stdoutIncludes: 'feature/login', exitCode: 0, commandIncludes: 'switch' },
+  },
+  't10-remote': {
+    fs: gitFs(),
+    cwd: DEMO,
+    mode: 'shell',
+    gitSeed: {
+      repoRoot: DEMO,
+      commits: [{ id: 'c100003', message: 'init', tree: { 'README.md': '# Demo\n' } }],
+      remotes: { origin: 'https://github.com/you/project.git' },
+      tree: { 'README.md': '# Demo\n' },
+    },
+    goal: { stdoutIncludes: 'github.com', exitCode: 0, commandIncludes: 'remote' },
+  },
+  't10-clone': {
+    fs: gitFs(),
+    cwd: `${HOME}/projects`,
+    mode: 'shell',
+    goal: { stdoutIncludes: 'Cloning', exitCode: 0, commandIncludes: 'clone' },
+  },
+  't10-log-diff': {
+    fs: gitFs(),
+    cwd: APP,
+    mode: 'shell',
+    gitSeed: {
+      repoRoot: APP,
+      commits: [
+        { id: 'c200010', message: 'Initial commit', tree: { 'README.md': '# App\n' } },
+        { id: 'c200011', message: 'Add notes', parent: 'c200010', tree: { 'README.md': '# App\n', 'notes.txt': 'saved\n' } },
+      ],
+      tree: { 'README.md': '# App\n', 'notes.txt': 'saved\n' },
+    },
+    goal: { stdoutIncludes: 'Add notes', exitCode: 0, commandIncludes: 'log' },
+  },
+  't10-restore-revert': {
+    fs: gitFs(),
+    cwd: APP,
+    mode: 'shell',
+    gitSeed: {
+      repoRoot: APP,
+      commits: [{ id: 'c200020', message: 'save', tree: { 'README.md': '# App\n', 'notes.txt': 'saved\n' } }],
+      tree: { 'README.md': '# App\n', 'notes.txt': 'wip edit\n' },
+    },
+    goal: { exitCode: 0, commandIncludes: 'restore' },
+  },
+  't10-gitignore': {
+    fs: gitFs(),
+    cwd: SECURE,
+    mode: 'shell',
+    gitSeed: {
+      repoRoot: SECURE,
+      commits: [{ id: 'c300001', message: 'init', tree: { 'index.js': "console.log('ok')\n", '.gitignore': '*.log\n.env\n' } }],
+      tree: { 'index.js': "console.log('ok')\n", '.gitignore': '*.log\n.env\n', 'secrets.log': 'noise\n' },
+    },
+    goal: { stdoutIncludes: 'working tree clean', exitCode: 0, commandIncludes: 'status' },
+  },
+  't10-merge-conflict': {
+    fs: gitFs(),
+    cwd: MERGE,
+    mode: 'shell',
+    gitSeed: {
+      repoRoot: MERGE,
+      branch: 'main',
+      commits: [
+        { id: 'm000001', message: 'base', tree: { 'config.txt': 'port=3000\n' } },
+        { id: 'm000002', message: 'feature port', parent: 'm000001', tree: { 'config.txt': 'port=4000\n' } },
+      ],
+      branches: { main: 'm000001', feature: 'm000002' },
+      tree: { 'config.txt': 'port=3000\n' },
+    },
+    goal: { exitCode: 1, commandIncludes: 'merge' },
+  },
+  't10-pull-sync': {
+    fs: gitFs(),
+    cwd: DEMO,
+    mode: 'shell',
+    gitSeed: {
+      repoRoot: DEMO,
+      commits: [{ id: 'c100004', message: 'init', tree: { 'README.md': '# Demo\n' } }],
+      remotes: { origin: 'https://github.com/you/project.git' },
+      tree: { 'README.md': '# Demo\n' },
+    },
+    goal: { stdoutIncludes: 'up to date', exitCode: 0, commandIncludes: 'pull' },
+  },
 };
 
 export function getLessonLab(lessonId) {

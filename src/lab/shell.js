@@ -12,6 +12,7 @@ import {
   resolvePath,
 } from './fsTree.js';
 import { createShellSession, executeShellLine, shellPrompt } from './teachingShell.js';
+import { seedGitRepo } from './gitState.js';
 
 /**
  * Create a mutable lab session from a mission factory.
@@ -135,6 +136,9 @@ export function createLessonLabSession(lab) {
     home,
     env: lab.env,
   });
+  if (lab.gitSeed) {
+    seedGitRepo(shell, lab.gitSeed.repoRoot, lab.gitSeed);
+  }
   return {
     home,
     cwd: shell.cwd,

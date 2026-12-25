@@ -712,11 +712,28 @@ export default function App() {
     }
   }, [lesson?.id, capstoneStep]);
 
+  function ensureLessonLabSession(lab, stepIndex) {
+    if (!lab || lab.mode !== 'shell') {
+      lessonLabRef.current = null;
+      return;
+    }
+    if (lessonLabRef.current) return;
+    const step = lab.steps?.[stepIndex];
+    lessonLabRef.current = createLessonLabSession({
+      fs: lab.fs,
+      cwd: step?.cwd ?? lab.cwd,
+      home: lab.home || '/home/justi',
+      env: lab.env,
+      gitSeed: step?.gitSeed ?? lab.gitSeed,
+    });
+  }
+
   function runCommand() {
     if (!lesson) return;
     const lab = getLessonLab(lesson.id);
     const stepGoal = lab?.steps?.[capstoneStep]?.goal;
     const gradingLab = stepGoal ? { ...lab, goal: stepGoal } : lab;
+    ensureLessonLabSession(lab, capstoneStep);
     let result;
   if (gradingLab?.mode === 'shell' && lessonLabRef.current) {
       const shellResult = runLessonLabCommand(lessonLabRef.current, command, lang);

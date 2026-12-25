@@ -329,7 +329,7 @@ export const TRACK2 = [
       choices: [
         { en: 'Root of another PC', es: 'Raíz de otra PC' },
         { en: 'Home directory', es: 'Directorio home' },
-        { en: 'Recycle Bin', es: 'Papelera' },
+        { en: '/var/tmp', es: '/var/tmp' },
       ],
       answer: 1,
     },

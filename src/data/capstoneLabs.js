@@ -23,7 +23,15 @@ function tree(extra = {}) {
   };
 }
 
-/** @type {Record<string, { fs: object, cwd?: string, home?: string, steps: object[] }>} */
+const SITE = `${HOME}/site`;
+const SITE_GIT = {
+  repoRoot: SITE,
+  commits: [{ id: 's00001', message: 'init site', tree: { 'index.html': '<html></html>\n' } }],
+  remotes: { origin: 'https://github.com/you/site.git' },
+  tree: { 'index.html': '<html></html>\n' },
+};
+
+/** @type {Record<string, { fs: object, cwd?: string, home?: string, gitSeed?: object, steps: object[] }>} */
 export const CAPSTONE_LABS = {
   't18-wt-workspace': {
     fs: tree(),
@@ -32,7 +40,7 @@ export const CAPSTONE_LABS = {
     steps: [
       {
         prompt: { en: 'Step 1 — confirm host: Get-Host', es: 'Paso 1 — confirma host: Get-Host' },
-        goal: { exitCode: 0, commandOneOf: ['Get-Host', 'get-host'] },
+        goal: { exitCode: 0, stdoutIncludes: 'justinlenovo' },
       },
       {
         prompt: { en: 'Step 2 — know your folder: pwd', es: 'Paso 2 — conoce tu carpeta: pwd' },
@@ -46,35 +54,46 @@ export const CAPSTONE_LABS = {
   },
   't18-termux-env': {
     fs: tree(),
-    cwd: HOME,
+    cwd: SITE,
     home: HOME,
+    gitSeed: SITE_GIT,
     steps: [
       {
-        prompt: { en: 'Step 1 — pkg update (simulated)', es: 'Paso 1 — pkg update (simulado)' },
-        goal: { exitCode: 0, commandIncludes: 'pkg' },
+        prompt: { en: 'Step 1 — git status on the site repo', es: 'Paso 1 — git status en el repo del sitio' },
+        cwd: SITE,
+        gitSeed: SITE_GIT,
+        goal: { exitCode: 0, stdoutIncludes: 'On branch' },
       },
       {
-        prompt: { en: 'Step 2 — git status on the site repo', es: 'Paso 2 — git status en el repo del sitio' },
-        goal: { exitCode: 0, commandOneOf: ['git status'] },
+        prompt: { en: 'Step 2 — pkg update (simulated)', es: 'Paso 2 — pkg update (simulado)' },
+        cwd: HOME,
+        goal: { exitCode: 0, stdoutIncludes: 'updated' },
       },
       {
-        prompt: { en: 'Step 3 — list projects with ls', es: 'Paso 3 — lista projects con ls' },
-        goal: { exitCode: 0, commandOneOf: ['ls', 'ls projects'] },
+        prompt: { en: 'Step 3 — enter the site repo: cd site', es: 'Paso 3 — entra al repo site: cd site' },
+        cwd: HOME,
+        goal: { cwdEquals: SITE },
+      },
+      {
+        prompt: { en: 'Step 4 — list projects with ls', es: 'Paso 4 — lista projects con ls' },
+        cwd: HOME,
+        goal: { stdoutIncludes: 'projects', exitCode: 0 },
       },
     ],
   },
   't18-github-site': {
     fs: tree(),
-    cwd: `${HOME}/site`,
+    cwd: SITE,
     home: HOME,
+    gitSeed: SITE_GIT,
     steps: [
       {
-        prompt: { en: 'Step 1 — git status', es: 'Paso 1 — git status' },
-        goal: { exitCode: 0, commandOneOf: ['git status'] },
+        prompt: { en: 'Step 1 — show remotes: git remote -v', es: 'Paso 1 — muestra remotos: git remote -v' },
+        goal: { exitCode: 0, stdoutIncludes: 'github.com' },
       },
       {
-        prompt: { en: 'Step 2 — show remotes: git remote -v', es: 'Paso 2 — muestra remotos: git remote -v' },
-        goal: { exitCode: 0, commandOneOf: ['git remote -v', 'git remote --verbose'] },
+        prompt: { en: 'Step 2 — git status', es: 'Paso 2 — git status' },
+        goal: { exitCode: 0, stdoutIncludes: 'On branch' },
       },
       {
         prompt: { en: 'Step 3 — list files: ls', es: 'Paso 3 — lista archivos: ls' },
@@ -84,12 +103,12 @@ export const CAPSTONE_LABS = {
   },
   't18-backup': {
     fs: tree(),
-    cwd: `${HOME}/projects`,
+    cwd: HOME,
     home: HOME,
     steps: [
       {
-        prompt: { en: 'Step 1 — copy habit: ls', es: 'Paso 1 — hábito copiar: ls' },
-        goal: { exitCode: 0, commandOneOf: ['ls'] },
+        prompt: { en: 'Step 1 — verify backup folder', es: 'Paso 1 — verifica carpeta backup' },
+        goal: { exitCode: 0, stdoutIncludes: 'README' },
       },
       {
         prompt: { en: 'Step 2 — verify backup: ls ../backup/project', es: 'Paso 2 — verifica backup: ls ../backup/project' },

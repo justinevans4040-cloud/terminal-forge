@@ -4,7 +4,12 @@ export function normalizeCmd(s, opts = {}) {
     .trim()
     .replace(/\s+/g, ' ');
   if (opts.stripSudo !== false) {
-    const allowSudo = opts.allowSudo || opts.lesson?.practice?.allowSudo;
+    const acc = opts.lesson?.practice?.accept || [];
+    const acceptHasSudo = acc.some((a) => {
+      const cmd = typeof a === 'string' ? a : a.cmd;
+      return typeof cmd === 'string' && /^sudo\s+/i.test(cmd.trim());
+    });
+    const allowSudo = opts.allowSudo || opts.lesson?.practice?.allowSudo || acceptHasSudo;
     if (!allowSudo) v = v.replace(/^sudo\s+/i, '');
   }
   return v;

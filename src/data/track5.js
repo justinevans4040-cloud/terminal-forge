@@ -271,8 +271,8 @@ export const TRACK5 = [
       },
       choices: [
         {
-          en: "The Recycle Bin",
-          es: "La Papelera"
+          en: "Every user on the system",
+          es: "Todos los usuarios del sistema"
         },
         {
           en: "The file owner",

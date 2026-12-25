@@ -578,16 +578,19 @@ export default function App() {
     setCheckMsg('');
     setCapstoneStep(0);
     const lab = getLessonLab(lesson.id);
+    const step = lab?.steps?.[capstoneStep];
     if (lab?.mode === 'shell') {
       lessonLabRef.current = createLessonLabSession({
         fs: lab.fs,
-        cwd: lab.cwd,
+        cwd: step?.cwd ?? lab.cwd,
         home: lab.home || '/home/justi',
+        env: lab.env,
+        gitSeed: step?.gitSeed ?? lab.gitSeed,
       });
     } else {
       lessonLabRef.current = null;
     }
-  }, [lesson?.id]);
+  }, [lesson?.id, capstoneStep]);
 
   function runCommand() {
     if (!lesson) return;

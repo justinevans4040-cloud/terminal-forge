@@ -28,7 +28,21 @@ import { TRACKS, STR, LEARNING_MODES } from './meta.js';
 
 export { TRACKS, STR, LEARNING_MODES };
 
-export const LESSONS = [
+function lessonWithDefaults(lesson) {
+  const check = lesson.check ? { ...lesson.check } : {};
+  if (check.choices?.length && typeof check.answer === 'number' && !check.explain?.en) {
+    const c = check.choices[check.answer];
+    if (c?.en) {
+      check.explain = {
+        en: `The best answer: ${c.en}`,
+        es: c.es ? `La mejor respuesta: ${c.es}` : `The best answer: ${c.en}`,
+      };
+    }
+  }
+  return check === lesson.check ? lesson : { ...lesson, check };
+}
+
+const RAW_LESSONS = [
   ...TRACK1,
   ...TRACK2,
   ...TRACK3,
@@ -56,6 +70,8 @@ export const LESSONS = [
   ...TRACK25,
   ...TRACK26,
 ];
+
+export const LESSONS = RAW_LESSONS.map(lessonWithDefaults);
 
 export function lessonsForTrack(trackId) {
   return LESSONS.filter((l) => l.track === trackId);

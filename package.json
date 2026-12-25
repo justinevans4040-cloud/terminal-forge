@@ -10,7 +10,7 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "node --test test/**/*.test.js",
+    "test": "node --test test/shell.test.js test/git.test.js test/spacedRepetition.test.js test/bash-parity.test.js test/lesson-outcomes.test.js",
     "test:content": "node scripts/lint-content.mjs && node scripts/lint-reference.mjs",
     "smoketest": "node scripts/verify-term-links.mjs && node scripts/lint-content.mjs && node scripts/smoke-lab.mjs && node scripts/smoke.mjs",
     "smoketest:es": "node scripts/verify-term-links.mjs && node scripts/smoke.mjs --lang=es",

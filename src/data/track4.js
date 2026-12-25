@@ -194,7 +194,7 @@ export const TRACK4 = [
       choices: [
         { en: 'Only empty folders', es: 'Solo carpetas vacías' },
         { en: 'Text patterns inside files', es: 'Patrones de texto dentro de archivos' },
-        { en: 'Wi‑Fi passwords on other phones', es: 'Contraseñas Wi‑Fi de otros teléfonos' },
+        { en: 'grep -r password /etc/shadow', es: 'grep -r password /etc/shadow' },
       ],
       answer: 1,
     },

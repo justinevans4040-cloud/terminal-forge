@@ -54,7 +54,7 @@ function msg(lang, en, es) {
 }
 
 function runSimple(session, tokens, lang, io) {
-  const argv = expandArgs(session.root, session.cwd, session.home, session.env, tokens);
+  const argv = expandArgs(session.root, session.cwd, session.home, session.env, tokens, session.lastExit ?? 0);
   if (!argv.length) return 0;
   let cmd = argv[0];
   const low = cmd.toLowerCase();
@@ -228,6 +228,17 @@ function runSimple(session, tokens, lang, io) {
     }
     return 1;
   }
+  if (cmd === 'get-host' || cmd === 'Get-Host') {
+    io.stdout += 'Name: justinlenovo\n';
+    return 0;
+  }
+  if (cmd === 'pkg') {
+    io.stdout += msg(lang, 'All packages updated.\n', 'Todos los paquetes actualizados.\n');
+    return 0;
+  }
+  if (cmd === 'uniq') {
+    return cmdUniq(session, args, io);
+  }
   if (cmd === 'help' || cmd === '?') {
     io.stdout += msg(
       lang,
@@ -323,6 +334,10 @@ function walkLs(session, dirNode, abs, flags, lines, all) {
 
 function cmdCat(session, args, lang, io) {
   if (!args.length) {
+    if (io.stdin) {
+      io.stdout += io.stdin + (io.stdin.endsWith('\n') ? '' : '\n');
+      return 0;
+    }
     io.stderr += msg(lang, 'cat: missing file operand\n', 'cat: falta el archivo\n');
     return 1;
   }
@@ -436,41 +451,91 @@ function cmdCp(session, args, lang, io) {
   return 1;
 }
 
+function relFromCwd(cwd, abs) {
+  if (abs === cwd) return '.';
+  const prefix = `${cwd}/`;
+  if (abs.startsWith(prefix)) return `./${abs.slice(prefix.length)}`;
+  return abs;
+}
+
+function walkFindAll(root, abs, cwd, typeFilter, out) {
+  const node = getNode(root, abs);
+  if (!node) return;
+  const isF = isFile(node);
+  const isD = isDir(node);
+  if (typeFilter === 'f') {
+    if (isF) out.push(relFromCwd(cwd, abs));
+  } else if (typeFilter === 'd') {
+    if (isD) out.push(relFromCwd(cwd, abs));
+  } else {
+    out.push(relFromCwd(cwd, abs));
+  }
+  if (isD) {
+    for (const key of Object.keys(node).filter((k) => !k.startsWith('__')).sort()) {
+      walkFindAll(root, joinPath(abs, key), cwd, typeFilter, out);
+    }
+  }
+}
+
 function cmdFind(session, args, lang, io) {
   let start = session.cwd;
   let pattern = null;
   let ignoreCase = false;
+  let typeFilter = null;
   for (let i = 0; i < args.length; i += 1) {
     const a = args[i];
     if (a === '-name' && args[i + 1]) {
-      pattern = args[i + 1].replace(/^['"]|['"]$/g, '');
+      pattern = expandVars(args[i + 1], session.env, session.home, session.lastExit).replace(
+        /^['"]|['"]$/g,
+        '',
+      );
       i += 1;
     } else if (a === '-iname' && args[i + 1]) {
-      pattern = args[i + 1].replace(/^['"]|['"]$/g, '');
+      pattern = expandVars(args[i + 1], session.env, session.home, session.lastExit).replace(
+        /^['"]|['"]$/g,
+        '',
+      );
       ignoreCase = true;
       i += 1;
-    } else if (a === '-type' && args[i + 1] === 'f') {
+    } else if (a === '-type' && args[i + 1]) {
+      typeFilter = args[i + 1] === 'f' ? 'f' : args[i + 1] === 'd' ? 'd' : null;
       i += 1;
-    } else if (!a.startsWith('-') && pattern === null && i === 0) {
-      const raw = expandVars(a, session.env, session.home);
+    } else if (!a.startsWith('-')) {
+      const raw = expandVars(a, session.env, session.home, session.lastExit);
       start = resolvePath(session.cwd, raw, session.home);
     }
   }
-  if (!pattern) {
-    io.stderr += msg(lang, 'find: missing -name pattern\n', 'find: falta patrón -name\n');
-    return 1;
+  const paths = [];
+  if (pattern) {
+    const hits = findByName(session.root, start, pattern, { ignoreCase });
+    for (const h of hits) {
+      if (typeFilter === 'f' && h.type !== 'file') continue;
+      if (typeFilter === 'd' && h.type !== 'dir') continue;
+      paths.push(relFromCwd(session.cwd, h.path));
+    }
+  } else {
+    walkFindAll(session.root, start, session.cwd, typeFilter, paths);
   }
-  const hits = findByName(session.root, start, pattern, { ignoreCase });
-  io.stdout += hits.map((h) => h.path).join('\n') + (hits.length ? '\n' : '');
+  io.stdout += paths.join('\n') + (paths.length ? '\n' : '');
   return 0;
+}
+
+function fileText(session, rel) {
+  const abs = resolvePath(session.cwd, expandVars(rel, session.env, session.home), session.home);
+  const node = getNode(session.root, abs);
+  return node && isFile(node) ? node.content : null;
 }
 
 function cmdGrep(session, args, lang, io) {
   let recursive = false;
+  let ignoreCase = false;
+  let invert = false;
   let pattern = null;
   const files = [];
   for (const a of args) {
     if (a === '-r' || a === '-R') recursive = true;
+    else if (a === '-i') ignoreCase = true;
+    else if (a === '-v') invert = true;
     else if (!pattern && !a.startsWith('-')) pattern = a.replace(/^['"]|['"]$/g, '');
     else if (!a.startsWith('-')) files.push(a);
   }
@@ -478,15 +543,31 @@ function cmdGrep(session, args, lang, io) {
     io.stderr += msg(lang, 'grep: missing pattern\n', 'grep: falta patrón\n');
     return 2;
   }
-  const re = new RegExp(pattern);
+  const flags = ignoreCase ? 'i' : '';
+  const re = new RegExp(pattern, flags);
+  const matchLine = (line) => (invert ? !re.test(line) : re.test(line));
+  if (!files.length && io.stdin) {
+    let found = false;
+    for (const line of io.stdin.split('\n')) {
+      if (line && matchLine(line)) {
+        io.stdout += `${line}\n`;
+        found = true;
+      }
+    }
+    return found ? 0 : 1;
+  }
   const targets = files.length ? files : ['.'];
   let found = false;
   for (const f of targets) {
     const abs = resolvePath(session.cwd, f, session.home);
     const node = getNode(session.root, abs);
-    if (node && isFile(node) && re.test(node.content)) {
-      io.stdout += `${f}:${node.content.split('\n').find((l) => re.test(l)) || ''}\n`;
-      found = true;
+    if (node && isFile(node)) {
+      for (const line of node.content.split('\n')) {
+        if (line && matchLine(line)) {
+          io.stdout += `${f}:${line}\n`;
+          found = true;
+        }
+      }
     } else if (node && isDir(node) && recursive) {
       walkGrep(session.root, abs, re, (path, line) => {
         io.stdout += `${path}:${line}\n`;
@@ -513,42 +594,114 @@ function walkGrep(root, dirPath, re, onHit) {
 
 function cmdSort(session, args, io) {
   const numeric = args.includes('-n');
-  const input = io.stdin.trim().split('\n').filter(Boolean);
+  const files = args.filter((a) => !a.startsWith('-'));
+  let text = io.stdin;
+  if (files.length) {
+    const chunks = files.map((f) => fileText(session, f)).filter(Boolean);
+    text = chunks.join('\n');
+  }
+  const input = text.trim().split('\n').filter(Boolean);
   input.sort((a, b) => (numeric ? Number(a) - Number(b) : a.localeCompare(b)));
   io.stdout += input.join('\n') + (input.length ? '\n' : '');
   return 0;
 }
 
+function cmdUniq(_session, args, io) {
+  const count = args.includes('-c');
+  const lines = io.stdin.split('\n').filter((l) => l.length > 0);
+  const out = [];
+  let prev = null;
+  let n = 0;
+  for (const line of lines) {
+    if (line === prev) n += 1;
+    else {
+      if (prev !== null) out.push(count ? `${String(n).padStart(7)} ${prev}` : prev);
+      prev = line;
+      n = 1;
+    }
+  }
+  if (prev !== null) out.push(count ? `${String(n).padStart(7)} ${prev}` : prev);
+  io.stdout += `${out.join('\n')}\n`;
+  return 0;
+}
+
+function countLines(text) {
+  if (!text) return 0;
+  const n = (text.match(/\n/g) || []).length;
+  return text.endsWith('\n') ? n : n + 1;
+}
+
 function cmdWc(session, args, io) {
-  const text = io.stdin;
-  if (args.includes('-l')) {
-    io.stdout += String(text.split('\n').filter((l) => l.length).length) + '\n';
+  const files = args.filter((a) => !a.startsWith('-'));
+  const linesOnly = args.includes('-l');
+  let text = io.stdin;
+  if (files.length) {
+    for (const f of files) {
+      const body = fileText(session, f) ?? '';
+      if (linesOnly) {
+        io.stdout += `${String(countLines(body)).padStart(8)} ${f}\n`;
+      } else {
+        io.stdout += `${countLines(body)} ${body.split(/\s+/).filter(Boolean).length} ${body.length} ${f}\n`;
+      }
+    }
     return 0;
   }
-  io.stdout += `${text.split(/\s+/).filter(Boolean).length} ${text.split('\n').length} ${text.length}\n`;
+  if (linesOnly) {
+    io.stdout += `${countLines(text)}\n`;
+    return 0;
+  }
+  io.stdout += `${countLines(text)} ${text.split(/\s+/).filter(Boolean).length} ${text.length}\n`;
   return 0;
 }
 
 function cmdHead(session, args, io) {
   let n = 10;
   const rest = [];
-  for (const a of args) {
-    if (a.startsWith('-n')) n = parseInt(a.slice(2) || args[args.indexOf(a) + 1], 10) || 10;
-    else rest.push(a);
+  for (let i = 0; i < args.length; i += 1) {
+    const a = args[i];
+    if (a === '-n' && args[i + 1]) {
+      n = parseInt(args[i + 1], 10) || 10;
+      i += 1;
+    } else if (a.startsWith('-n')) n = parseInt(a.slice(2), 10) || 10;
+    else if (!a.startsWith('-')) rest.push(a);
   }
-  const lines = io.stdin.split('\n');
-  io.stdout += lines.slice(0, n).join('\n') + '\n';
+  let text = io.stdin;
+  if (rest.length) {
+    text = rest.map((f) => fileText(session, f)).filter(Boolean).join('\n');
+  }
+  const lines = text.split('\n');
+  io.stdout += lines.slice(0, n).join('\n') + (lines.length ? '\n' : '');
   return 0;
 }
 
 function cmdTail(session, args, io) {
   let n = 10;
-  for (const a of args) {
-    if (a.startsWith('-n')) n = parseInt(a.slice(2), 10) || 10;
+  const rest = [];
+  for (let i = 0; i < args.length; i += 1) {
+    const a = args[i];
+    if (a === '-n' && args[i + 1]) {
+      n = parseInt(args[i + 1], 10) || 10;
+      i += 1;
+    } else if (a.startsWith('-n')) n = parseInt(a.slice(2), 10) || 10;
+    else if (/^-\d+$/.test(a)) n = parseInt(a.slice(1), 10) || 10;
+    else if (!a.startsWith('-')) rest.push(a);
   }
-  const lines = io.stdin.split('\n').filter((l) => l !== undefined);
-  io.stdout += lines.slice(-n).join('\n') + '\n';
+  let text = io.stdin;
+  if (rest.length) {
+    text = rest.map((f) => fileText(session, f)).filter(Boolean).join('\n');
+  }
+  const lines = text.split('\n');
+  if (lines.length && lines[lines.length - 1] === '') lines.pop();
+  io.stdout += lines.slice(-n).join('\n') + (lines.length ? '\n' : '');
   return 0;
+}
+
+function applyAssignment(session, tokens) {
+  if (tokens.length !== 1) return false;
+  const m = String(tokens[0]).match(/^([A-Za-z_][A-Za-z0-9_]*)=(.*)$/);
+  if (!m) return false;
+  session.env[m[1]] = expandVars(m[2], session.env, session.home, session.lastExit);
+  return true;
 }
 
 /** Execute one full input line (may include pipes, redirects, chains). */
@@ -586,6 +739,7 @@ export function executeShellLine(session, line, lang = 'en') {
         } else if (t === '>>' && stageTokens[ti + 1]) {
           redirects.out = stageTokens[ti + 1];
           redirects.append = true;
+          ti += 1;
         } else if (t === '<' && stageTokens[ti + 1]) {
           redirects.in = stageTokens[ti + 1];
           ti += 1;
@@ -596,11 +750,16 @@ export function executeShellLine(session, line, lang = 'en') {
       }
       const io = { stdin: pipeIn, stdout: '', stderr: '', clear: false };
       if (redirects.in) {
-        const abs = resolvePath(session.cwd, redirects.in, session.home);
+        const abs = resolvePath(session.cwd, expandVars(redirects.in, session.env, session.home, session.lastExit), session.home);
         const node = getNode(session.root, abs);
         io.stdin = node && isFile(node) ? node.content : '';
       }
-      lastExit = runSimple(session, cmdTokens, lang, io);
+      if (applyAssignment(session, cmdTokens)) {
+        lastExit = 0;
+      } else {
+        lastExit = runSimple(session, cmdTokens, lang, io);
+      }
+      session.lastExit = lastExit;
       if (io.clear) clear = true;
       if (redirects.out) {
         const abs = resolvePath(session.cwd, redirects.out, session.home);
@@ -612,9 +771,11 @@ export function executeShellLine(session, line, lang = 'en') {
         writeFileContent(session.root, abs, io.stderr, false);
         io.stderr = '';
       }
-      stdout += io.stdout;
-      stderr += io.stderr;
       pipeIn = io.stdout;
+      if (stage === stages.length - 1) {
+        stdout += io.stdout;
+        stderr += io.stderr;
+      }
     }
   }
   session.lastExit = lastExit;

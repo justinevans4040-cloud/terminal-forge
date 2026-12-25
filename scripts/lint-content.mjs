@@ -36,8 +36,28 @@ for (const lesson of LESSONS) {
       );
     }
     for (const c of check.choices) {
-      if (/formats the disk|ordering pizza|buying ram/i.test(c.en)) {
-        fail(`${id}: absurd distractor still present: ${c.en}`);
+      if (/formats the disk|ordering pizza|buying ram|only install games|recycle bin|sends email|formats usb/i.test(c.en)) {
+        fail(`${id}: joke distractor: ${c.en}`);
+      }
+      const looksLikeCmd =
+        /^[a-z0-9$.|&> \\/_%-]{3,}/i.test(c.en) ||
+        /^["'`].*["'`]/i.test(c.en) ||
+        /^[A-Z]:\\/.test(c.en) ||
+        /^Get-[A-Za-z]/i.test(c.en);
+      if (!looksLikeCmd && c.en.length > 12 && !/^(yes|no|true|false)$/i.test(c.en)) {
+        fail(`${id}: distractor should look like a real command or flag: ${c.en}`);
+      }
+    }
+    if (!check.explain?.en?.trim() || !check.explain?.es?.trim()) {
+      fail(`${id}: check.explain missing en/es`);
+    }
+  }
+  const taught = (lesson.example || lesson.practice?.accept?.[0]?.cmd || '').trim().toLowerCase();
+  if (lesson.practice?.hintLevels?.length) {
+    for (const [i, h] of lesson.practice.hintLevels.entries()) {
+      const he = (h.en || '').trim().toLowerCase();
+      if (i < 2 && taught && (he === taught || he.includes(taught)) && taught.length > 4) {
+        fail(`${id}: hint level ${i + 1} must not contain full answer`);
       }
     }
   }

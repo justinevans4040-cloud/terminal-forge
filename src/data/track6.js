@@ -190,7 +190,7 @@ export const TRACK6 = [
       choices: [
         { en: 'Deletes your home folder', es: 'Borra tu carpeta home' },
         { en: 'Refreshes the known package list', es: 'Refresca la lista conocida de paquetes' },
-        { en: 'Sends email', es: 'Envía correo' },
+        { en: 'Installs every package immediately', es: 'Instala todos los paquetes de inmediato' },
       ],
       answer: 1,
     },

@@ -92,7 +92,7 @@ export const TRACK3 = [
       choices: [
         { en: 'Always on another PC', es: 'Siempre en otra PC' },
         { en: 'Inside the current working directory', es: 'Dentro del directorio de trabajo actual' },
-        { en: 'Inside the Recycle Bin', es: 'Dentro de la Papelera' },
+        { en: 'Inside ~/.cache only', es: 'Solo dentro de ~/.cache' },
       ],
       answer: 1,
     },
@@ -177,9 +177,9 @@ export const TRACK3 = [
         es: 'touch notes.txt principalmente…',
       },
       choices: [
-        { en: 'Formats USB drives', es: 'Formatea unidades USB' },
+        { en: 'mount /dev/sdb1', es: 'mount /dev/sdb1' },
         { en: 'Creates an empty notes.txt (or updates its time)', es: 'Crea notes.txt vacío (o actualiza su hora)' },
-        { en: 'Sends email', es: 'Envía correo' },
+        { en: 'mail -s hi user@example.com', es: 'mail -s hi user@example.com' },
       ],
       answer: 1,
     },
@@ -362,7 +362,7 @@ export const TRACK3 = [
       choices: [
         { en: 'Only print the weather', es: 'Solo imprimir el clima' },
         { en: 'Rename or relocate a file', es: 'Renombrar o reubicar un archivo' },
-        { en: 'Only install games', es: 'Solo instalar juegos' },
+        { en: 'mv -R games/ /', es: 'mv -R games/ /' },
       ],
       answer: 1,
     },

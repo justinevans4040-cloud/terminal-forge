@@ -13,8 +13,13 @@ export function tokenizeLine(line) {
       continue;
     }
     if (quote === "'") {
-      if (ch === "'") quote = null;
-      else cur += ch;
+      if (ch === "'") {
+        quote = null;
+        if (cur) tokens.push(`\uE000${cur}\uE001`);
+        cur = '';
+        continue;
+      }
+      cur += ch;
       continue;
     }
     if (quote === '"') {

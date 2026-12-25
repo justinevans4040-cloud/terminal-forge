@@ -3,6 +3,7 @@
  */
 import { getLesson } from './curriculum.js';
 import { CAPSTONE_LABS } from './capstoneLabs.js';
+import { inferLessonLab } from '../utils/inferLessonLab.js';
 
 const HOME = '/home/justi';
 const DEMO = `${HOME}/projects/demo`;
@@ -33,25 +34,48 @@ function gitFs(extra = {}) {
   });
 }
 
+const PROJECTS_DIR = {
+  __dir: true,
+  __meta: { mode: '755' },
+  notes: { __file: true, content: 'draft\n', mtime: 'Aug 5 21:14' },
+  'app.log': { __file: true, content: 'error: disk\nerror: auth\nok line\n', mtime: 'Aug 6 09:00' },
+  'notes.txt': { __file: true, content: 'alpha\nbeta\n', mtime: 'Aug 5 21:14' },
+  trash: { __file: true, content: 'delete me\n', mtime: 'Aug 5 21:14' },
+};
+
 function tree(extra = {}) {
+  const projects = { ...PROJECTS_DIR, ...(extra.projects || {}) };
   return {
     home: {
       justi: {
-        projects: {
-          notes: { __file: true, content: 'draft\n', mtime: 'Aug 5 21:14' },
-          'app.log': { __file: true, content: 'error: disk\nerror: auth\nok line\n', mtime: 'Aug 6 09:00' },
-          'notes.txt': { __file: true, content: 'alpha\nbeta\n', mtime: 'Aug 5 21:14' },
-          trash: { __file: true, content: 'delete me\n', mtime: 'Aug 5 21:14' },
-          ...(extra.projects || {}),
-        },
+        Projects: projects,
+        projects,
         Documents: {
-          'My Notes': { __file: true, content: 'hello world\n', mtime: 'Aug 4 12:00' },
+          __dir: true,
+          __meta: { mode: '755' },
+          'My Notes': { __dir: true, __meta: { mode: '755' } },
         },
-        backup: { old: { __file: true, content: 'old data\n', mtime: 'Aug 1 08:00' } },
+        backup: {
+          project: { README: { __file: true, content: '# site\n', mtime: 'Aug 1 08:00' } },
+          old: { __file: true, content: 'old data\n', mtime: 'Aug 1 08:00' },
+        },
+        '.ssh': {
+          id_ed25519: { __file: true, content: 'PRIVATE\n', mode: '600', mtime: 'Aug 1 08:00' },
+        },
         ...(extra.justi || {}),
       },
     },
   };
+}
+
+function permTree(extra = {}) {
+  return tree({
+    projects: {
+      'script.sh': { __file: true, content: '#!/bin/bash\necho hi\n', mode: '644', mtime: 'Aug 5 21:14' },
+      ...(extra.projects || {}),
+    },
+    ...extra,
+  });
 }
 
 /** @type {Record<string, { fs: object, cwd?: string, home?: string, goal?: object, mode?: 'shell'|'string' }>} */
@@ -59,34 +83,84 @@ export const LESSON_LAB_BY_ID = {
   't1-what-terminal': { fs: tree(), cwd: HOME, mode: 'shell', goal: { stdoutIncludes: 'ready', exitCode: 0 } },
   't1-prompt': { fs: tree(), cwd: HOME, mode: 'shell', goal: { exitCode: 0, commandOneOf: ['pwd', 'whoami'] } },
   't1-pwd': { fs: tree(), cwd: `${HOME}/projects`, mode: 'shell', goal: { stdoutIncludes: '/projects', exitCode: 0 } },
-  't1-help': { fs: tree(), cwd: HOME, mode: 'shell', goal: { stdoutIncludes: 'Teaching shell', exitCode: 0 } },
+  't1-help': { fs: tree(), cwd: HOME, mode: 'shell', goal: { stdoutIncludes: '[-laA]', exitCode: 0 } },
   't1-clear': { fs: tree(), cwd: HOME, mode: 'shell', goal: { clearScreen: true, exitCode: 0 } },
   't1-history': { fs: tree(), cwd: HOME, mode: 'string' },
   't1-stop': { fs: tree(), cwd: HOME, mode: 'string' },
   't1-exit': { fs: tree(), cwd: HOME, mode: 'string' },
   't2-ls': { fs: tree(), cwd: HOME, mode: 'shell', goal: { exitCode: 0, commandOneOf: ['ls', 'dir'] } },
-  't2-cd': { fs: tree(), cwd: HOME, mode: 'shell', goal: { cwdEndsWith: '/projects' } },
+  't2-cd': { fs: tree(), cwd: HOME, mode: 'shell', goal: { cwdEndsWith: '/Projects' } },
   't2-cd-up': { fs: tree(), cwd: `${HOME}/projects`, mode: 'shell', goal: { cwdEquals: HOME } },
   't2-home': { fs: tree(), cwd: `${HOME}/projects`, mode: 'shell', goal: { cwdEquals: HOME } },
-  't2-absolute': { fs: tree(), cwd: HOME, mode: 'shell', goal: { cwdEndsWith: '/projects' } },
-  't2-spaces': { fs: tree(), cwd: HOME, mode: 'shell', goal: { exitCode: 0, commandIncludes: 'My' } },
-  't3-mkdir': { fs: tree(), cwd: HOME, mode: 'shell', goal: { pathExists: `${HOME}/projects/workspace` } },
-  't3-touch': { fs: tree(), cwd: `${HOME}/projects`, mode: 'shell', goal: { pathExists: `${HOME}/projects/newfile.txt` } },
-  't3-cp': { fs: tree(), cwd: `${HOME}/projects`, mode: 'shell', goal: { pathExists: `${HOME}/projects/notes-copy.txt` } },
-  't3-mv': { fs: tree(), cwd: `${HOME}/projects`, mode: 'shell', goal: { pathExists: `${HOME}/projects/renamed-notes.txt` } },
-  't3-rm-safe': { fs: tree(), cwd: `${HOME}/projects`, mode: 'shell', goal: { pathMissing: `${HOME}/projects/trash` } },
+  't2-absolute': { fs: tree(), cwd: HOME, mode: 'shell', goal: { cwdEquals: `${HOME}/Documents` } },
+  't2-spaces': {
+    fs: tree(),
+    cwd: `${HOME}/Documents`,
+    mode: 'shell',
+    goal: { cwdEquals: `${HOME}/Documents/My Notes` },
+  },
+  't3-mkdir': {
+    fs: {
+      home: {
+        justi: {
+          notes: { __file: true, content: 'draft\n', mtime: 'Aug 5 21:14' },
+        },
+      },
+    },
+    cwd: HOME,
+    mode: 'shell',
+    goal: { pathExists: `${HOME}/projects` },
+  },
+  't3-touch': { fs: tree(), cwd: `${HOME}/projects`, mode: 'shell', goal: { pathExists: `${HOME}/projects/notes.txt` } },
+  't3-cp': {
+    fs: tree(),
+    cwd: `${HOME}/projects`,
+    mode: 'shell',
+    goal: { pathExists: `${HOME}/projects/notes.txt` },
+  },
+  't3-mv': {
+    fs: tree({ projects: { 'draft.txt': { __file: true, content: 'wip\n', mtime: 'Aug 5 21:14' } } }),
+    cwd: `${HOME}/projects`,
+    mode: 'shell',
+    goal: { pathExists: `${HOME}/projects/final.txt`, pathMissing: `${HOME}/projects/draft.txt` },
+  },
+  't3-rm-safe': {
+    fs: tree({ projects: { 'old.txt': { __file: true, content: 'delete me\n', mtime: 'Aug 5 21:14' } } }),
+    cwd: `${HOME}/projects`,
+    mode: 'shell',
+    goal: { pathMissing: `${HOME}/projects/old.txt` },
+  },
   't3-confirm-ls': { fs: tree(), cwd: `${HOME}/projects`, mode: 'shell', goal: { exitCode: 0, commandOneOf: ['ls'] } },
   't4-find-name': { fs: tree(), cwd: HOME, mode: 'shell', goal: { stdoutIncludes: 'app.log', exitCode: 0 } },
   't4-grep': { fs: tree(), cwd: HOME, mode: 'shell', goal: { stdoutIncludes: 'error', exitCode: 0 } },
   't4-pipe': { fs: tree(), cwd: `${HOME}/projects`, mode: 'shell', goal: { exitCode: 0, commandIncludes: '|' } },
-  't4-head-tail': { fs: tree(), cwd: HOME, mode: 'shell', goal: { stdoutIncludes: 'ok', exitCode: 0 } },
-  't4-sort-uniq': { fs: tree(), cwd: HOME, mode: 'shell', goal: { exitCode: 0 } },
+  't4-head-tail': {
+    fs: tree({ justi: { 'app.log': { __file: true, content: 'line1\nline2\nok line\n', mtime: 'Aug 6 09:00' } } }),
+    cwd: HOME,
+    mode: 'shell',
+    goal: { stdoutIncludes: 'ok line', exitCode: 0 },
+  },
+  't4-sort-uniq': {
+    fs: tree({
+      projects: {
+        'names.txt': { __file: true, content: 'beta\nalpha\nalpha\n', mtime: 'Aug 5 21:14' },
+      },
+    }),
+    cwd: `${HOME}/projects`,
+    mode: 'shell',
+    goal: { stdoutIncludes: 'alpha', exitCode: 0 },
+  },
   't4-wc': { fs: tree(), cwd: HOME, mode: 'shell', goal: { exitCode: 0, commandOneOf: ['wc'] } },
   't19-stdout-redirect': {
     fs: tree(),
     cwd: `${HOME}/projects`,
     mode: 'shell',
-    goal: { pathExists: `${HOME}/projects/notes.txt`, exitCode: 0 },
+    goal: {
+      pathExists: `${HOME}/projects/notes.txt`,
+      fileContentIncludes: { path: `${HOME}/projects/notes.txt`, text: 'hello' },
+      stdoutEmpty: true,
+      exitCode: 0,
+    },
   },
   't19-stdin-redirect': {
     fs: tree(),
@@ -98,7 +172,7 @@ export const LESSON_LAB_BY_ID = {
     fs: tree(),
     cwd: HOME,
     mode: 'shell',
-    goal: { pathExists: `${HOME}/err.txt`, exitCode: 0 },
+    goal: { pathExists: `${HOME}/err.txt` },
   },
   't19-dev-null': { fs: tree(), cwd: HOME, mode: 'shell', goal: { exitCode: 0, commandIncludes: '/dev/null' } },
   't19-pipe-chains': {
@@ -124,9 +198,138 @@ export const LESSON_LAB_BY_ID = {
     fs: tree(),
     cwd: `${HOME}/projects`,
     mode: 'shell',
-    goal: { stdoutIncludes: '2', exitCode: 0, commandIncludes: '|' },
+    goal: { stdoutIncludes: '2', exitCode: 0 },
   },
+  't20-cut': {
+    fs: tree({ projects: { 'data.csv': { __file: true, content: 'name,role\njusti,dev\n', mtime: 'Aug 5 21:14' } } }),
+    cwd: `${HOME}/projects`,
+    mode: 'shell',
+    goal: { stdoutIncludes: 'name', exitCode: 0 },
+  },
+  't20-tr': { fs: tree(), cwd: HOME, mode: 'shell', goal: { stdoutIncludes: 'HELLO', exitCode: 0 } },
+  't20-sed': {
+    fs: tree(),
+    cwd: `${HOME}/projects`,
+    mode: 'shell',
+    goal: { stdoutIncludes: 'warn', exitCode: 0 },
+  },
+  't20-awk': {
+    fs: tree(),
+    cwd: `${HOME}/projects`,
+    mode: 'shell',
+    goal: { stdoutIncludes: 'alpha', exitCode: 0 },
+  },
+  't19-tee': { fs: tree(), cwd: HOME, mode: 'shell', goal: { pathExists: `${HOME}/build.log`, exitCode: 0 } },
   't21-env': { fs: tree(), cwd: HOME, mode: 'shell', goal: { stdoutIncludes: 'stage', exitCode: 0 } },
+  't21-which': { fs: tree(), cwd: HOME, mode: 'shell', goal: { stdoutIncludes: 'grep', exitCode: 0 } },
+  't21-profile': { fs: tree(), cwd: HOME, mode: 'string' },
+  't21-aliases': { fs: tree(), cwd: HOME, mode: 'shell', goal: { exitCode: 0 } },
+  't22-tar': { fs: tree(), cwd: HOME, mode: 'shell', goal: { pathExists: `${HOME}/backup.tar`, exitCode: 0 } },
+  't22-gzip': { fs: tree(), cwd: HOME, mode: 'shell', goal: { pathExists: `${HOME}/backup.tgz`, exitCode: 0 } },
+  't22-zip': { fs: tree(), cwd: HOME, mode: 'shell', goal: { exitCode: 0 } },
+  't23-nano': { fs: tree(), cwd: `${HOME}/projects`, mode: 'string' },
+  't23-vim': { fs: tree(), cwd: `${HOME}/projects`, mode: 'string' },
+  't24-df': { fs: tree(), cwd: HOME, mode: 'shell', goal: { stdoutIncludes: 'Filesystem', exitCode: 0 } },
+  't24-du': { fs: tree(), cwd: HOME, mode: 'shell', goal: { stdoutIncludes: 'projects', exitCode: 0 } },
+  't24-lsblk': { fs: tree(), cwd: HOME, mode: 'shell', goal: { stdoutIncludes: 'sda', exitCode: 0 } },
+  't25-users': { fs: tree(), cwd: HOME, mode: 'shell', goal: { stdoutIncludes: 'justi', exitCode: 0 } },
+  't25-groups': { fs: tree(), cwd: HOME, mode: 'shell', goal: { stdoutIncludes: 'justi', exitCode: 0 } },
+  't5-rwx': {
+    fs: permTree({ projects: { 'notes.txt': { __file: true, content: 'data\n', mode: '644', mtime: 'Aug 5 21:14' } } }),
+    cwd: `${HOME}/projects`,
+    mode: 'shell',
+    goal: { stdoutIncludes: 'notes.txt', exitCode: 0, commandOneOf: ['ls'] },
+  },
+  't5-chmod': {
+    fs: permTree(),
+    cwd: `${HOME}/projects`,
+    mode: 'shell',
+    goal: { exitCode: 0, commandIncludes: 'chmod' },
+  },
+  't5-chmod-octal': {
+    fs: permTree(),
+    cwd: `${HOME}/projects`,
+    mode: 'shell',
+    goal: { exitCode: 0, commandIncludes: 'chmod' },
+  },
+  't5-dir-execute': {
+    fs: permTree(),
+    cwd: `${HOME}/projects`,
+    mode: 'shell',
+    goal: { exitCode: 0, commandIncludes: 'chmod' },
+  },
+  't5-umask': { fs: tree(), cwd: HOME, mode: 'shell', goal: { stdoutIncludes: '0022', exitCode: 0 } },
+  't5-termux-storage': { fs: tree(), cwd: HOME, mode: 'string' },
+  't6-pip-npm': { fs: tree(), cwd: HOME, mode: 'string' },
+  't8-whoami-id': { fs: tree(), cwd: HOME, mode: 'shell', goal: { stdoutIncludes: 'uid=', exitCode: 0 } },
+  't8-ps': { fs: tree(), cwd: HOME, mode: 'shell', goal: { stdoutIncludes: 'PID', exitCode: 0 } },
+  't8-df-free': { fs: tree(), cwd: HOME, mode: 'shell', goal: { stdoutIncludes: 'Filesystem', exitCode: 0 } },
+  't9-what-termux': { fs: tree(), cwd: HOME, mode: 'shell', goal: { stdoutIncludes: 'Linux', exitCode: 0 } },
+  't9-storage': { fs: tree(), cwd: HOME, mode: 'string' },
+  't11-ipconfig': { fs: tree(), cwd: HOME, mode: 'string' },
+  't11-curl': { fs: tree(), cwd: HOME, mode: 'shell', goal: { stdoutIncludes: 'HTTP', exitCode: 0 } },
+  't11-wget': { fs: tree(), cwd: HOME, mode: 'string' },
+  't12-keys': { fs: tree(), cwd: HOME, mode: 'string' },
+  't12-exit': { fs: tree(), cwd: HOME, mode: 'string' },
+  't12-sftp': { fs: tree(), cwd: HOME, mode: 'string' },
+  't13-stop': { fs: tree(), cwd: HOME, mode: 'string' },
+  't13-resources': { fs: tree(), cwd: HOME, mode: 'shell', goal: { stdoutIncludes: 'load', exitCode: 0 } },
+  't13-ports-listen': { fs: tree(), cwd: HOME, mode: 'shell', goal: { stdoutIncludes: 'LISTEN', exitCode: 0 } },
+  't13-jobs': { fs: tree(), cwd: HOME, mode: 'shell', goal: { exitCode: 0, commandOneOf: ['jobs'] } },
+  't14-chmod-x': {
+    fs: tree({ projects: { 'hello.sh': { __file: true, content: '#!/bin/bash\necho hi\n', mode: '644', mtime: 'Aug 5 21:14' } } }),
+    cwd: `${HOME}/projects`,
+    mode: 'shell',
+    goal: { exitCode: 0, commandIncludes: 'chmod' },
+  },
+  't14-if': {
+    fs: tree({ projects: { 'note.txt': { __file: true, content: 'x\n', mode: '644', mtime: 'Aug 5 21:14' } } }),
+    cwd: `${HOME}/projects`,
+    mode: 'string',
+  },
+  't14-loop': {
+    fs: tree({ projects: { 'a.txt': { __file: true, content: '1\n', mtime: 'Aug 5 21:14' }, 'b.txt': { __file: true, content: '2\n', mtime: 'Aug 5 21:14' } } }),
+    cwd: `${HOME}/projects`,
+    mode: 'string',
+  },
+  't15-params': { fs: tree(), cwd: HOME, mode: 'string' },
+  't15-error': { fs: tree(), cwd: HOME, mode: 'string' },
+  't16-version': { fs: tree(), cwd: HOME, mode: 'shell', goal: { stdoutIncludes: 'Python', exitCode: 0 } },
+  't16-repl': { fs: tree(), cwd: HOME, mode: 'shell', goal: { stdoutIncludes: '4', exitCode: 0 } },
+  't16-run-py': {
+    fs: tree({ projects: { 'hello.py': { __file: true, content: 'print("hi")\n', mtime: 'Aug 5 21:14' } } }),
+    cwd: `${HOME}/projects`,
+    mode: 'shell',
+    goal: { stdoutIncludes: 'hi', exitCode: 0 },
+  },
+  't16-pip-venv': { fs: tree(), cwd: HOME, mode: 'string' },
+  't16-files': { fs: tree(), cwd: HOME, mode: 'shell', goal: { stdoutIncludes: 'justi', exitCode: 0 } },
+  't17-secrets': { fs: tree(), cwd: HOME, mode: 'shell', goal: { exitCode: 0, commandIncludes: 'chmod' } },
+  't17-dangerous': {
+    fs: tree({ projects: { 'a.tmp': { __file: true, content: 'x\n', mtime: 'Aug 5 21:14' } } }),
+    cwd: `${HOME}/projects`,
+    mode: 'shell',
+    goal: { stdoutIncludes: '.tmp', exitCode: 0 },
+  },
+  't17-sandbox': { fs: tree(), cwd: HOME, mode: 'string' },
+  't18-backup': { fs: tree(), cwd: HOME, mode: 'shell', goal: { stdoutIncludes: 'README', exitCode: 0 } },
+  't18-diag': { fs: tree(), cwd: HOME, mode: 'shell', goal: { exitCode: 0, commandOneOf: ['pwd', 'whoami'] } },
+  't18-final': { fs: tree(), cwd: HOME, mode: 'string' },
+  't26-wsl-list': { fs: tree(), cwd: HOME, mode: 'string' },
+  't26-wsl-run': { fs: tree(), cwd: HOME, mode: 'string' },
+  't26-wsl-paths': {
+    fs: {
+      ...tree(),
+      mnt: {
+        c: {
+          Users: { __dir: true, __meta: { mode: '755' } },
+        },
+      },
+    },
+    cwd: HOME,
+    mode: 'shell',
+    goal: { exitCode: 0, commandOneOf: ['ls'] },
+  },
   't21-path': { fs: tree(), cwd: HOME, mode: 'shell', goal: { stdoutIncludes: '/usr', exitCode: 0 } },
   't10-what-git': {
     fs: gitFs(),
@@ -253,7 +456,8 @@ export const LESSON_LAB_BY_ID = {
 };
 
 export function getLessonLab(lessonId) {
-  const base = LESSON_LAB_BY_ID[lessonId] || null;
+  const lesson = getLesson(lessonId);
+  const base = LESSON_LAB_BY_ID[lessonId] || (lesson ? inferLessonLab(lesson) : null);
   const cap = CAPSTONE_LABS[lessonId];
   if (!cap) return base;
   const merged = {
@@ -261,6 +465,7 @@ export function getLessonLab(lessonId) {
     fs: cap.fs,
     cwd: cap.cwd || base?.cwd,
     home: cap.home || base?.home || HOME,
+    gitSeed: cap.gitSeed || base?.gitSeed,
     mode: 'shell',
     steps: cap.steps,
     goal: cap.steps?.[0]?.goal || base?.goal,

@@ -21,6 +21,23 @@ export function gradeLessonPractice(session, line, shellResult, lesson, lab, lan
   if (goal?.stdoutIncludes && !stdout.includes(goal.stdoutIncludes)) {
     return fail(lang, stdout || stderr);
   }
+  if (goal?.stdoutEmpty && stdout.trim().length > 0) {
+    return fail(lang, lang === 'en' ? 'Output should be empty — check redirection.' : 'La salida debería estar vacía — revisa la redirección.');
+  }
+  if (goal?.stdoutExcludes && stdout.includes(goal.stdoutExcludes)) {
+    return fail(lang, lang === 'en' ? 'Output should be empty or redirected.' : 'La salida debería estar vacía o redirigida.');
+  }
+  if (goal?.stdoutNotIncludes && stdout.includes(goal.stdoutNotIncludes)) {
+    return fail(lang, stdout || stderr);
+  }
+  if (goal?.fileContentIncludes) {
+    const abs = resolvePath(cwd, goal.fileContentIncludes.path, home);
+    const node = getNode(session._shell.root, abs);
+    const body = node && node.content ? node.content : '';
+    if (!body.includes(goal.fileContentIncludes.text)) {
+      return fail(lang, lang === 'en' ? 'File content does not match yet.' : 'El contenido del archivo aún no coincide.');
+    }
+  }
   if (goal?.clearScreen && !shellResult.clear) {
     return fail(lang, lang === 'en' ? 'Expected clear.' : 'Se esperaba clear.');
   }
@@ -50,6 +67,20 @@ export function gradeLessonPractice(session, line, shellResult, lesson, lab, lan
   }
   if (goal?.commandIncludes && !line.toLowerCase().includes(goal.commandIncludes.toLowerCase())) {
     return fail(lang, stdout || stderr);
+  }
+  if (goal?.taughtMatchesAccept) {
+    const m = matchCommand(line, lesson.practice.accept, lang, { lesson });
+    if (!m.ok) return fail(lang, m.note || '');
+    if (goal.exitCode !== undefined && exitCode !== goal.exitCode) {
+      return fail(lang, stderr || stdout || `exit ${exitCode}`);
+    }
+    return {
+      ok: true,
+      exact: m.exact,
+      matched: m.matched,
+      note: m.note,
+      output: [stdout, stderr].filter(Boolean).join('\n') || lesson.practice.output || '',
+    };
   }
 
   const stringFallback = matchCommand(line, lesson.practice.accept, lang, { lesson });

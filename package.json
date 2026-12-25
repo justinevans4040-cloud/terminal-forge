@@ -18,6 +18,7 @@
     "verify:links": "node scripts/verify-term-links.mjs",
     "electron:dev": "concurrently \"vite\" \"wait-on http://127.0.0.1:5174 && electron .\"",
     "dist:appx": "vite build --base ./ && electron-builder --win appx",
+    "dist:win": "vite build --base ./ && electron-builder --win nsis portable zip",
     "assets:store": "python store-submission/_generate_store_assets.py"
   },
   "dependencies": {
@@ -51,7 +52,16 @@
       "target": [
         "appx"
       ],
-      "icon": "public/icon.ico"
+      "icon": "public/icon.ico",
+      "signAndEditExecutable": false
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "artifactName": "TerminalForge-Setup-${version}.${ext}"
+    },
+    "portable": {
+      "artifactName": "TerminalForge-Portable-${version}.${ext}"
     },
     "appx": {
       "identityName": "ForgeFrontSystems.TerminalForge",

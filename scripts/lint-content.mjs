@@ -6,6 +6,7 @@ import { validateLessonLabIds } from '../src/data/lessonLabs.js';
 import { ASSESSMENT_BANKS } from '../src/data/assessmentBanks.js';
 import { PLACEMENT_QUESTIONS } from '../src/data/placement.js';
 import { BANDIT_LADDER } from '../src/data/banditLadder.js';
+import { BANNED_HINT_PHRASES } from '../src/utils/pedagogy-shared.mjs';
 let failed = false;
 
 function fail(msg) {
@@ -62,6 +63,11 @@ for (const lesson of LESSONS) {
       const he = (h.en || '').trim().toLowerCase();
       if (i < 2 && taught && (he === taught || he.includes(taught)) && taught.length > 4) {
         fail(`${id}: hint level ${i + 1} must not contain full answer`);
+      }
+      for (const banned of BANNED_HINT_PHRASES) {
+        if ((h.en || '').includes(banned) || (h.es || '').includes(banned)) {
+          fail(`${id}: hintLevels[${i}] contains banned boilerplate`);
+        }
       }
     }
   }

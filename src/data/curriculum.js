@@ -25,88 +25,49 @@ import { TRACK24 } from './track24.js';
 import { TRACK25 } from './track25.js';
 import { TRACK26 } from './track26.js';
 import { TRACKS, STR, LEARNING_MODES } from './meta.js';
+import { LESSON_PEDAGOGY } from './lessonPedagogy.js';
+import {
+  buildDiagnostic,
+  buildFadedStages,
+  buildHintLevels,
+  BANNED_HINT_PHRASES,
+} from '../utils/pedagogy-shared.mjs';
 
 export { TRACKS, STR, LEARNING_MODES };
 
-function firstAcceptCmd(practice) {
-  const acc = practice?.accept;
-  if (!acc?.length) return '';
-  const first = acc[0];
-  return typeof first === 'string' ? first : first?.cmd || '';
-}
-
-function enrichPractice(practice, lesson) {
+function mergePedagogyPractice(practice, lesson) {
   if (!practice) return practice;
   const p = { ...practice };
-  const taught = (firstAcceptCmd(p) || lesson.example || '').trim();
-  const topicEn = lesson.title?.en || 'this lesson';
-  const topicEs = lesson.title?.es || 'esta lección';
+  const override = LESSON_PEDAGOGY[lesson.id]?.practice;
 
-  if (!p.hintLevels?.length) {
-    const h = p.hint || {};
-    p.hintLevels = [
-      {
-        en: 'Re-read What / Why on the card, then read the practice prompt aloud.',
-        es: 'Relee Qué / Por qué en la tarjeta y luego lee en voz alta el enunciado de práctica.',
-      },
-      {
-        en: 'Compare your attempt to the Safe example line — same verb first, then flags/paths.',
-        es: 'Compara tu intento con el ejemplo seguro: mismo verbo primero, luego banderas/rutas.',
-      },
-      {
-        en: (h.en || taught || '').trim(),
-        es: (h.es || h.en || taught || '').trim(),
-      },
-    ];
+  if (override?.hintLevels?.length === 3) {
+    p.hintLevels = override.hintLevels;
+  } else if (!p.hintLevels?.length) {
+    p.hintLevels = buildHintLevels(lesson);
   }
 
-  if (!p.diagnostic?.length) {
-    p.diagnostic = [
-      {
-        wrongPattern: '^\\s*$',
-        feedback: {
-          en: 'Type a command in the practice box, then press Run.',
-          es: 'Escribe un comando en la caja de práctica y pulsa Ejecutar.',
-        },
-      },
-      {
-        wrongPattern: '^help$|^man\\s',
-        feedback: {
-          en: 'Use the command taught in this lesson card, not help/man.',
-          es: 'Usa el comando de esta lección, no help/man.',
-        },
-      },
-    ];
+  if (override?.diagnostic?.length) {
+    p.diagnostic = override.diagnostic;
+  } else if (!p.diagnostic?.length) {
+    p.diagnostic = buildDiagnostic(lesson);
   }
 
-  if (!p.fadedStages?.length && taught && taught.includes(' ')) {
-    const verb = taught.split(/\s+/)[0];
-    p.fadedStages = [
-      {
-        prompt: {
-          en: `Faded practice — finish the command starting with: ${verb}`,
-          es: `Práctica guiada — completa el comando empezando con: ${verb}`,
-        },
-        scaffold: verb,
-        accept: typeof p.accept[0] === 'string' ? [taught] : p.accept,
-      },
-      {
-        prompt: p.prompt,
-        scaffold: '',
-        accept: p.accept,
-      },
-    ];
-  } else if (!p.fadedStages?.length && taught) {
-    p.fadedStages = [
-      {
-        prompt: {
-          en: 'Faded practice — run the full command from memory.',
-          es: 'Práctica guiada — ejecuta el comando completo de memoria.',
-        },
-        scaffold: '',
-        accept: p.accept,
-      },
-    ];
+  if (override?.fadedStages?.length) {
+    p.fadedStages = override.fadedStages;
+  } else if (!p.fadedStages?.length) {
+    const faded = buildFadedStages(lesson);
+    if (faded.length) p.fadedStages = faded;
+  }
+
+  for (const [i, h] of (p.hintLevels || []).entries()) {
+    for (const lang of ['en', 'es']) {
+      const t = h?.[lang] || '';
+      for (const banned of BANNED_HINT_PHRASES) {
+        if (t.includes(banned)) {
+          throw new Error(`${lesson.id}: hintLevels[${i}].${lang} uses banned boilerplate`);
+        }
+      }
+    }
   }
 
   return p;
@@ -123,7 +84,7 @@ function lessonWithDefaults(lesson) {
       };
     }
   }
-  const practice = enrichPractice(lesson.practice, lesson);
+  const practice = mergePedagogyPractice(lesson.practice, lesson);
   const next = {
     ...lesson,
     check: check === lesson.check ? lesson.check : check,
@@ -132,7 +93,7 @@ function lessonWithDefaults(lesson) {
   return next;
 }
 
-const RAW_LESSONS = [
+export const RAW_LESSONS = [
   ...TRACK1,
   ...TRACK2,
   ...TRACK3,

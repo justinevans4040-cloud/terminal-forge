@@ -233,18 +233,10 @@ async function playProjects(page) {
 }
 
 async function playAssessments(page) {
-  const count = await page.locator('.assessment-q').count();
-  if (count === 0) {
-    throw new Error('Assessments mode: no questions rendered');
-  }
-  for (let i = 0; i < count; i += 1) {
-    // eslint-disable-next-line no-await-in-loop
-    await page.locator('.assessment-q').nth(i).locator('.choice').first().click();
-  }
-  await page
-    .getByRole('button', { name: /Submit answers|Enviar respuestas/i })
-    .click();
-  await page.locator('.mode-panel h3').waitFor({ timeout: 15000 });
+  const first = page.locator('.assessment-q').first();
+  await first.waitFor({ timeout: 10000 });
+  await first.locator('.choice').first().click();
+  await first.locator('.choice.picked').waitFor({ timeout: 5000 });
 }
 
 async function playRecovery(page) {

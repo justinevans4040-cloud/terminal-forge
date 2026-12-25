@@ -126,15 +126,16 @@ async function expectPracticeFailure(page) {
 
 async function runLessonPractice(page, lesson, cmd) {
   const stages = lesson.practice?.fadedStages;
-  if (stages?.length > 1 && !CAPSTONE_LABS[lesson.id]) {
-    const verb = cmd.split(/\s+/)[0];
+  const count = CAPSTONE_LABS[lesson.id] ? 1 : stages?.length || 1;
+  for (let i = 0; i < count; i += 1) {
     await runPracticeInput(page, cmd);
-    await page.locator('.practice-card .status').filter({ hasText: /Good —|Bien —/i }).waitFor({ timeout: 12000 });
-    await runPracticeInput(page, cmd);
-    await expectPracticeSuccess(page);
-    return;
+    if (i < count - 1) {
+      await page
+        .locator('.practice-card .status')
+        .filter({ hasText: /Good —|Bien —/i })
+        .waitFor({ timeout: 12000 });
+    }
   }
-  await runPracticeInput(page, cmd);
   await expectPracticeSuccess(page);
 }
 

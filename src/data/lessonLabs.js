@@ -1,5 +1,5 @@
 /**
- * Per-lesson simulator sandboxes (tracks 1–4). Practice runs teachingShell when mode is shell.
+ * Per-lesson simulator sandboxes. Practice runs teachingShell when mode is shell.
  */
 import { getLesson } from './curriculum.js';
 
@@ -54,6 +54,52 @@ export const LESSON_LAB_BY_ID = {
   't4-head-tail': { fs: tree(), cwd: HOME, mode: 'shell', goal: { stdoutIncludes: 'ok', exitCode: 0 } },
   't4-sort-uniq': { fs: tree(), cwd: HOME, mode: 'shell', goal: { exitCode: 0 } },
   't4-wc': { fs: tree(), cwd: HOME, mode: 'shell', goal: { exitCode: 0, commandOneOf: ['wc'] } },
+  't19-stdout-redirect': {
+    fs: tree(),
+    cwd: `${HOME}/projects`,
+    mode: 'shell',
+    goal: { pathExists: `${HOME}/projects/notes.txt`, exitCode: 0 },
+  },
+  't19-stdin-redirect': {
+    fs: tree(),
+    cwd: `${HOME}/projects`,
+    mode: 'shell',
+    goal: { stdoutIncludes: 'alpha', exitCode: 0, commandIncludes: '<' },
+  },
+  't19-stderr-redirect': {
+    fs: tree(),
+    cwd: HOME,
+    mode: 'shell',
+    goal: { pathExists: `${HOME}/err.txt`, exitCode: 0 },
+  },
+  't19-dev-null': { fs: tree(), cwd: HOME, mode: 'shell', goal: { exitCode: 0, commandIncludes: '/dev/null' } },
+  't19-pipe-chains': {
+    fs: tree(),
+    cwd: HOME,
+    mode: 'shell',
+    goal: { stdoutIncludes: 'a', exitCode: 0, commandIncludes: '|' },
+  },
+  't19-logic-xargs': {
+    fs: tree(),
+    cwd: HOME,
+    mode: 'shell',
+    goal: { stdoutIncludes: 'recovered', exitCode: 0, commandIncludes: '||' },
+  },
+  't20-grep-flags': { fs: tree(), cwd: HOME, mode: 'shell', goal: { stdoutIncludes: 'error', exitCode: 0 } },
+  't20-grep-regex': {
+    fs: tree(),
+    cwd: `${HOME}/projects`,
+    mode: 'shell',
+    goal: { stdoutIncludes: 'error', exitCode: 0 },
+  },
+  't20-log-pipeline': {
+    fs: tree(),
+    cwd: `${HOME}/projects`,
+    mode: 'shell',
+    goal: { stdoutIncludes: '2', exitCode: 0, commandIncludes: '|' },
+  },
+  't21-env': { fs: tree(), cwd: HOME, mode: 'shell', goal: { stdoutIncludes: 'stage', exitCode: 0 } },
+  't21-path': { fs: tree(), cwd: HOME, mode: 'shell', goal: { stdoutIncludes: '/usr', exitCode: 0 } },
 };
 
 export function getLessonLab(lessonId) {

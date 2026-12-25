@@ -153,6 +153,7 @@ async function assertLessonFastTyping(page, text) {
 
 async function completeLessonEitherOrder(page) {
   await page.getByRole('heading', { name: LESSON_HEADING }).waitFor({ timeout: 15000 });
+  console.log('[smoke] lesson heading visible');
   await assertLessonFastTyping(page, 'whoami');
 
   async function runPractice() {
@@ -192,9 +193,11 @@ async function completeLessonEitherOrder(page) {
     await page.getByText(/Lesson completed|Lección completada/i).first().waitFor({ timeout: 10000 });
   }
 
+  console.log('[smoke] practice pass 1');
   await runPractice();
   await passCheck();
   await markDone();
+  console.log('[smoke] markDone pass 1');
 
   await page.evaluate(() => localStorage.clear());
   await armBootSkip(page);
@@ -348,9 +351,11 @@ async function runBrowserChecks(baseUrl) {
   try {
   await armBootSkip(page);
 
+  console.log('[smoke] goto', baseUrl);
   await page.goto(baseUrl, { waitUntil: 'domcontentloaded' });
   await skipBootOverlay(page);
   await startFromOnboarding(page);
+  console.log('[smoke] onboarded');
   await page.locator('.surface-hub, .hub-main').first().waitFor({ timeout: 15000 });
   await page.getByRole('heading', { name: 'Terminal Forge' }).waitFor({ timeout: 10000 });
 
@@ -371,7 +376,9 @@ async function runBrowserChecks(baseUrl) {
         : /Start quick path|Continue quick path/i,
   });
   await quickPathBtn.click();
+  console.log('[smoke] quick path — lesson flow');
   await completeLessonEitherOrder(page);
+  console.log('[smoke] lesson flow ok');
 
   await page.evaluate(() => localStorage.clear());
   await armBootSkip(page);
@@ -382,11 +389,15 @@ async function runBrowserChecks(baseUrl) {
   for (const name of TOOL_LABELS) {
     const play = MODE_PLAYERS[name];
     // eslint-disable-next-line no-await-in-loop
+    console.log('[smoke] hub tool', name);
+    // eslint-disable-next-line no-await-in-loop
     await openHubTool(page, name);
     // eslint-disable-next-line no-await-in-loop
     await play(page);
     // eslint-disable-next-line no-await-in-loop
     await goToolHome(page);
+    // eslint-disable-next-line no-await-in-loop
+    console.log('[smoke] hub tool done', name);
   }
 
   await page
@@ -416,6 +427,7 @@ async function runBrowserChecks(baseUrl) {
         : /Start quick path|Continue quick path/i,
   }).click();
   await page.getByRole('heading', { name: LESSON_HEADING }).waitFor({ timeout: 10000 });
+  console.log('[smoke] persistence pre-check');
   await page.waitForFunction(
     () => {
       try {
@@ -434,6 +446,7 @@ async function runBrowserChecks(baseUrl) {
   await page.reload({ waitUntil: 'domcontentloaded' });
   await skipBootOverlay(page);
   await page.getByRole('heading', { name: LESSON_HEADING }).waitFor({ timeout: 10000 });
+  console.log('[smoke] persistence reload ok');
   } catch (err) {
     await dumpSmokeDebug(page, err?.message || String(err));
     throw err;

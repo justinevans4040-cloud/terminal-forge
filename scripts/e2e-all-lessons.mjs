@@ -191,28 +191,38 @@ async function runLessonPractice(page, lesson, cmd) {
 }
 
 async function runCapstone(page, lessonId, commands) {
-  const lab = CAPSTONE_LABS[lessonId];
-  const total = lab?.steps?.length || commands.length;
   for (let i = 0; i < commands.length; i += 1) {
     const cmd = commands[i];
     if (!cmd) continue;
+    const stepLine = page.locator('.practice-card .dim-line');
+    const stepBefore = (await stepLine.textContent().catch(() => '')) || '';
     await runPracticeInput(page, cmd);
     const last = i >= commands.length - 1;
-    const statusRe = last
-      ? /Correct|Correcto|works too|también/i
-      : /done|listo|next|siguiente|Paso \d+ done|Paso \d+ listo|Step \d+ done/i;
-    await page.locator('.practice-card .status').filter({ hasText: statusRe }).waitFor({ timeout: 20000 });
-    if (!last && total > 1) {
-      await page
-        .waitForFunction(
-          (stepNum) => {
+    if (last) {
+      await expectPracticeSuccess(page);
+    } else {
+      const nextStepTag = `${i + 2}/`;
+      try {
+        await page.waitForFunction(
+          ({ prev, tag }) => {
             const t = document.querySelector('.practice-card .dim-line')?.textContent || '';
-            return t.includes(`${stepNum}/`);
+            return t !== prev && t.includes(tag);
           },
-          i + 2,
-          { timeout: 5000 },
-        )
-        .catch(() => {});
+          { prev: stepBefore, tag: nextStepTag },
+          { timeout: 20000 },
+        );
+      } catch {
+        const card = page.locator('.practice-card').first();
+        await card.getByRole('button', { name: /^(Run|Correr)$/ }).click();
+        await page.waitForFunction(
+          ({ prev, tag }) => {
+            const t = document.querySelector('.practice-card .dim-line')?.textContent || '';
+            return t !== prev && t.includes(tag);
+          },
+          { prev: stepBefore, tag: nextStepTag },
+          { timeout: 12000 },
+        );
+      }
     }
   }
 }

@@ -725,7 +725,6 @@ export default function App() {
       const displayOut = result.output ?? [shellResult.stdout, shellResult.stderr].filter(Boolean).join('\n');
       if (result.ok) {
         setOutput(displayOut + (result.note ? `\n\n${result.note}` : ''));
-        setStatus(result.exact ? X.correct : X.altOk);
         if (lab?.steps && capstoneStep < lab.steps.length - 1) {
           setCapstoneStep((s) => s + 1);
           setPracticeOk(false);
@@ -735,6 +734,7 @@ export default function App() {
               : `Paso ${capstoneStep + 1} listo — siguiente paso.`,
           );
         } else {
+          setStatus(result.exact ? X.correct : X.altOk);
           setPracticeOk(true);
         }
       } else {

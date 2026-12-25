@@ -213,15 +213,36 @@ async function playChallenges(page) {
   await page.locator('.challenge-active').waitFor({ timeout: 10000 });
   const input = page.locator('.challenge-active input').first();
   const runBtn = page.locator('.challenge-active .btn.primary');
-  const tries = ['whoami', 'pwd', 'date', 'ls', 'echo hello'];
-  for (const cmd of tries) {
+  const status = page.locator('.challenge-active .status');
+  const passStatus = /Correct|Correcto|siguiente|next/i;
+  const tries = [
+    'whoami',
+    'pwd',
+    'echo ready',
+    'echo "ready"',
+    'ls',
+    'date',
+    'echo hello',
+    'mkdir notes',
+    'cd',
+    'clear',
+    'uname',
+    'hostname',
+    'cat readme',
+  ];
+  for (let attempt = 0; attempt < tries.length * 2; attempt += 1) {
+    const cmd = tries[attempt % tries.length];
     // eslint-disable-next-line no-await-in-loop
     await input.fill(cmd);
     // eslint-disable-next-line no-await-in-loop
     await runBtn.click();
     // eslint-disable-next-line no-await-in-loop
-    const status = (await page.locator('.challenge-active .status').textContent()) || '';
-    if (/Correct|Correcto|siguiente|next/i.test(status)) return;
+    try {
+      await status.filter({ hasText: passStatus }).waitFor({ timeout: 2000 });
+      return;
+    } catch {
+      /* wrong drill — try another command */
+    }
   }
   throw new Error('Challenges mode: could not score a drill');
 }

@@ -6,6 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { RAW_LESSONS } from '../src/data/curriculum.js';
+import { TRACKS } from '../src/data/tracksCatalog.js';
 import { BANNED_REFERENCE_PHRASES } from '../src/utils/pedagogy-shared.mjs';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -105,6 +106,39 @@ for (const lesson of RAW_LESSONS) {
       (!existing.lessonId && row.lessonId) ||
       (existing.lessonId && row.lessonId && row.purpose.en.length > existing.purpose.en.length);
     if (preferNew) extras[name] = row;
+  }
+}
+
+function lessonForCommand(cmd, trackId) {
+  const norm = (s) => String(s || '').trim().toLowerCase();
+  const c = norm(cmd);
+  const onTrack = RAW_LESSONS.filter((l) => l.track === trackId);
+  return (
+    onTrack.find((l) => norm(l.example) === c || norm(l.example).startsWith(`${c} `)) ||
+    onTrack.find((l) => l.practice?.accept?.some((a) => norm(typeof a === 'string' ? a : a.cmd).startsWith(c))) ||
+    RAW_LESSONS.find((l) => norm(l.example).startsWith(c)) ||
+  null
+  );
+}
+
+for (const track of TRACKS) {
+  for (const cmd of track.commands || []) {
+    const name = cmd.split(/\s+/)[0];
+    if (!name || extras[name]) continue;
+    const lesson = lessonForCommand(cmd, track.id);
+    const base = lesson || { track: track.id, what: track.desc, platforms: null };
+    extras[name] = {
+      track: track.id,
+      lessonId: lesson?.id,
+      example: lesson?.example || cmd,
+      purpose: {
+        en: (lesson?.what?.en || track.desc?.en || cmd).trim(),
+        es: (lesson?.what?.es || track.desc?.es || cmd).trim(),
+      },
+      syntax: { en: `${name} …`, es: `${name} …` },
+      flags: lesson ? synthesizeFlags(lesson, { flags: {} }) : { en: '—', es: '—' },
+      platforms: lesson ? inferPlatforms(lesson) : inferPlatforms({ platforms: {} }),
+    };
   }
 }
 

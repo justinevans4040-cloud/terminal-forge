@@ -9487,5 +9487,315 @@ export const LESSON_PEDAGOGY = {
         }
       ]
     }
+  },
+  "t27-tmux-intro": {
+    "practice": {
+      "hintLevels": [
+        {
+          "en": "Long jobs and remote work need sessions that survive a dropped Wi‑Fi cable.",
+          "es": "Trabajos largos y remoto necesitan sesiones que sobrevivan un Wi‑Fi caído."
+        },
+        {
+          "en": "Build from these pieces: tmux new -s work, Ctrl+b d.",
+          "es": "Arma el comando con: tmux new -s work, Ctrl+b d."
+        },
+        {
+          "en": "tmux list-sessions",
+          "es": "tmux list-sessions"
+        }
+      ],
+      "diagnostic": [
+        {
+          "wrongPattern": "^\\s*$",
+          "feedback": {
+            "en": "Start with one command for “tmux sessions”, then press Run.",
+            "es": "Empieza con un comando para «Sesiones tmux», luego pulsa Ejecutar."
+          }
+        },
+        {
+          "wrongPattern": "^help$|^man\\s",
+          "feedback": {
+            "en": "Use the practice skill from “tmux sessions”; save help/man for after you try.",
+            "es": "Usa la habilidad de práctica de «Sesiones tmux»; deja help/man para después de intentar."
+          }
+        }
+      ],
+      "fadedStages": [
+        {
+          "prompt": {
+            "en": "Faded practice — finish the command starting with: tmux",
+            "es": "Práctica guiada — completa el comando empezando con: tmux"
+          },
+          "scaffold": "tmux",
+          "accept": [
+            "tmux list-sessions"
+          ]
+        },
+        {
+          "prompt": {
+            "en": "List tmux sessions (simulated).",
+            "es": "Lista sesiones tmux (simulado)."
+          },
+          "scaffold": "",
+          "accept": [
+            "tmux list-sessions",
+            "tmux ls"
+          ]
+        }
+      ]
+    }
+  },
+  "t27-tmux-panes": {
+    "practice": {
+      "hintLevels": [
+        {
+          "en": "Flipping between full-screen tabs hides context.",
+          "es": "Saltar entre pestañas a pantalla completa oculta contexto."
+        },
+        {
+          "en": "Build from these pieces: Ctrl+b %, Ctrl+b arrow.",
+          "es": "Arma el comando con: Ctrl+b %, Ctrl+b arrow."
+        },
+        {
+          "en": "tmux split-window -h",
+          "es": "tmux split-window -h"
+        }
+      ],
+      "diagnostic": [
+        {
+          "wrongPattern": "^\\s*$",
+          "feedback": {
+            "en": "Start with one command for “tmux panes”, then press Run.",
+            "es": "Empieza con un comando para «Paneles tmux», luego pulsa Ejecutar."
+          }
+        },
+        {
+          "wrongPattern": "^help$|^man\\s",
+          "feedback": {
+            "en": "Use the practice skill from “tmux panes”; save help/man for after you try.",
+            "es": "Usa la habilidad de práctica de «Paneles tmux»; deja help/man para después de intentar."
+          }
+        }
+      ],
+      "fadedStages": [
+        {
+          "prompt": {
+            "en": "Faded practice — finish the command starting with: tmux",
+            "es": "Práctica guiada — completa el comando empezando con: tmux"
+          },
+          "scaffold": "tmux",
+          "accept": [
+            "tmux split-window -h"
+          ]
+        },
+        {
+          "prompt": {
+            "en": "Split horizontally in the lab stub.",
+            "es": "Divide en horizontal en el stub del lab."
+          },
+          "scaffold": "",
+          "accept": [
+            "tmux split-window -h",
+            "tmux split-window -v"
+          ]
+        }
+      ]
+    }
+  },
+  "t27-screen": {
+    "practice": {
+      "hintLevels": [
+        {
+          "en": "Legacy servers may only have screen installed.",
+          "es": "Servidores viejos puede que solo tengan screen."
+        },
+        {
+          "en": "Build from these pieces: screen -S job.",
+          "es": "Arma el comando con: screen -S job."
+        },
+        {
+          "en": "screen -ls",
+          "es": "screen -ls"
+        }
+      ],
+      "diagnostic": [
+        {
+          "wrongPattern": "^\\s*$",
+          "feedback": {
+            "en": "Start with one command for “GNU screen”, then press Run.",
+            "es": "Empieza con un comando para «GNU screen», luego pulsa Ejecutar."
+          }
+        },
+        {
+          "wrongPattern": "^help$|^man\\s",
+          "feedback": {
+            "en": "Use the practice skill from “GNU screen”; save help/man for after you try.",
+            "es": "Usa la habilidad de práctica de «GNU screen»; deja help/man para después de intentar."
+          }
+        }
+      ],
+      "fadedStages": [
+        {
+          "prompt": {
+            "en": "Faded practice — finish the command starting with: screen",
+            "es": "Práctica guiada — completa el comando empezando con: screen"
+          },
+          "scaffold": "screen",
+          "accept": [
+            "screen -ls"
+          ]
+        },
+        {
+          "prompt": {
+            "en": "List screen sessions (simulated).",
+            "es": "Lista sesiones screen (simulado)."
+          },
+          "scaffold": "",
+          "accept": [
+            "screen -ls"
+          ]
+        }
+      ]
+    }
+  },
+  "t27-ctrl-l": {
+    "practice": {
+      "hintLevels": [
+        {
+          "en": "You keep scrollback in many terminals but get a clean canvas for new output.",
+          "es": "Conservas el historial en muchas terminales pero ganas un lienzo limpio para nueva salida."
+        },
+        {
+          "en": "Build from these pieces: Ctrl+L.",
+          "es": "Arma el comando con: Ctrl+L."
+        },
+        {
+          "en": "clear",
+          "es": "clear"
+        }
+      ],
+      "diagnostic": [
+        {
+          "wrongPattern": "^\\s*$",
+          "feedback": {
+            "en": "Start with one command for “Ctrl+L clear”, then press Run.",
+            "es": "Empieza con un comando para «Ctrl+L limpiar», luego pulsa Ejecutar."
+          }
+        },
+        {
+          "wrongPattern": "^help$|^man\\s",
+          "feedback": {
+            "en": "Use the practice skill from “Ctrl+L clear”; save help/man for after you try.",
+            "es": "Usa la habilidad de práctica de «Ctrl+L limpiar»; deja help/man para después de intentar."
+          }
+        }
+      ],
+      "fadedStages": [
+        {
+          "prompt": {
+            "en": "Faded practice — run the full command from memory.",
+            "es": "Práctica guiada — ejecuta el comando completo de memoria."
+          },
+          "scaffold": "",
+          "accept": [
+            "clear",
+            "cls",
+            "Clear-Host"
+          ]
+        }
+      ]
+    }
+  },
+  "t27-ctrl-c-z": {
+    "practice": {
+      "hintLevels": [
+        {
+          "en": "Runaway loops need Ctrl+C.",
+          "es": "Bucles descontrolados necesitan Ctrl+C."
+        },
+        {
+          "en": "Build from these pieces: Ctrl+C, Ctrl+Z.",
+          "es": "Arma el comando con: Ctrl+C, Ctrl+Z."
+        },
+        {
+          "en": "jobs",
+          "es": "jobs"
+        }
+      ],
+      "diagnostic": [
+        {
+          "wrongPattern": "^\\s*$",
+          "feedback": {
+            "en": "Start with one command for “Ctrl+C and Ctrl+Z”, then press Run.",
+            "es": "Empieza con un comando para «Ctrl+C y Ctrl+Z», luego pulsa Ejecutar."
+          }
+        },
+        {
+          "wrongPattern": "^help$|^man\\s",
+          "feedback": {
+            "en": "Use the practice skill from “Ctrl+C and Ctrl+Z”; save help/man for after you try.",
+            "es": "Usa la habilidad de práctica de «Ctrl+C y Ctrl+Z»; deja help/man para después de intentar."
+          }
+        }
+      ],
+      "fadedStages": [
+        {
+          "prompt": {
+            "en": "Faded practice — run the full command from memory.",
+            "es": "Práctica guiada — ejecuta el comando completo de memoria."
+          },
+          "scaffold": "",
+          "accept": [
+            "jobs"
+          ]
+        }
+      ]
+    }
+  },
+  "t27-history-search": {
+    "practice": {
+      "hintLevels": [
+        {
+          "en": "Retyping long deploy lines wastes time and invites typos.",
+          "es": "Reescribir líneas largas de deploy pierde tiempo e invita errores."
+        },
+        {
+          "en": "Build from these pieces: Ctrl+R.",
+          "es": "Arma el comando con: Ctrl+R."
+        },
+        {
+          "en": "history",
+          "es": "history"
+        }
+      ],
+      "diagnostic": [
+        {
+          "wrongPattern": "^\\s*$",
+          "feedback": {
+            "en": "Start with one command for “History search”, then press Run.",
+            "es": "Empieza con un comando para «Buscar en historial», luego pulsa Ejecutar."
+          }
+        },
+        {
+          "wrongPattern": "^help$|^man\\s",
+          "feedback": {
+            "en": "Use the practice skill from “History search”; save help/man for after you try.",
+            "es": "Usa la habilidad de práctica de «Buscar en historial»; deja help/man para después de intentar."
+          }
+        }
+      ],
+      "fadedStages": [
+        {
+          "prompt": {
+            "en": "Faded practice — run the full command from memory.",
+            "es": "Práctica guiada — ejecuta el comando completo de memoria."
+          },
+          "scaffold": "",
+          "accept": [
+            "history"
+          ]
+        }
+      ]
+    }
   }
 };

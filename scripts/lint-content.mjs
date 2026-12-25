@@ -6,7 +6,7 @@ import { validateLessonLabIds } from '../src/data/lessonLabs.js';
 import { ASSESSMENT_BANKS } from '../src/data/assessmentBanks.js';
 import { PLACEMENT_QUESTIONS } from '../src/data/placement.js';
 import { BANDIT_LADDER } from '../src/data/banditLadder.js';
-import { BANNED_HINT_PHRASES } from '../src/utils/pedagogy-shared.mjs';
+import { BANNED_HINT_PHRASES, BANNED_REFERENCE_PHRASES } from '../src/utils/pedagogy-shared.mjs';
 let failed = false;
 
 function fail(msg) {
@@ -88,6 +88,15 @@ for (const lesson of LESSONS) {
       if (!row.feedback?.en?.trim() || !row.feedback?.es?.trim()) {
         fail(`${id}: diagnostic[${i}].feedback missing en/es`);
       }
+    }
+  }
+  for (const ref of lesson.reference || []) {
+    const flags = `${ref.flags?.en || ''} ${ref.flags?.es || ''}`;
+    for (const ban of BANNED_REFERENCE_PHRASES) {
+      if (flags.includes(ban)) fail(`${id}: reference ${ref.name} flags filler`);
+    }
+    if (/See lesson breakdown|accepts de práctica|Common flags vary by platform/i.test(flags)) {
+      fail(`${id}: reference ${ref.name} flags filler`);
     }
   }
 }

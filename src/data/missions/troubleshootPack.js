@@ -371,19 +371,30 @@ export const PORT_CONFLICT = {
   targetLostPath: '/home/justi/stack/service.env',
   targetRestoredPath: '/home/justi/stack/service.env',
   contentMustInclude: 'PORT=3000',
-  skillsFromTracks: [11, 19],
+  skillsFromTracks: [11, 13, 19],
+  ssListen:
+    'State  Recv-Q Send-Q Local Address:Port Peer Address:Port Process\nLISTEN 0      128          *:8080            *:*     users:(("api-stub",pid=4242,fd=3))\nLISTEN 0      128          *:22              *:*     users:(("sshd",pid=10,fd=3))',
+  lsofPort: 8080,
   title: { en: 'Port already in use', es: 'Puerto ya en uso' },
   stakes: {
-    en: 'API fails to bind: something else owns port 8080. service.env still says PORT=8080 — move it to 3000.',
-    es: 'La API no enlaza: otro proceso usa 8080. service.env sigue en PORT=8080 — cámbialo a 3000.',
+    en: 'Deploy fails: “address already in use :8080”. Find what is listening, then point the app at a free port in service.env.',
+    es: 'El deploy falla: “address already in use :8080”. Mira qué escucha en ese puerto y apunta la app a uno libre en service.env.',
   },
   briefing: {
-    en: `Edit service.env so PORT=3000 (not 8080). Use cp from service.env.bak or rewrite with echo redirect.
+    en: `Something is bound to port 8080 on this host.
 
-Win = cat service.env shows PORT=3000.`,
-    es: `Edita service.env para PORT=3000 (no 8080). Usa cp desde service.env.bak o reescribe con echo y redirección.
+1. Prove it: run ss -tlnp or lsof -i :8080 and read the listener.
+2. Fix config: edit service.env so PORT=3000 (not 8080).
+3. Verify with cat service.env.
 
-Ganas = cat service.env muestra PORT=3000.`,
+Win = you ran ss or lsof for 8080 AND service.env shows PORT=3000.`,
+    es: `Algo está enlazado al puerto 8080 en este host.
+
+1. Compruébalo: ejecuta ss -tlnp o lsof -i :8080 y lee el proceso.
+2. Arregla config: en service.env pon PORT=3000 (no 8080).
+3. Verifica con cat service.env.
+
+Ganas = ejecutaste ss o lsof para 8080 Y service.env muestra PORT=3000.`,
   },
   success: {
     en: 'Port moved in config. Binding errors start in files, not in “restart harder”.',
@@ -396,13 +407,19 @@ Ganas = cat service.env muestra PORT=3000.`,
     { id: 'verify', flag: 'verified', en: 'cat shows PORT=3000', es: 'cat muestra PORT=3000' },
   ],
   hints: [
-    { en: 'cat service.env.bak', es: 'cat service.env.bak' },
-    { en: 'cp service.env.bak service.env', es: 'cp service.env.bak service.env' },
-    { en: 'Or: echo PORT=3000 > service.env', es: 'O: echo PORT=3000 > service.env' },
+    { en: 'ss -tlnp | grep 8080 (or lsof -i :8080)', es: 'ss -tlnp | grep 8080 (o lsof -i :8080)' },
+    { en: 'cp service.env.bak service.env or echo PORT=3000 > service.env', es: 'cp service.env.bak service.env o echo PORT=3000 > service.env' },
+    { en: 'cat service.env', es: 'cat service.env' },
   ],
   customWin(session) {
+    const hist = session._shell?.history || [];
+    const probed = hist.some((l) => {
+      const s = String(l).trim().toLowerCase();
+      return /\bss\b/.test(s) || /\blsof\b/.test(s);
+    });
     const node = getNode(session.root, '/home/justi/stack/service.env');
-    return !!(node && isFile(node) && String(node.content).includes('PORT=3000'));
+    const fixed = !!(node && isFile(node) && String(node.content).includes('PORT=3000'));
+    return probed && fixed;
   },
   buildTree() {
     return {
@@ -426,19 +443,24 @@ export const BAD_REDIRECT = {
   targetLostPath: '/home/justi/cron/inventory.json',
   targetRestoredPath: '/home/justi/cron/inventory.json',
   contentMustInclude: '"sku"',
-  skillsFromTracks: [19],
-  title: { en: 'Bad redirect wiped data', es: 'Mala redirección borró datos' },
+  skillsFromTracks: [14, 19],
+  cronTabLines: ['5 0 * * * /home/justi/cron/run.sh > /home/justi/cron/inventory.json'],
+  title: { en: 'Cron job clobbered JSON', es: 'Tarea cron pisó el JSON' },
   stakes: {
     en: 'A cron line used > instead of >> and overwrote inventory.json with a single word. Restore from inventory.json.bak.',
     es: 'Una línea de cron usó > en vez de >> y sobrescribió inventory.json con una palabra. Restaura desde inventory.json.bak.',
   },
   briefing: {
-    en: `inventory.json should be JSON with "sku" keys. It was clobbered.
+    en: `A nightly cron job overwrote inventory.json using > instead of >>.
 
-Copy inventory.json.bak back to inventory.json and cat to verify.`,
-    es: `inventory.json debería ser JSON con claves "sku". Fue pisado.
+1. crontab -l — read the schedule line that runs run.sh
+2. cat inventory.json — see the damage (single word)
+3. cp inventory.json.bak inventory.json and cat to verify JSON with "sku" keys`,
+    es: `Un cron nocturno pisó inventory.json usando > en vez de >>.
 
-Copia inventory.json.bak a inventory.json y verifica con cat.`,
+1. crontab -l — lee la línea que ejecuta run.sh
+2. cat inventory.json — mira el daño (una sola palabra)
+3. cp inventory.json.bak inventory.json y cat para verificar JSON con claves "sku"`,
   },
   success: {
     en: 'Data restored. > truncates; >> appends — the redirect you pick matters.',
@@ -451,7 +473,7 @@ Copia inventory.json.bak a inventory.json y verifica con cat.`,
     { id: 'verify', flag: 'verified', en: 'cat shows JSON skus', es: 'cat muestra JSON con sku' },
   ],
   hints: [
-    { en: 'cat inventory.json — only one word?', es: 'cat inventory.json — ¿solo una palabra?' },
+    { en: 'crontab -l', es: 'crontab -l' },
     { en: 'cp inventory.json.bak inventory.json', es: 'cp inventory.json.bak inventory.json' },
     { en: 'cat inventory.json again', es: 'cat inventory.json otra vez' },
   ],
@@ -469,6 +491,104 @@ Copia inventory.json.bak a inventory.json y verifica con cat.`,
       },
     };
   },
+  customWin(session) {
+    const hist = session._shell?.history || [];
+    const readCron = hist.some((l) => /^\s*crontab\s+-l\s*$/.test(String(l).trim()));
+    const copied = hist.some((l) => /cp\s+inventory\.json\.bak\s+inventory\.json/.test(String(l).trim()));
+    const node = getNode(session.root, '/home/justi/cron/inventory.json');
+    const ok = !!(node && isFile(node) && String(node.content).includes('"sku"'));
+    return readCron && copied && ok;
+  },
+};
+
+export const MERGE_CONFLICT = {
+  id: 'merge-conflict',
+  home: '/home/justi',
+  startCwd: '/home/justi/repo',
+  targetName: 'README.md',
+  targetLostPath: '/home/justi/repo/README.md',
+  targetRestoredPath: '/home/justi/repo/README.md',
+  contentMustInclude: 'CLIENT_OK',
+  skillsFromTracks: [9, 14],
+  title: { en: 'Git merge conflict', es: 'Conflicto de merge en Git' },
+  stakes: {
+    en: 'Release branch cannot merge: README.md has conflict markers. Resolve and commit.',
+    es: 'La rama release no puede fusionarse: README.md tiene marcadores de conflicto. Resuélvelo y haz commit.',
+  },
+  briefing: {
+    en: `You are mid-merge in ~/repo.
+
+1. git status — see unmerged README.md
+2. Edit README.md: remove <<<<<<< ======= >>>>>>> markers; keep the line CLIENT_OK
+3. git add README.md then git commit -m "Resolve README"
+
+Win = README has CLIENT_OK with no conflict markers and history shows git commit.`,
+    es: `Estás en medio de un merge en ~/repo.
+
+1. git status — mira README.md sin fusionar
+2. Edita README.md: quita marcadores <<<<<<< ======= >>>>>>>; deja la línea CLIENT_OK
+3. git add README.md y git commit -m "Resolve README"
+
+Ganas = README tiene CLIENT_OK sin marcadores y el historial muestra git commit.`,
+  },
+  success: {
+    en: 'Merge resolved and committed. Conflicts are normal — markers are not the final file.',
+    es: 'Merge resuelto y commiteado. Los conflictos son normales — los marcadores no son el archivo final.',
+  },
+  objectives: [
+    { id: 'orient', flag: 'oriented', en: 'git status', es: 'git status' },
+    { id: 'locate', flag: 'located', en: 'Open README.md conflict', es: 'Abre el conflicto en README.md' },
+    { id: 'restore', flag: 'restored', en: 'Write resolved README', es: 'Escribe README resuelto' },
+    { id: 'verify', flag: 'verified', en: 'git add && git commit', es: 'git add && git commit' },
+  ],
+  hints: [
+    { en: 'cat README.md', es: 'cat README.md' },
+    { en: 'printf or echo to overwrite README without markers', es: 'printf o echo para sobrescribir README sin marcadores' },
+    { en: 'git add README.md && git commit -m "Resolve README"', es: 'git add README.md && git commit -m "Resolve README"' },
+  ],
+  gitSeed: {
+    repoRoot: '/home/justi/repo',
+    branch: 'main',
+    branches: { main: 'm1', release: 'r1' },
+    commits: [
+      { id: 'm1', message: 'main readme', tree: { 'README.md': 'main line\n' } },
+      { id: 'r1', message: 'release line', tree: { 'README.md': 'release CLIENT_OK\n' } },
+    ],
+    mergeState: {
+      theirs: 'release',
+      conflicts: {
+        'README.md': {
+          ours: '<<<<<<< HEAD\nmain line\n=======\nrelease CLIENT_OK\n>>>>>>> release\n',
+          theirs: 'release CLIENT_OK\n',
+        },
+      },
+      message: 'Automatic merge failed; fix conflicts and then commit the result.',
+    },
+    tree: {
+      'README.md':
+        '<<<<<<< HEAD\nmain line\n=======\nrelease CLIENT_OK\n>>>>>>> release\n',
+    },
+  },
+  buildTree() {
+    const conflicted =
+      '<<<<<<< HEAD\nmain line\n=======\nrelease CLIENT_OK\n>>>>>>> release\n';
+    return {
+      home: {
+        justi: {
+          repo: { 'README.md': file(conflicted, 'Aug 8 09:00'), '.git': { config: file('[core]\n', 'Aug 8 09:00') } },
+        },
+      },
+    };
+  },
+  customWin(session) {
+    const node = getNode(session.root, '/home/justi/repo/README.md');
+    if (!node || !isFile(node)) return false;
+    const body = String(node.content);
+    if (body.includes('<<<<<<<') || body.includes('>>>>>>>')) return false;
+    if (!body.includes('CLIENT_OK')) return false;
+    const hist = session._shell?.history || [];
+    return hist.some((l) => /^\s*git\s+commit\b/.test(String(l).trim()));
+  },
 };
 
 export const TROUBLESHOOT_MISSIONS = [
@@ -480,4 +600,5 @@ export const TROUBLESHOOT_MISSIONS = [
   BROKEN_PATH,
   PORT_CONFLICT,
   BAD_REDIRECT,
+  MERGE_CONFLICT,
 ];

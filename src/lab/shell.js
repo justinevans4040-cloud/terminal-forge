@@ -26,6 +26,18 @@ export function createLabSession(mission) {
     home,
     env: mission.startEnv,
   });
+  if (mission.gitSeed) {
+    seedGitRepo(inner, mission.gitSeed.repoRoot, mission.gitSeed);
+  }
+  if (mission.ssListen) {
+    inner.ssListen = mission.ssListen;
+  }
+  if (mission.lsofPort) {
+    inner.lsofPort = mission.lsofPort;
+  }
+  if (mission.cronTabLines) {
+    inner.cronTabLines = mission.cronTabLines;
+  }
   return {
     missionId: mission.id,
     home,

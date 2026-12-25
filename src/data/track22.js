@@ -77,8 +77,8 @@ export const TRACK22 = [
           es: "tar [opciones] [argumentos]"
         },
         flags: {
-          en: "Common flags vary by platform; try --help on your system.",
-          es: "Las banderas cambian según la plataforma; prueba --help en tu sistema."
+          en: "Typical: -l long listing, -a all names; run --help on your OS for more.",
+          es: "Habitual: -l listado largo, -a todos los nombres; usa --help en tu sistema para más."
         }
       }
     ],
@@ -201,8 +201,8 @@ export const TRACK22 = [
           es: "tar [opciones] [argumentos]"
         },
         flags: {
-          en: "Common flags vary by platform; try --help on your system.",
-          es: "Las banderas cambian según la plataforma; prueba --help en tu sistema."
+          en: "Typical: -l long listing, -a all names; run --help on your OS for more.",
+          es: "Habitual: -l listado largo, -a todos los nombres; usa --help en tu sistema para más."
         }
       }
     ],
@@ -325,8 +325,8 @@ export const TRACK22 = [
           es: "zip [opciones] [argumentos]"
         },
         flags: {
-          en: "Common flags vary by platform; try --help on your system.",
-          es: "Las banderas cambian según la plataforma; prueba --help en tu sistema."
+          en: "Typical: -l long listing, -a all names; run --help on your OS for more.",
+          es: "Habitual: -l listado largo, -a todos los nombres; usa --help en tu sistema para más."
         }
       }
     ],
@@ -448,8 +448,8 @@ export const TRACK22 = [
           es: "Compress-Archive [opciones] [argumentos]"
         },
         flags: {
-          en: "Common flags vary by platform; try --help on your system.",
-          es: "Las banderas cambian según la plataforma; prueba --help en tu sistema."
+          en: "Typical: -l long listing, -a all names; run --help on your OS for more.",
+          es: "Habitual: -l listado largo, -a todos los nombres; usa --help en tu sistema para más."
         }
       }
     ],

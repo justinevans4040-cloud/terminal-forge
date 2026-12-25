@@ -9,6 +9,7 @@ import {
   BROKEN_PATH,
   PORT_CONFLICT,
   BAD_REDIRECT,
+  MERGE_CONFLICT,
 } from './troubleshootPack.js';
 
 export { LOST_BRIEF } from './lostBrief.js';
@@ -22,6 +23,7 @@ export {
   BROKEN_PATH,
   PORT_CONFLICT,
   BAD_REDIRECT,
+  MERGE_CONFLICT,
 } from './troubleshootPack.js';
 
 /** Flagship Operator Gym mission (product bible). */

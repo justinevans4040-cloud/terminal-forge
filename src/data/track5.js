@@ -77,8 +77,8 @@ export const TRACK5 = [
           es: "ls [opciones] [argumentos]"
         },
         flags: {
-          en: "Common flags vary by platform; try --help on your system.",
-          es: "Las banderas cambian según la plataforma; prueba --help en tu sistema."
+          en: "Typical: -l long listing, -a all names; run --help on your OS for more.",
+          es: "Habitual: -l listado largo, -a todos los nombres; usa --help en tu sistema para más."
         }
       }
     ],
@@ -224,8 +224,8 @@ export const TRACK5 = [
           es: "ls [opciones] [argumentos]"
         },
         flags: {
-          en: "Common flags vary by platform; try --help on your system.",
-          es: "Las banderas cambian según la plataforma; prueba --help en tu sistema."
+          en: "Typical: -l long listing, -a all names; run --help on your OS for more.",
+          es: "Habitual: -l listado largo, -a todos los nombres; usa --help en tu sistema para más."
         }
       }
     ],
@@ -363,8 +363,8 @@ export const TRACK5 = [
           es: "chmod [opciones] [argumentos]"
         },
         flags: {
-          en: "Common flags vary by platform; try --help on your system.",
-          es: "Las banderas cambian según la plataforma; prueba --help en tu sistema."
+          en: "Typical: -l long listing, -a all names; run --help on your OS for more.",
+          es: "Habitual: -l listado largo, -a todos los nombres; usa --help en tu sistema para más."
         }
       }
     ],
@@ -489,8 +489,8 @@ export const TRACK5 = [
           es: "sudo [opciones] [argumentos]"
         },
         flags: {
-          en: "Common flags vary by platform; try --help on your system.",
-          es: "Las banderas cambian según la plataforma; prueba --help en tu sistema."
+          en: "Typical: -l long listing, -a all names; run --help on your OS for more.",
+          es: "Habitual: -l listado largo, -a todos los nombres; usa --help en tu sistema para más."
         }
       }
     ],
@@ -607,8 +607,8 @@ export const TRACK5 = [
           es: "Get-Acl [opciones] [argumentos]"
         },
         flags: {
-          en: "Common flags vary by platform; try --help on your system.",
-          es: "Las banderas cambian según la plataforma; prueba --help en tu sistema."
+          en: "Typical: -l long listing, -a all names; run --help on your OS for more.",
+          es: "Habitual: -l listado largo, -a todos los nombres; usa --help en tu sistema para más."
         }
       }
     ],
@@ -726,8 +726,8 @@ export const TRACK5 = [
           es: "termux-setup-storage [opciones] [argumentos]"
         },
         flags: {
-          en: "Common flags vary by platform; try --help on your system.",
-          es: "Las banderas cambian según la plataforma; prueba --help en tu sistema."
+          en: "Typical: -l long listing, -a all names; run --help on your OS for more.",
+          es: "Habitual: -l listado largo, -a todos los nombres; usa --help en tu sistema para más."
         }
       }
     ],
@@ -851,8 +851,8 @@ export const TRACK5 = [
           es: "chmod [opciones] [argumentos]"
         },
         flags: {
-          en: "Common flags vary by platform; try --help on your system.",
-          es: "Las banderas cambian según la plataforma; prueba --help en tu sistema."
+          en: "Typical: -l long listing, -a all names; run --help on your OS for more.",
+          es: "Habitual: -l listado largo, -a todos los nombres; usa --help en tu sistema para más."
         }
       }
     ],
@@ -981,8 +981,8 @@ export const TRACK5 = [
           es: "chmod [opciones] [argumentos]"
         },
         flags: {
-          en: "Common flags vary by platform; try --help on your system.",
-          es: "Las banderas cambian según la plataforma; prueba --help en tu sistema."
+          en: "Typical: -l long listing, -a all names; run --help on your OS for more.",
+          es: "Habitual: -l listado largo, -a todos los nombres; usa --help en tu sistema para más."
         }
       }
     ],
@@ -1112,8 +1112,8 @@ export const TRACK5 = [
           es: "sudo [opciones] [argumentos]"
         },
         flags: {
-          en: "Common flags vary by platform; try --help on your system.",
-          es: "Las banderas cambian según la plataforma; prueba --help en tu sistema."
+          en: "Typical: -l long listing, -a all names; run --help on your OS for more.",
+          es: "Habitual: -l listado largo, -a todos los nombres; usa --help en tu sistema para más."
         }
       }
     ],
@@ -1236,8 +1236,8 @@ export const TRACK5 = [
           es: "umask [opciones] [argumentos]"
         },
         flags: {
-          en: "Common flags vary by platform; try --help on your system.",
-          es: "Las banderas cambian según la plataforma; prueba --help en tu sistema."
+          en: "Typical: -l long listing, -a all names; run --help on your OS for more.",
+          es: "Habitual: -l listado largo, -a todos los nombres; usa --help en tu sistema para más."
         }
       }
     ],

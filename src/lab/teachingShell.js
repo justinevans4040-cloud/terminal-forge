@@ -173,11 +173,61 @@ function runSimple(session, tokens, lang, io) {
     return 0;
   }
   if (cmd === 'ss') {
+    if (session.ssListen) {
+      io.stdout += String(session.ssListen).trimEnd() + '\n';
+      return 0;
+    }
+    const want = args.join(' ').toLowerCase();
+    if (want.includes('-t') || want.includes('listen') || want.includes(':')) {
+      io.stdout += 'tcp   LISTEN 0 128 *:22 *:* users:(("sshd",pid=10,fd=3))\n';
+      return 0;
+    }
     io.stdout += 'tcp   LISTEN 0 128 *:22 *:* users:(("sshd",pid=10,fd=3))\n';
     return 0;
   }
+  if (cmd === 'lsof') {
+    const portArg = args.find((a) => /^-i/.test(a)) || args.find((a) => /:\d+/.test(a));
+    if (session.lsofPort && (portArg?.includes(String(session.lsofPort)) || args.some((a) => a.includes(String(session.lsofPort))))) {
+      io.stdout += `api-stub ${session.lsofPort}/tcp (LISTEN) justi 4242\n`;
+      return 0;
+    }
+    io.stderr += msg(lang, 'lsof: no matches\n', 'lsof: sin coincidencias\n');
+    return 1;
+  }
+  if (cmd === 'crontab') {
+    if (args[0] === '-l') {
+      io.stdout +=
+        session.cronTabLines?.join('\n') ||
+        '# no crontab for justi\n';
+      if (!io.stdout.endsWith('\n')) io.stdout += '\n';
+      return 0;
+    }
+    return 0;
+  }
   if (cmd === 'jobs') {
-    io.stdout += '[1]+  Running    sleep 30 &\n';
+    io.stdout += '[1]+  Stopped    sleep 999\n';
+    return 0;
+  }
+  if (cmd === 'tmux') {
+    const sub = args[0];
+    if (sub === 'list-sessions' || sub === 'ls') {
+      io.stdout += 'work: 1 windows (created Thu Aug  7 10:00:00 2025)\n';
+      return 0;
+    }
+    if (sub === 'split-window') {
+      io.stdout += msg(lang, '(pane split simulated)\n', '(división de panel simulada)\n');
+      return 0;
+    }
+    if (sub === 'new' || (sub === 'new-session' && args.includes('-s'))) {
+      return 0;
+    }
+    return 0;
+  }
+  if (cmd === 'screen') {
+    if (args[0] === '-ls') {
+      io.stdout += 'There is a screen on:\n\t12345.job\t(Detached)\n';
+      return 0;
+    }
     return 0;
   }
   if (cmd === 'umask') {

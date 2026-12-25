@@ -470,6 +470,23 @@ export const TRACKS = [
     ],
     commands: ['wsl', 'wsl -l -v', 'wsl -e'],
   },
+  {
+    id: 27,
+    icon: '27',
+    status: 'live',
+    title: { en: 'Multiplexers & shortcuts', es: 'Multiplexores y atajos' },
+    desc: {
+      en: 'tmux, screen, Ctrl+L/C/R/Z, and job control — work fast without losing sessions.',
+      es: 'tmux, screen, Ctrl+L/C/R/Z y control de trabajos — trabaja rápido sin perder sesiones.',
+    },
+    modules: [
+      { en: 'tmux sessions and panes', es: 'Sesiones y paneles tmux' },
+      { en: 'GNU screen basics', es: 'Bases de GNU screen' },
+      { en: 'Clear and interrupt keys', es: 'Teclas limpiar e interrumpir' },
+      { en: 'History search', es: 'Búsqueda en historial' },
+    ],
+    commands: ['tmux', 'screen', 'clear', 'jobs', 'history'],
+  },
 ];
 
 /** Learning modes from the product bible */

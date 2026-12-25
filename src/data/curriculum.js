@@ -24,6 +24,7 @@ import { TRACK23 } from './track23.js';
 import { TRACK24 } from './track24.js';
 import { TRACK25 } from './track25.js';
 import { TRACK26 } from './track26.js';
+import { TRACK27 } from './track27.js';
 import { TRACKS, STR, LEARNING_MODES } from './meta.js';
 import { LESSON_PEDAGOGY } from './lessonPedagogy.js';
 import {
@@ -120,6 +121,7 @@ export const RAW_LESSONS = [
   ...TRACK24,
   ...TRACK25,
   ...TRACK26,
+  ...TRACK27,
 ];
 
 export const LESSONS = RAW_LESSONS.map(lessonWithDefaults);

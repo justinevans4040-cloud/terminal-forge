@@ -3,6 +3,216 @@
  * @type {Record<string, { purpose: { en: string, es: string }, syntax: { en: string, es: string }, flags: { en: string, es: string }, example: string, lessonId?: string, track: number, platforms?: object }>}
  */
 export const COMMAND_EXTRAS = {
+  "&&": {
+    "track": 19,
+    "example": "&&",
+    "purpose": {
+      "en": "stdout/stderr redirects, /dev/null, pipe chains, tee, xargs, and conditional && || ;",
+      "es": "Redirección stdout/stderr, /dev/null, cadenas de pipes, tee, xargs y && || ; condicionales."
+    },
+    "syntax": {
+      "en": "&& …",
+      "es": "&& …"
+    },
+    "flags": {
+      "en": "—",
+      "es": "—"
+    },
+    "platforms": {
+      "windows": {
+        "en": "Windows Terminal or PowerShell",
+        "es": "Windows Terminal o PowerShell"
+      },
+      "linux": {
+        "en": "Linux terminal or WSL",
+        "es": "Terminal Linux o WSL"
+      },
+      "termux": {
+        "en": "Termux on Android",
+        "es": "Termux en Android"
+      }
+    }
+  },
+  "<": {
+    "track": 19,
+    "example": "<",
+    "purpose": {
+      "en": "stdout/stderr redirects, /dev/null, pipe chains, tee, xargs, and conditional && || ;",
+      "es": "Redirección stdout/stderr, /dev/null, cadenas de pipes, tee, xargs y && || ; condicionales."
+    },
+    "syntax": {
+      "en": "< …",
+      "es": "< …"
+    },
+    "flags": {
+      "en": "—",
+      "es": "—"
+    },
+    "platforms": {
+      "windows": {
+        "en": "Windows Terminal or PowerShell",
+        "es": "Windows Terminal o PowerShell"
+      },
+      "linux": {
+        "en": "Linux terminal or WSL",
+        "es": "Terminal Linux o WSL"
+      },
+      "termux": {
+        "en": "Termux on Android",
+        "es": "Termux en Android"
+      }
+    }
+  },
+  ">": {
+    "track": 19,
+    "example": ">",
+    "purpose": {
+      "en": "stdout/stderr redirects, /dev/null, pipe chains, tee, xargs, and conditional && || ;",
+      "es": "Redirección stdout/stderr, /dev/null, cadenas de pipes, tee, xargs y && || ; condicionales."
+    },
+    "syntax": {
+      "en": "> …",
+      "es": "> …"
+    },
+    "flags": {
+      "en": "—",
+      "es": "—"
+    },
+    "platforms": {
+      "windows": {
+        "en": "Windows Terminal or PowerShell",
+        "es": "Windows Terminal o PowerShell"
+      },
+      "linux": {
+        "en": "Linux terminal or WSL",
+        "es": "Terminal Linux o WSL"
+      },
+      "termux": {
+        "en": "Termux on Android",
+        "es": "Termux en Android"
+      }
+    }
+  },
+  ">>": {
+    "track": 19,
+    "example": ">>",
+    "purpose": {
+      "en": "stdout/stderr redirects, /dev/null, pipe chains, tee, xargs, and conditional && || ;",
+      "es": "Redirección stdout/stderr, /dev/null, cadenas de pipes, tee, xargs y && || ; condicionales."
+    },
+    "syntax": {
+      "en": ">> …",
+      "es": ">> …"
+    },
+    "flags": {
+      "en": "—",
+      "es": "—"
+    },
+    "platforms": {
+      "windows": {
+        "en": "Windows Terminal or PowerShell",
+        "es": "Windows Terminal o PowerShell"
+      },
+      "linux": {
+        "en": "Linux terminal or WSL",
+        "es": "Terminal Linux o WSL"
+      },
+      "termux": {
+        "en": "Termux on Android",
+        "es": "Termux en Android"
+      }
+    }
+  },
+  "|": {
+    "track": 19,
+    "example": "|",
+    "purpose": {
+      "en": "stdout/stderr redirects, /dev/null, pipe chains, tee, xargs, and conditional && || ;",
+      "es": "Redirección stdout/stderr, /dev/null, cadenas de pipes, tee, xargs y && || ; condicionales."
+    },
+    "syntax": {
+      "en": "| …",
+      "es": "| …"
+    },
+    "flags": {
+      "en": "—",
+      "es": "—"
+    },
+    "platforms": {
+      "windows": {
+        "en": "Windows Terminal or PowerShell",
+        "es": "Windows Terminal o PowerShell"
+      },
+      "linux": {
+        "en": "Linux terminal or WSL",
+        "es": "Terminal Linux o WSL"
+      },
+      "termux": {
+        "en": "Termux on Android",
+        "es": "Termux en Android"
+      }
+    }
+  },
+  "||": {
+    "track": 19,
+    "example": "||",
+    "purpose": {
+      "en": "stdout/stderr redirects, /dev/null, pipe chains, tee, xargs, and conditional && || ;",
+      "es": "Redirección stdout/stderr, /dev/null, cadenas de pipes, tee, xargs y && || ; condicionales."
+    },
+    "syntax": {
+      "en": "|| …",
+      "es": "|| …"
+    },
+    "flags": {
+      "en": "—",
+      "es": "—"
+    },
+    "platforms": {
+      "windows": {
+        "en": "Windows Terminal or PowerShell",
+        "es": "Windows Terminal o PowerShell"
+      },
+      "linux": {
+        "en": "Linux terminal or WSL",
+        "es": "Terminal Linux o WSL"
+      },
+      "termux": {
+        "en": "Termux on Android",
+        "es": "Termux en Android"
+      }
+    }
+  },
+  "2>": {
+    "track": 19,
+    "example": "2>",
+    "purpose": {
+      "en": "stdout/stderr redirects, /dev/null, pipe chains, tee, xargs, and conditional && || ;",
+      "es": "Redirección stdout/stderr, /dev/null, cadenas de pipes, tee, xargs y && || ; condicionales."
+    },
+    "syntax": {
+      "en": "2> …",
+      "es": "2> …"
+    },
+    "flags": {
+      "en": "—",
+      "es": "—"
+    },
+    "platforms": {
+      "windows": {
+        "en": "Windows Terminal or PowerShell",
+        "es": "Windows Terminal o PowerShell"
+      },
+      "linux": {
+        "en": "Linux terminal or WSL",
+        "es": "Terminal Linux o WSL"
+      },
+      "termux": {
+        "en": "Termux on Android",
+        "es": "Termux en Android"
+      }
+    }
+  },
   "alias": {
     "track": 21,
     "lessonId": "t21-pwsh-profile",
@@ -31,6 +241,37 @@ export const COMMAND_EXTRAS = {
       "termux": {
         "en": "If you install pwsh, profile rules apply the same.",
         "es": "Si instalas pwsh, las reglas de perfil son las mismas."
+      }
+    }
+  },
+  "awk": {
+    "track": 20,
+    "lessonId": "t20-awk",
+    "example": "awk '{print $1}' notes.txt",
+    "purpose": {
+      "en": "awk treats each line as fields ($1, $2, …) with whitespace default. print $3 shows the third field; patterns and END blocks enable quick reports.",
+      "es": "awk trata cada línea como campos ($1, $2, …) con espacios por defecto. print $3 muestra el tercer campo; patrones y bloques END permiten informes rápidos."
+    },
+    "syntax": {
+      "en": "awk …",
+      "es": "awk …"
+    },
+    "flags": {
+      "en": "Pieces: $1, print.",
+      "es": "Piezas: $1, print."
+    },
+    "platforms": {
+      "windows": {
+        "en": "Import-Csv data.tsv | ForEach-Object { $_.Column1 }",
+        "es": "Import-Csv data.tsv | ForEach-Object { $_.Column1 }"
+      },
+      "linux": {
+        "en": "awk '{print $1}' data.txt",
+        "es": "awk '{print $1}' data.txt"
+      },
+      "termux": {
+        "en": "Same awk field idea.",
+        "es": "Misma idea de campos awk."
       }
     }
   },
@@ -96,6 +337,37 @@ export const COMMAND_EXTRAS = {
       }
     }
   },
+  "chown": {
+    "track": 5,
+    "lessonId": "t5-chown-chgrp",
+    "example": "sudo chown justi notes.txt",
+    "purpose": {
+      "en": "chown user:group file changes owner and group. chgrp group file changes only the group. You usually need admin (sudo) when you are not the owner.",
+      "es": "chown usuario:grupo archivo cambia dueño y grupo. chgrp grupo archivo cambia solo el grupo. Sueles necesitar admin (sudo) cuando no eres el dueño."
+    },
+    "syntax": {
+      "en": "chown …",
+      "es": "chown …"
+    },
+    "flags": {
+      "en": "Pieces: chown, chgrp, sudo.",
+      "es": "Piezas: chown, chgrp, sudo."
+    },
+    "platforms": {
+      "windows": {
+        "en": "takeown /F file.txt & icacls file.txt /setowner DOMAIN\\user",
+        "es": "takeown /F file.txt & icacls file.txt /setowner DOMINIO\\usuario"
+      },
+      "linux": {
+        "en": "sudo chown justi:justi notes.txt",
+        "es": "sudo chown justi:justi notes.txt"
+      },
+      "termux": {
+        "en": "chown may be limited without root on phone.",
+        "es": "chown puede estar limitado sin root en el teléfono."
+      }
+    }
+  },
   "clear": {
     "track": 1,
     "lessonId": "t1-clear",
@@ -155,6 +427,37 @@ export const COMMAND_EXTRAS = {
       "termux": {
         "en": "Use zip/unzip packages on phone.",
         "es": "Usa paquetes zip/unzip en el teléfono."
+      }
+    }
+  },
+  "copy": {
+    "track": 3,
+    "lessonId": "t3-cp",
+    "example": "cp notes.txt projects/",
+    "purpose": {
+      "en": "Copying duplicates a file to a new location while leaving the original.",
+      "es": "Copiar duplica un archivo en una nueva ubicación y deja el original."
+    },
+    "syntax": {
+      "en": "copy …",
+      "es": "copy …"
+    },
+    "flags": {
+      "en": "Pieces: cp, notes.txt, projects/.",
+      "es": "Piezas: cp, notes.txt, projects/."
+    },
+    "platforms": {
+      "windows": {
+        "en": "Copy-Item notes.txt projects\\ or copy notes.txt projects\\",
+        "es": "Copy-Item notes.txt projects\\ o copy notes.txt projects\\"
+      },
+      "linux": {
+        "en": "cp notes.txt projects/",
+        "es": "cp notes.txt projects/"
+      },
+      "termux": {
+        "en": "cp notes.txt projects/",
+        "es": "cp notes.txt projects/"
       }
     }
   },
@@ -220,6 +523,68 @@ export const COMMAND_EXTRAS = {
       }
     }
   },
+  "cut": {
+    "track": 20,
+    "lessonId": "t20-cut",
+    "example": "cut -d, -f1 data.csv",
+    "purpose": {
+      "en": "cut slices columns from line-oriented text: -d sets the delimiter (often tab or comma) and -f picks field numbers.",
+      "es": "cut corta columnas de texto por líneas: -d pone el delimitador (a menudo tab o coma) y -f elige números de campo."
+    },
+    "syntax": {
+      "en": "cut …",
+      "es": "cut …"
+    },
+    "flags": {
+      "en": "Pieces: -d,, -f1.",
+      "es": "Piezas: -d,, -f1."
+    },
+    "platforms": {
+      "windows": {
+        "en": "(Get-Content data.csv)[0].Split(\",\")[0]",
+        "es": "(Get-Content data.csv)[0].Split(\",\")[0]"
+      },
+      "linux": {
+        "en": "cut -d, -f1 data.csv",
+        "es": "cut -d, -f1 data.csv"
+      },
+      "termux": {
+        "en": "Same cut as Linux.",
+        "es": "Mismo cut que en Linux."
+      }
+    }
+  },
+  "del": {
+    "track": 3,
+    "lessonId": "t3-rm-safe",
+    "example": "rm old.txt",
+    "purpose": {
+      "en": "Deletion removes a file from the working tree. Many terminal deletes skip the Recycle Bin.",
+      "es": "Borrar quita un archivo del árbol de trabajo. Muchos borrados de terminal no pasan por la Papelera."
+    },
+    "syntax": {
+      "en": "del …",
+      "es": "del …"
+    },
+    "flags": {
+      "en": "Pieces: rm, old.txt.",
+      "es": "Piezas: rm, old.txt."
+    },
+    "platforms": {
+      "windows": {
+        "en": "Remove-Item old.txt or del old.txt. -Recurse is powerful — respect it.",
+        "es": "Remove-Item old.txt o del old.txt. -Recurse es poderoso — respétalo."
+      },
+      "linux": {
+        "en": "rm old.txt. Never practice rm -rf / on a real machine.",
+        "es": "rm old.txt. Nunca practiques rm -rf / en una máquina real."
+      },
+      "termux": {
+        "en": "Same danger model as Linux. Simulation only in this app.",
+        "es": "Mismo modelo de peligro que Linux. Solo simulación en esta app."
+      }
+    }
+  },
   "df": {
     "track": 8,
     "lessonId": "t8-df-free",
@@ -248,6 +613,68 @@ export const COMMAND_EXTRAS = {
       "termux": {
         "en": "df -h",
         "es": "df -h"
+      }
+    }
+  },
+  "dir": {
+    "track": 2,
+    "lessonId": "t2-ls",
+    "example": "ls",
+    "purpose": {
+      "en": "Listing shows files and folders in the current directory so you can see what exists before acting.",
+      "es": "Listar muestra archivos y carpetas del directorio actual para ver qué existe antes de actuar."
+    },
+    "syntax": {
+      "en": "dir …",
+      "es": "dir …"
+    },
+    "flags": {
+      "en": "Pieces: ls, -la.",
+      "es": "Piezas: ls, -la."
+    },
+    "platforms": {
+      "windows": {
+        "en": "dir and ls often both work in PowerShell.",
+        "es": "dir y ls suelen funcionar ambos en PowerShell."
+      },
+      "linux": {
+        "en": "ls -la shows hidden files and details.",
+        "es": "ls -la muestra ocultos y detalles."
+      },
+      "termux": {
+        "en": "Same as Linux ls.",
+        "es": "Igual que ls en Linux."
+      }
+    }
+  },
+  "du": {
+    "track": 24,
+    "lessonId": "t24-du",
+    "example": "du -sh projects",
+    "purpose": {
+      "en": "du totals disk usage per folder so you can find giant logs or caches.",
+      "es": "du suma el uso de disco por carpeta para encontrar logs o cachés gigantes."
+    },
+    "syntax": {
+      "en": "du …",
+      "es": "du …"
+    },
+    "flags": {
+      "en": "Pieces: du, -s -h.",
+      "es": "Piezas: du, -s -h."
+    },
+    "platforms": {
+      "windows": {
+        "en": "Get-ChildItem -Recurse | Measure-Object -Property Length -Sum",
+        "es": "Get-ChildItem -Recurse | Measure-Object -Property Length -Sum"
+      },
+      "linux": {
+        "en": "du -sh *",
+        "es": "du -sh *"
+      },
+      "termux": {
+        "en": "du -sh ~",
+        "es": "du -sh ~"
       }
     }
   },
@@ -282,6 +709,36 @@ export const COMMAND_EXTRAS = {
       }
     }
   },
+  "env": {
+    "track": 21,
+    "example": "env",
+    "purpose": {
+      "en": "env, PATH, which, profiles, aliases, PS1, and PowerShell $PROFILE.",
+      "es": "env, PATH, which, perfiles, alias, PS1 y $PROFILE de PowerShell."
+    },
+    "syntax": {
+      "en": "env …",
+      "es": "env …"
+    },
+    "flags": {
+      "en": "—",
+      "es": "—"
+    },
+    "platforms": {
+      "windows": {
+        "en": "Windows Terminal or PowerShell",
+        "es": "Windows Terminal o PowerShell"
+      },
+      "linux": {
+        "en": "Linux terminal or WSL",
+        "es": "Terminal Linux o WSL"
+      },
+      "termux": {
+        "en": "Termux on Android",
+        "es": "Termux en Android"
+      }
+    }
+  },
   "exit": {
     "track": 1,
     "lessonId": "t1-exit",
@@ -310,6 +767,36 @@ export const COMMAND_EXTRAS = {
       "termux": {
         "en": "exit leaves the session; swipe away the app is different.",
         "es": "exit sale de la sesión; deslizar la app es otra cosa."
+      }
+    }
+  },
+  "Expand-Archive": {
+    "track": 22,
+    "example": "Expand-Archive",
+    "purpose": {
+      "en": "tar, gzip, zip, and Compress-Archive for backups and handoffs.",
+      "es": "tar, gzip, zip y Compress-Archive para respaldos y entregas."
+    },
+    "syntax": {
+      "en": "Expand-Archive …",
+      "es": "Expand-Archive …"
+    },
+    "flags": {
+      "en": "—",
+      "es": "—"
+    },
+    "platforms": {
+      "windows": {
+        "en": "Windows Terminal or PowerShell",
+        "es": "Windows Terminal o PowerShell"
+      },
+      "linux": {
+        "en": "Linux terminal or WSL",
+        "es": "Terminal Linux o WSL"
+      },
+      "termux": {
+        "en": "Termux on Android",
+        "es": "Termux en Android"
       }
     }
   },
@@ -403,6 +890,37 @@ export const COMMAND_EXTRAS = {
       "termux": {
         "en": "Same as Linux find once storage is set up.",
         "es": "Igual que find en Linux cuando el almacenamiento está listo."
+      }
+    }
+  },
+  "findstr": {
+    "track": 4,
+    "lessonId": "t4-grep",
+    "example": "grep -R \"error\" .",
+    "purpose": {
+      "en": "Filename search finds the file. Content search finds the line — error text, a setting, a TODO.",
+      "es": "Buscar por nombre encuentra el archivo. Buscar contenido encuentra la línea — texto de error, un ajuste, un TODO."
+    },
+    "syntax": {
+      "en": "findstr …",
+      "es": "findstr …"
+    },
+    "flags": {
+      "en": "Pieces: grep, -R, \"error\", ..",
+      "es": "Piezas: grep, -R, \"error\", .."
+    },
+    "platforms": {
+      "windows": {
+        "en": "Select-String -Path *.txt -Pattern error   or   findstr /s /i error *.txt",
+        "es": "Select-String -Path *.txt -Pattern error   o   findstr /s /i error *.txt"
+      },
+      "linux": {
+        "en": "grep -R \"error\" .",
+        "es": "grep -R \"error\" ."
+      },
+      "termux": {
+        "en": "Same as Linux grep.",
+        "es": "Igual que grep en Linux."
       }
     }
   },
@@ -592,6 +1110,36 @@ export const COMMAND_EXTRAS = {
       }
     }
   },
+  "Get-Location": {
+    "track": 2,
+    "example": "Get-Location",
+    "purpose": {
+      "en": "Find folders, jump around, and know where you are.",
+      "es": "Encuentra carpetas, salta entre ellas y sabe dónde estás."
+    },
+    "syntax": {
+      "en": "Get-Location …",
+      "es": "Get-Location …"
+    },
+    "flags": {
+      "en": "—",
+      "es": "—"
+    },
+    "platforms": {
+      "windows": {
+        "en": "Windows Terminal or PowerShell",
+        "es": "Windows Terminal o PowerShell"
+      },
+      "linux": {
+        "en": "Linux terminal or WSL",
+        "es": "Terminal Linux o WSL"
+      },
+      "termux": {
+        "en": "Termux on Android",
+        "es": "Termux en Android"
+      }
+    }
+  },
   "Get-Process": {
     "track": 15,
     "lessonId": "t15-csv-report",
@@ -685,6 +1233,37 @@ export const COMMAND_EXTRAS = {
       }
     }
   },
+  "Get-Volume": {
+    "track": 24,
+    "lessonId": "t24-lsblk",
+    "example": "lsblk",
+    "purpose": {
+      "en": "lsblk lists disks and partitions as a tree; Windows uses Get-Volume for similar visibility.",
+      "es": "lsblk lista discos y particiones en árbol; Windows usa Get-Volume para visibilidad similar."
+    },
+    "syntax": {
+      "en": "Get-Volume …",
+      "es": "Get-Volume …"
+    },
+    "flags": {
+      "en": "Pieces: NAME, MOUNTPOINT.",
+      "es": "Piezas: NAME, MOUNTPOINT."
+    },
+    "platforms": {
+      "windows": {
+        "en": "Get-Volume",
+        "es": "Get-Volume"
+      },
+      "linux": {
+        "en": "lsblk",
+        "es": "lsblk"
+      },
+      "termux": {
+        "en": "lsblk if available; otherwise df -h",
+        "es": "lsblk si existe; si no df -h"
+      }
+    }
+  },
   "git": {
     "track": 18,
     "lessonId": "t18-github-site",
@@ -747,6 +1326,67 @@ export const COMMAND_EXTRAS = {
       }
     }
   },
+  "groups": {
+    "track": 25,
+    "lessonId": "t25-groups",
+    "example": "groups",
+    "purpose": {
+      "en": "Users belong to groups; file group bits apply to every member. usermod -aG adds group membership.",
+      "es": "Los usuarios pertenecen a grupos; los bits de grupo aplican a cada miembro. usermod -aG añade membresía."
+    },
+    "syntax": {
+      "en": "groups …",
+      "es": "groups …"
+    },
+    "flags": {
+      "en": "Pieces: groups, -aG.",
+      "es": "Piezas: groups, -aG."
+    },
+    "platforms": {
+      "windows": {
+        "en": "whoami /groups",
+        "es": "whoami /groups"
+      },
+      "linux": {
+        "en": "groups",
+        "es": "groups"
+      },
+      "termux": {
+        "en": "groups",
+        "es": "groups"
+      }
+    }
+  },
+  "gzip": {
+    "track": 22,
+    "example": "gzip",
+    "purpose": {
+      "en": "tar, gzip, zip, and Compress-Archive for backups and handoffs.",
+      "es": "tar, gzip, zip y Compress-Archive para respaldos y entregas."
+    },
+    "syntax": {
+      "en": "gzip …",
+      "es": "gzip …"
+    },
+    "flags": {
+      "en": "—",
+      "es": "—"
+    },
+    "platforms": {
+      "windows": {
+        "en": "Windows Terminal or PowerShell",
+        "es": "Windows Terminal o PowerShell"
+      },
+      "linux": {
+        "en": "Linux terminal or WSL",
+        "es": "Terminal Linux o WSL"
+      },
+      "termux": {
+        "en": "Termux on Android",
+        "es": "Termux en Android"
+      }
+    }
+  },
   "head": {
     "track": 14,
     "lessonId": "t14-shebang",
@@ -806,6 +1446,37 @@ export const COMMAND_EXTRAS = {
       "termux": {
         "en": "Same as Linux bash history.",
         "es": "Igual que el historial bash de Linux."
+      }
+    }
+  },
+  "icacls": {
+    "track": 5,
+    "lessonId": "t5-why-perms",
+    "example": "ls -l",
+    "purpose": {
+      "en": "Permissions answer: who can read, write, or run this file or folder? They exist so one bad click or pasted command cannot wipe everything.",
+      "es": "Los permisos responden: ¿quién puede leer, escribir o ejecutar este archivo o carpeta? Existen para que un clic malo o un comando pegado no borre todo."
+    },
+    "syntax": {
+      "en": "icacls …",
+      "es": "icacls …"
+    },
+    "flags": {
+      "en": "Pieces: read, write, execute.",
+      "es": "Piezas: read, write, execute."
+    },
+    "platforms": {
+      "windows": {
+        "en": "Right-click → Properties → Security, or icacls / Get-Acl in the terminal.",
+        "es": "Clic derecho → Propiedades → Seguridad, o icacls / Get-Acl en la terminal."
+      },
+      "linux": {
+        "en": "ls -l shows a permission string like -rw-r--r--",
+        "es": "ls -l muestra una cadena como -rw-r--r--"
+      },
+      "termux": {
+        "en": "Android storage access is a permission gate — Termux needs setup for shared folders.",
+        "es": "El acceso al almacenamiento de Android es un permiso — Termux necesita configuración para carpetas compartidas."
       }
     }
   },
@@ -902,6 +1573,37 @@ export const COMMAND_EXTRAS = {
       }
     }
   },
+  "jobs": {
+    "track": 27,
+    "lessonId": "t27-ctrl-c-z",
+    "example": "jobs",
+    "purpose": {
+      "en": "Ctrl+C sends interrupt — usually stops the foreground command. Ctrl+Z suspends it to the background (you can fg it later).",
+      "es": "Ctrl+C envía interrupción — suele detener el comando en primer plano. Ctrl+Z lo suspende (luego puedes usar fg)."
+    },
+    "syntax": {
+      "en": "jobs …",
+      "es": "jobs …"
+    },
+    "flags": {
+      "en": "Pieces: Ctrl+C, Ctrl+Z.",
+      "es": "Piezas: Ctrl+C, Ctrl+Z."
+    },
+    "platforms": {
+      "windows": {
+        "en": "WSL behaves like Linux. PowerShell uses Ctrl+C differently.",
+        "es": "WSL se comporta como Linux. PowerShell usa Ctrl+C distinto."
+      },
+      "linux": {
+        "en": "jobs, fg, bg after Ctrl+Z",
+        "es": "jobs, fg, bg tras Ctrl+Z"
+      },
+      "termux": {
+        "en": "Same job control basics",
+        "es": "Mismas bases de control de trabajos"
+      }
+    }
+  },
   "journalctl": {
     "track": 8,
     "lessonId": "t8-logs",
@@ -964,6 +1666,37 @@ export const COMMAND_EXTRAS = {
       }
     }
   },
+  "lsblk": {
+    "track": 24,
+    "lessonId": "t24-lsblk",
+    "example": "lsblk",
+    "purpose": {
+      "en": "lsblk lists disks and partitions as a tree; Windows uses Get-Volume for similar visibility.",
+      "es": "lsblk lista discos y particiones en árbol; Windows usa Get-Volume para visibilidad similar."
+    },
+    "syntax": {
+      "en": "lsblk …",
+      "es": "lsblk …"
+    },
+    "flags": {
+      "en": "Pieces: NAME, MOUNTPOINT.",
+      "es": "Piezas: NAME, MOUNTPOINT."
+    },
+    "platforms": {
+      "windows": {
+        "en": "Get-Volume",
+        "es": "Get-Volume"
+      },
+      "linux": {
+        "en": "lsblk",
+        "es": "lsblk"
+      },
+      "termux": {
+        "en": "lsblk if available; otherwise df -h",
+        "es": "lsblk si existe; si no df -h"
+      }
+    }
+  },
   "mkdir": {
     "track": 3,
     "lessonId": "t3-mkdir",
@@ -992,6 +1725,37 @@ export const COMMAND_EXTRAS = {
       "termux": {
         "en": "Same as Linux mkdir.",
         "es": "Igual que mkdir en Linux."
+      }
+    }
+  },
+  "mount": {
+    "track": 24,
+    "lessonId": "t24-mount",
+    "example": "mount | head",
+    "purpose": {
+      "en": "mount attaches a device or image to a directory; umount detaches it safely.",
+      "es": "mount une un dispositivo o imagen a un directorio; umount lo desconecta con seguridad."
+    },
+    "syntax": {
+      "en": "mount …",
+      "es": "mount …"
+    },
+    "flags": {
+      "en": "Pieces: mount, /mnt/c.",
+      "es": "Piezas: mount, /mnt/c."
+    },
+    "platforms": {
+      "windows": {
+        "en": "mountvol   # list volumes (admin)",
+        "es": "mountvol   # listar volúmenes (admin)"
+      },
+      "linux": {
+        "en": "mount | column -t",
+        "es": "mount | column -t"
+      },
+      "termux": {
+        "en": "termux-setup-storage  # grants shared storage",
+        "es": "termux-setup-storage  # concede almacenamiento compartido"
       }
     }
   },
@@ -1302,6 +2066,159 @@ export const COMMAND_EXTRAS = {
       "termux": {
         "en": "scp note.txt justi@host:~/note.txt",
         "es": "scp note.txt justi@host:~/note.txt"
+      }
+    }
+  },
+  "screen": {
+    "track": 27,
+    "lessonId": "t27-screen",
+    "example": "screen -ls",
+    "purpose": {
+      "en": "screen predates tmux on many servers. It also detaches long-running shells.",
+      "es": "screen es anterior a tmux en muchos servidores. También desconecta shells largos."
+    },
+    "syntax": {
+      "en": "screen …",
+      "es": "screen …"
+    },
+    "flags": {
+      "en": "Pieces: screen -S job, screen -ls.",
+      "es": "Piezas: screen -S job, screen -ls."
+    },
+    "platforms": {
+      "windows": {
+        "en": "Prefer WSL tmux; screen exists but is less common.",
+        "es": "Prefiere tmux en WSL; screen existe pero es menos común."
+      },
+      "linux": {
+        "en": "screen -ls",
+        "es": "screen -ls"
+      },
+      "termux": {
+        "en": "screen -ls if installed",
+        "es": "screen -ls si está instalado"
+      }
+    }
+  },
+  "sed": {
+    "track": 20,
+    "lessonId": "t20-sed",
+    "example": "sed 's/error/warn/' app.log",
+    "purpose": {
+      "en": "sed applies editing commands to each line of input. s/pattern/replacement/ is the classic search-and-replace on streams — often paired with files or pipes.",
+      "es": "sed aplica comandos de edición a cada línea de entrada. s/patrón/reemplazo/ es el buscar-y-reemplazar clásico en flujos — a menudo con archivos o pipes."
+    },
+    "syntax": {
+      "en": "sed …",
+      "es": "sed …"
+    },
+    "flags": {
+      "en": "Pieces: s///, g.",
+      "es": "Piezas: s///, g."
+    },
+    "platforms": {
+      "windows": {
+        "en": "(Get-Content f.txt) -replace \"old\",\"new\"",
+        "es": "(Get-Content f.txt) -replace \"viejo\",\"nuevo\""
+      },
+      "linux": {
+        "en": "sed 's/error/warn/' app.log",
+        "es": "sed 's/error/warn/' app.log"
+      },
+      "termux": {
+        "en": "Same sed basics as Linux.",
+        "es": "Mismas bases sed que Linux."
+      }
+    }
+  },
+  "Select-String": {
+    "track": 4,
+    "example": "Select-String",
+    "purpose": {
+      "en": "Find files and text, then shape output with pipes.",
+      "es": "Encuentra archivos y texto, y da forma a la salida con pipes."
+    },
+    "syntax": {
+      "en": "Select-String …",
+      "es": "Select-String …"
+    },
+    "flags": {
+      "en": "—",
+      "es": "—"
+    },
+    "platforms": {
+      "windows": {
+        "en": "Windows Terminal or PowerShell",
+        "es": "Windows Terminal o PowerShell"
+      },
+      "linux": {
+        "en": "Linux terminal or WSL",
+        "es": "Terminal Linux o WSL"
+      },
+      "termux": {
+        "en": "Termux on Android",
+        "es": "Termux en Android"
+      }
+    }
+  },
+  "Set-Acl": {
+    "track": 5,
+    "example": "Set-Acl",
+    "purpose": {
+      "en": "Who can read, write, run — and when not to use sudo.",
+      "es": "Quién puede leer, escribir, ejecutar — y cuándo no usar sudo."
+    },
+    "syntax": {
+      "en": "Set-Acl …",
+      "es": "Set-Acl …"
+    },
+    "flags": {
+      "en": "—",
+      "es": "—"
+    },
+    "platforms": {
+      "windows": {
+        "en": "Windows Terminal or PowerShell",
+        "es": "Windows Terminal o PowerShell"
+      },
+      "linux": {
+        "en": "Linux terminal or WSL",
+        "es": "Terminal Linux o WSL"
+      },
+      "termux": {
+        "en": "Termux on Android",
+        "es": "Termux en Android"
+      }
+    }
+  },
+  "Set-Content": {
+    "track": 23,
+    "lessonId": "t23-set-content",
+    "example": "Set-Content notes.txt 'hello'",
+    "purpose": {
+      "en": "Set-Content writes text to a file; Add-Content appends. Good for small config tweaks in scripts.",
+      "es": "Set-Content escribe texto en un archivo; Add-Content añade. Bueno para toques pequeños en scripts."
+    },
+    "syntax": {
+      "en": "Set-Content …",
+      "es": "Set-Content …"
+    },
+    "flags": {
+      "en": "Pieces: Set-Content, 'hello'.",
+      "es": "Piezas: Set-Content, 'hello'."
+    },
+    "platforms": {
+      "windows": {
+        "en": "Set-Content notes.txt 'hello'",
+        "es": "Set-Content notes.txt 'hello'"
+      },
+      "linux": {
+        "en": "echo hello > notes.txt",
+        "es": "echo hello > notes.txt"
+      },
+      "termux": {
+        "en": "echo hello > notes.txt",
+        "es": "echo hello > notes.txt"
       }
     }
   },
@@ -1677,6 +2594,37 @@ export const COMMAND_EXTRAS = {
       }
     }
   },
+  "tmux": {
+    "track": 27,
+    "lessonId": "t27-tmux-intro",
+    "example": "tmux list-sessions",
+    "purpose": {
+      "en": "tmux keeps terminal sessions alive when you disconnect SSH. One session can hold many windows and panes.",
+      "es": "tmux mantiene sesiones vivas cuando cortas SSH. Una sesión puede tener varias ventanas y paneles."
+    },
+    "syntax": {
+      "en": "tmux …",
+      "es": "tmux …"
+    },
+    "flags": {
+      "en": "Pieces: tmux new -s work, Ctrl+b d.",
+      "es": "Piezas: tmux new -s work, Ctrl+b d."
+    },
+    "platforms": {
+      "windows": {
+        "en": "WSL: sudo apt install tmux, then tmux new -s work",
+        "es": "WSL: sudo apt install tmux, luego tmux new -s work"
+      },
+      "linux": {
+        "en": "tmux new -s work",
+        "es": "tmux new -s work"
+      },
+      "termux": {
+        "en": "pkg install tmux; tmux new -s work",
+        "es": "pkg install tmux; tmux new -s work"
+      }
+    }
+  },
   "top": {
     "track": 13,
     "lessonId": "t13-resources",
@@ -1736,6 +2684,68 @@ export const COMMAND_EXTRAS = {
       "termux": {
         "en": "touch notes.txt",
         "es": "touch notes.txt"
+      }
+    }
+  },
+  "tr": {
+    "track": 20,
+    "lessonId": "t11-traceroute",
+    "example": "tracert 1.1.1.1",
+    "purpose": {
+      "en": "traceroute shows each hop between you and a host — where delays or drops appear.",
+      "es": "traceroute muestra cada salto entre tú y un host — dónde aparecen retrasos o caídas."
+    },
+    "syntax": {
+      "en": "tr …",
+      "es": "tr …"
+    },
+    "flags": {
+      "en": "Pieces: tracert, hop.",
+      "es": "Piezas: tracert, hop."
+    },
+    "platforms": {
+      "windows": {
+        "en": "tracert 1.1.1.1",
+        "es": "tracert 1.1.1.1"
+      },
+      "linux": {
+        "en": "traceroute -m 10 1.1.1.1",
+        "es": "traceroute -m 10 1.1.1.1"
+      },
+      "termux": {
+        "en": "traceroute 1.1.1.1",
+        "es": "traceroute 1.1.1.1"
+      }
+    }
+  },
+  "tracert": {
+    "track": 11,
+    "lessonId": "t11-traceroute",
+    "example": "tracert 1.1.1.1",
+    "purpose": {
+      "en": "traceroute shows each hop between you and a host — where delays or drops appear.",
+      "es": "traceroute muestra cada salto entre tú y un host — dónde aparecen retrasos o caídas."
+    },
+    "syntax": {
+      "en": "tracert …",
+      "es": "tracert …"
+    },
+    "flags": {
+      "en": "Pieces: tracert, hop.",
+      "es": "Piezas: tracert, hop."
+    },
+    "platforms": {
+      "windows": {
+        "en": "tracert 1.1.1.1",
+        "es": "tracert 1.1.1.1"
+      },
+      "linux": {
+        "en": "traceroute -m 10 1.1.1.1",
+        "es": "traceroute -m 10 1.1.1.1"
+      },
+      "termux": {
+        "en": "traceroute 1.1.1.1",
+        "es": "traceroute 1.1.1.1"
       }
     }
   },
@@ -1832,6 +2842,67 @@ export const COMMAND_EXTRAS = {
       }
     }
   },
+  "uniq": {
+    "track": 4,
+    "example": "uniq",
+    "purpose": {
+      "en": "Find files and text, then shape output with pipes.",
+      "es": "Encuentra archivos y texto, y da forma a la salida con pipes."
+    },
+    "syntax": {
+      "en": "uniq …",
+      "es": "uniq …"
+    },
+    "flags": {
+      "en": "—",
+      "es": "—"
+    },
+    "platforms": {
+      "windows": {
+        "en": "Windows Terminal or PowerShell",
+        "es": "Windows Terminal o PowerShell"
+      },
+      "linux": {
+        "en": "Linux terminal or WSL",
+        "es": "Terminal Linux o WSL"
+      },
+      "termux": {
+        "en": "Termux on Android",
+        "es": "Termux en Android"
+      }
+    }
+  },
+  "vim": {
+    "track": 23,
+    "lessonId": "t23-vim",
+    "example": "vim notes.txt",
+    "purpose": {
+      "en": "vim has modes: Normal for movement, Insert (i) for typing, :wq saves and quits.",
+      "es": "vim tiene modos: Normal para moverse, Insert (i) para escribir, :wq guarda y sale."
+    },
+    "syntax": {
+      "en": "vim …",
+      "es": "vim …"
+    },
+    "flags": {
+      "en": "Pieces: i, :wq.",
+      "es": "Piezas: i, :wq."
+    },
+    "platforms": {
+      "windows": {
+        "en": "wsl vim notes.txt",
+        "es": "wsl vim notes.txt"
+      },
+      "linux": {
+        "en": "vim notes.txt",
+        "es": "vim notes.txt"
+      },
+      "termux": {
+        "en": "vim notes.txt",
+        "es": "vim notes.txt"
+      }
+    }
+  },
   "wc": {
     "track": 4,
     "lessonId": "t4-wc",
@@ -1860,6 +2931,37 @@ export const COMMAND_EXTRAS = {
       "termux": {
         "en": "Same as Linux wc.",
         "es": "Igual que wc en Linux."
+      }
+    }
+  },
+  "wget": {
+    "track": 11,
+    "lessonId": "t11-wget",
+    "example": "wget https://example.com/file.zip",
+    "purpose": {
+      "en": "wget fetches files from HTTP/HTTPS — great for mirrors, installers, and log bundles on servers.",
+      "es": "wget trae archivos por HTTP/HTTPS — ideal para mirrors, instaladores y bundles de logs en servidores."
+    },
+    "syntax": {
+      "en": "wget …",
+      "es": "wget …"
+    },
+    "flags": {
+      "en": "Pieces: wget, -O.",
+      "es": "Piezas: wget, -O."
+    },
+    "platforms": {
+      "windows": {
+        "en": "curl -O https://example.com/file.zip",
+        "es": "curl -O https://example.com/file.zip"
+      },
+      "linux": {
+        "en": "wget https://example.com/file.zip",
+        "es": "wget https://example.com/file.zip"
+      },
+      "termux": {
+        "en": "wget https://example.com/file.zip",
+        "es": "wget https://example.com/file.zip"
       }
     }
   },
@@ -1953,6 +3055,67 @@ export const COMMAND_EXTRAS = {
       "termux": {
         "en": "pkg update && pkg install git",
         "es": "pkg update && pkg install git"
+      }
+    }
+  },
+  "wsl": {
+    "track": 26,
+    "lessonId": "t26-wsl-list",
+    "example": "wsl -l -v",
+    "purpose": {
+      "en": "WSL runs Linux alongside Windows. wsl -l -v shows installed distributions and their version (WSL2 vs WSL1).",
+      "es": "WSL corre Linux junto a Windows. wsl -l -v muestra distros instaladas y su versión (WSL2 vs WSL1)."
+    },
+    "syntax": {
+      "en": "wsl …",
+      "es": "wsl …"
+    },
+    "flags": {
+      "en": "Pieces: wsl, -l -v.",
+      "es": "Piezas: wsl, -l -v."
+    },
+    "platforms": {
+      "windows": {
+        "en": "wsl -l -v",
+        "es": "wsl -l -v"
+      },
+      "linux": {
+        "en": "Not applicable — you are already on Linux.",
+        "es": "No aplica — ya estás en Linux."
+      },
+      "termux": {
+        "en": "Use proot/chroot ideas analogously; not classic WSL.",
+        "es": "Ideas proot/chroot análogas; no WSL clásico."
+      }
+    }
+  },
+  "xargs": {
+    "track": 19,
+    "example": "xargs",
+    "purpose": {
+      "en": "stdout/stderr redirects, /dev/null, pipe chains, tee, xargs, and conditional && || ;",
+      "es": "Redirección stdout/stderr, /dev/null, cadenas de pipes, tee, xargs y && || ; condicionales."
+    },
+    "syntax": {
+      "en": "xargs …",
+      "es": "xargs …"
+    },
+    "flags": {
+      "en": "—",
+      "es": "—"
+    },
+    "platforms": {
+      "windows": {
+        "en": "Windows Terminal or PowerShell",
+        "es": "Windows Terminal o PowerShell"
+      },
+      "linux": {
+        "en": "Linux terminal or WSL",
+        "es": "Terminal Linux o WSL"
+      },
+      "termux": {
+        "en": "Termux on Android",
+        "es": "Termux en Android"
       }
     }
   },

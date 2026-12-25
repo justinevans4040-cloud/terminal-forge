@@ -588,10 +588,6 @@ export default function App() {
     setMode('lessons');
   }
 
-  if (!ready) {
-    return <div className="boot">Terminal Forge</div>;
-  }
-
   const liveTools = LEARNING_MODES.filter((m) => m.id !== 'lessons' && m.status === 'live');
   const viewKey = `${surface}-${mode}-${trackId}-${lesson?.id || 'none'}`;
 
@@ -637,6 +633,11 @@ export default function App() {
   function onNavSelect(item) {
     item.action?.();
   }
+
+  if (!ready) {
+    return <div className="boot">Terminal Forge</div>;
+  }
+
   const lessonSymbolId = lesson ? symbolIdForLesson(lesson) : 'dollar-prompt';
   const trackDoneCount = trackLessons.filter((l) => completed.has(l.id)).length;
 

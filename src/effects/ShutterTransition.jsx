@@ -6,29 +6,33 @@ export default function ShutterTransition({ viewKey, children, className = '' })
   const [rendered, setRendered] = useState(children);
   const [phase, setPhase] = useState('open');
   const first = useRef(true);
+  const prevKey = useRef(viewKey);
 
   useEffect(() => {
-    if (first.current) {
-      first.current = false;
-      setRendered(children);
+    setRendered(children);
+  }, [children]);
+
+  useEffect(() => {
+    if (prevKey.current === viewKey) return;
+    prevKey.current = viewKey;
+
+    if (reduced) {
+      setPhase('open');
       return;
     }
-    if (reduced) {
-      setRendered(children);
+    if (first.current) {
+      first.current = false;
       setPhase('open');
       return;
     }
     setPhase('closing');
-    const t1 = setTimeout(() => {
-      setRendered(children);
-      setPhase('opening');
-    }, 180);
+    const t1 = setTimeout(() => setPhase('opening'), 180);
     const t2 = setTimeout(() => setPhase('open'), 380);
     return () => {
       clearTimeout(t1);
       clearTimeout(t2);
     };
-  }, [viewKey, children, reduced]);
+  }, [viewKey, reduced]);
 
   return (
     <div className={`shutter-wrap ${className} shutter-${phase}`.trim()} data-view={viewKey}>

@@ -224,30 +224,15 @@ async function playChallenges(page) {
   const runBtn = page.locator('.challenge-active .btn.primary');
   const status = page.locator('.challenge-active .status');
   const passStatus = /Correct|Correcto|siguiente|next/i;
-  const tries = [
-    'whoami',
-    'pwd',
-    'echo ready',
-    'echo "ready"',
-    'ls',
-    'date',
-    'echo hello',
-    'mkdir notes',
-    'cd',
-    'clear',
-    'uname',
-    'hostname',
-    'cat readme',
-  ];
-  for (let attempt = 0; attempt < tries.length * 2; attempt += 1) {
-    const cmd = tries[attempt % tries.length];
+  for (let attempt = 0; attempt < CHALLENGE_CMDS.length; attempt += 1) {
+    const cmd = CHALLENGE_CMDS[attempt];
     // eslint-disable-next-line no-await-in-loop
     await input.fill(cmd);
     // eslint-disable-next-line no-await-in-loop
     await runBtn.click();
     // eslint-disable-next-line no-await-in-loop
     try {
-      await status.filter({ hasText: passStatus }).waitFor({ timeout: 2000 });
+      await status.filter({ hasText: passStatus }).waitFor({ timeout: 450 });
       return;
     } catch {
       /* wrong drill — try another command */

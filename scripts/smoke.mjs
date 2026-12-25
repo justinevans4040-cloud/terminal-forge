@@ -334,8 +334,23 @@ async function runBrowserChecks(baseUrl) {
   await page.locator('.symbol-search').first().waitFor({ timeout: 10000 });
   await goToolHome(page);
 
-  await quickPathBtn.click();
+  await page.getByRole('button', {
+    name:
+      TARGET_LANG === 'es'
+        ? /Iniciar ruta rápida|Continuar ruta rápida/i
+        : /Start quick path|Continue quick path/i,
+  }).click();
   await page.getByRole('heading', { name: LESSON_HEADING }).waitFor({ timeout: 10000 });
+  await page.waitForFunction(() => {
+    try {
+      const raw = localStorage.getItem('terminal-forge-state-v2');
+      if (!raw) return false;
+      const s = JSON.parse(raw);
+      return s.surface === 'track' && s.lessonId;
+    } catch {
+      return false;
+    }
+  });
   await armBootSkip(page);
   await page.reload({ waitUntil: 'domcontentloaded' });
   await skipBootOverlay(page);

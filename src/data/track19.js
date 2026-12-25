@@ -682,19 +682,19 @@ export const TRACK19 = [
     example: "echo build | tee build.log",
     reference: [
       {
-        name: "echo",
-        example: "echo \"b a c\" | sort | head -n 2",
+        name: "tee",
+        example: "echo build | tee build.log",
         purpose: {
-          en: "Each | passes the left command’s stdout into the right command’s stdin. Long chains are how you sort, filter, count, and slice without temporary files.",
-          es: "Cada | pasa el stdout del comando izquierdo al stdin del derecho. Las cadenas largas son cómo ordenas, filtras, cuentas y cortas sin archivos temporales."
+          en: "tee reads stdin and writes two places: your screen and a file. Build logs you can watch live while keeping a record for later.",
+          es: "tee lee stdin y escribe en dos sitios: tu pantalla y un archivo. Armas logs que ves en vivo mientras guardas registro para después."
         },
         syntax: {
-          en: "echo [options] [arguments]",
-          es: "echo [opciones] [argumentos]"
+          en: "tee [-a] [file]",
+          es: "tee [-a] [archivo]"
         },
         flags: {
-          en: "See lesson breakdown and practice accepts.",
-          es: "Mira el desglose de la lección y los accepts de práctica."
+          en: "-a appends to the file instead of overwriting.",
+          es: "-a añade al archivo en vez de sobrescribir."
         }
       }
     ],

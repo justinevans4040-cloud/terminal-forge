@@ -58,7 +58,10 @@ function runSimple(session, tokens, lang, io) {
   if (!argv.length) return 0;
   if (argv[0].toLowerCase() === 'sudo') {
     const flag = argv[1];
-    if (flag === '-v' || flag === '-k') return 0;
+    if (flag === '-v' || flag === '-k') {
+      io.stdout += msg(lang, 'credential check OK\n', 'credenciales OK\n');
+      return 0;
+    }
     return runSimple(session, argv.slice(1), lang, io);
   }
   let cmd = argv[0];
@@ -97,16 +100,12 @@ function runSimple(session, tokens, lang, io) {
     return 0;
   }
   if (cmd === 'echo') {
-    const parts = args.map((a) => expandVars(a, session.env, session.home, session.lastExit));
-    io.stdout += `${parts.join(' ')}\n`;
+    const echoArgs = args[0] === '-e' ? args.slice(1) : args;
+    const parts = echoArgs.map((a) => expandVars(a, session.env, session.home, session.lastExit));
+    let text = parts.join(' ');
+    if (args[0] === '-e') text = text.replace(/\\n/g, '\n');
+    io.stdout += `${text}${text.endsWith('\n') ? '' : '\n'}`;
     return 0;
-  }
-  if (cmd === 'sudo') {
-    if (args[0] === '-v' || args[0] === '-k') {
-      io.stdout += msg(lang, 'credential check OK\n', 'credenciales OK\n');
-      return 0;
-    }
-    return runSimple(session, args, lang, io);
   }
   if (cmd === 'chown' || cmd === 'chgrp') {
     return 0;
@@ -142,7 +141,7 @@ function runSimple(session, tokens, lang, io) {
     return 0;
   }
   if (cmd === 'df') {
-    const human = args.some((a) => a === '-h' || a === '-H');
+    const human = args.some((a) => a === '-h' || a === '-H' || a === '-hH');
     io.stdout += human
       ? 'Filesystem      Size  Used Avail Use% Mounted on\n/dev/root        20G   8G   11G  43% /\n'
       : 'Filesystem     1K-blocks    Used Available Use% Mounted on\n';
@@ -357,6 +356,15 @@ function runSimple(session, tokens, lang, io) {
   }
   if (cmd === 'grep') {
     return cmdGrep(session, args, lang, io);
+  }
+  if (cmd === 'printf') {
+    if (args[0] === '%s\\n' || args[0] === '%s\n') {
+      io.stdout += args.slice(1).join('\n') + '\n';
+      return 0;
+    }
+    let text = args.join(' ').replace(/\\n/g, '\n');
+    io.stdout += text + (text.endsWith('\n') ? '' : '\n');
+    return 0;
   }
   if (cmd === 'sort') {
     return cmdSort(session, args, io);

@@ -23,11 +23,11 @@ async function materializeFixture(rootDir) {
   return home;
 }
 
-function runBash(home, line) {
+function runBash(cwd, line, bashHome) {
   const res = spawnSync('bash', ['-lc', line], {
-    cwd: home,
+    cwd,
     encoding: 'utf8',
-    env: { ...process.env, HOME: home, PATH: '/usr/bin:/bin' },
+    env: { ...process.env, HOME: bashHome, PATH: '/usr/bin:/bin' },
   });
   return {
     stdout: res.stdout || '',
@@ -36,9 +36,9 @@ function runBash(home, line) {
   };
 }
 
-function runSim(line) {
+function runSim(line, cwd = PARITY_HOME) {
   const root = cloneTree(parityFixture());
-  const session = createShellSession({ root, cwd: PARITY_HOME, home: PARITY_HOME });
+  const session = createShellSession({ root, cwd, home: PARITY_HOME });
   return executeShellLine(session, line, 'en');
 }
 
@@ -48,33 +48,44 @@ test('bash parity suite', async (t) => {
   try {
     for (const c of BASH_PARITY_CASES) {
       await t.test(c.id, async () => {
-        const bash = runBash(home, c.line);
-        const sim = runSim(c.line);
+        const relCwd = c.cwd?.startsWith(PARITY_HOME) ? c.cwd.replace(PARITY_HOME, home) : home;
+        const bash = c.skipBash ? null : runBash(relCwd, c.line, home);
+        const sim = runSim(c.line, c.cwd || PARITY_HOME);
         if (c.expectExit !== undefined) {
-          assert.equal(bash.exitCode, c.expectExit, `bash exit for ${c.id}`);
+          if (bash) assert.equal(bash.exitCode, c.expectExit, `bash exit for ${c.id}`);
           assert.equal(sim.exitCode, c.expectExit, `sim exit for ${c.id}`);
         }
         if (c.expectStdout !== undefined) {
           assert.equal(sim.stdout, c.expectStdout, `sim stdout ${c.id}`);
         }
         if (c.expectStdoutIncludes) {
-          assert.ok(
-            bash.stdout.includes(c.expectStdoutIncludes) || bash.stderr.includes(c.expectStdoutIncludes),
-            `bash output includes ${c.expectStdoutIncludes}`,
-          );
+          if (bash) {
+            assert.ok(
+              bash.stdout.includes(c.expectStdoutIncludes) || bash.stderr.includes(c.expectStdoutIncludes),
+              `bash output includes ${c.expectStdoutIncludes}`,
+            );
+          }
           assert.ok(sim.stdout.includes(c.expectStdoutIncludes), `sim stdout includes for ${c.id}`);
         }
         if (c.expectStderrIncludes) {
-          assert.ok(
-            bash.stderr.includes(c.expectStderrIncludes) || bash.stdout.includes(c.expectStderrIncludes),
-            `bash output includes ${c.expectStderrIncludes}`,
-          );
+          if (bash) {
+            assert.ok(
+              bash.stderr.includes(c.expectStderrIncludes) || bash.stdout.includes(c.expectStderrIncludes),
+              `bash output includes ${c.expectStderrIncludes}`,
+            );
+          }
           assert.ok(
             sim.stderr.includes(c.expectStderrIncludes) || sim.stdout.includes(c.expectStderrIncludes),
             `sim stderr includes for ${c.id}`,
           );
         }
-        if (bash.exitCode === sim.exitCode && c.expectStdout === undefined && !c.expectStdoutIncludes) {
+        if (
+          bash &&
+          bash.exitCode === sim.exitCode &&
+          c.expectStdout === undefined &&
+          !c.expectStdoutIncludes &&
+          !c.expectStderrIncludes
+        ) {
           assert.equal(sim.exitCode, bash.exitCode, `exit code match ${c.id}`);
         }
       });

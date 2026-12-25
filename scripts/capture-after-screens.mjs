@@ -11,6 +11,20 @@ const HOST = '127.0.0.1';
 const START_PORT = 4185;
 const OUT = path.join('redesign', 'terminal-forge', 'after');
 
+async function waitForPreview(url, timeoutMs = 30000) {
+  const started = Date.now();
+  while (Date.now() - started < timeoutMs) {
+    try {
+      const res = await fetch(url);
+      if (res.ok) return;
+    } catch {
+      // keep waiting
+    }
+    await new Promise((r) => setTimeout(r, 500));
+  }
+  throw new Error(`Preview server did not become ready at ${url}`);
+}
+
 async function getAvailablePort(startPort) {
   for (let port = startPort; port < startPort + 50; port += 1) {
     const ok = await new Promise((resolve) => {
@@ -24,10 +38,9 @@ async function getAvailablePort(startPort) {
   throw new Error('no port');
 }
 
-async function shot(page, name) {
+async function shot(page, name, fullPage = false) {
   const file = path.join(OUT, name);
-  await page.setViewportSize({ width: 1280, height: 800 });
-  await page.screenshot({ path: file, fullPage: false });
+  await page.screenshot({ path: file, fullPage });
   console.log('saved', file);
 }
 
@@ -35,12 +48,70 @@ async function main() {
   fs.mkdirSync(OUT, { recursive: true });
   const port = await getAvailablePort(START_PORT);
   const base = `http://${HOST}:${port}/`;
-  const child = spawn(`npm run preview -- --host ${HOST} --port ${port}`, { shell: true, stdio: 'inherit' });
+  const child = spawn(`npm run preview -- --host ${HOST} --port ${port}`, {
+    shell: true,
+    stdio: 'pipe',
+  });
+  await waitForPreview(base);
+
   const browser = await chromium.launch({ headless: true });
   const page = await browser.newPage();
+  await page.setViewportSize({ width: 1280, height: 800 });
+
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+
   await page.goto(base, { waitUntil: 'domcontentloaded' });
+  await shot(page, '00-onboarding.png');
+
   await page.getByRole('button', { name: /Start learning/i }).click();
-  await shot(page, '01-hub.png');
+  await page.getByRole('heading', { name: 'Terminal Forge' }).waitFor({ timeout: 10000 });
+  await shot(page, '02-hub.png');
+
+  await page.getByRole('button', { name: /Start quick path|Continue quick path/i }).click();
+  await page.getByRole('heading', { name: /Reading the waiting line/i }).waitFor({ timeout: 10000 });
+  await shot(page, '03-lesson-top.png');
+  await page.locator('.practice-card').scrollIntoViewIfNeeded();
+  await shot(page, '04-lesson-lab.png');
+
+  await page.getByRole('button', { name: /All disciplines|Home/i }).first().click();
+  await page.getByRole('heading', { name: /Choose a discipline/i }).waitFor({ timeout: 10000 });
+
+  const tools = ['Challenges', 'Troubleshooting', 'Projects', 'Assessments', 'Recovery'];
+  let i = 10;
+  for (const label of tools) {
+    await page.getByRole('button', { name: label }).click();
+    await page.getByRole('button', { name: /Home/i }).waitFor({ timeout: 10000 });
+    await shot(page, `${i}-tool-${label.toLowerCase()}.png`);
+    i += 1;
+    await page.getByRole('button', { name: /Home/i }).click();
+  }
+
+  await page.getByRole('button', { name: /Command reference/i }).click();
+  await shot(page, '16-command-reference.png');
+  await page.getByRole('button', { name: /Home/i }).click();
+
+  await page.getByRole('button', { name: /Symbol index/i }).click();
+  await shot(page, '17-symbol-index.png');
+  await page.getByRole('button', { name: /Home/i }).click();
+
+  await page.getByRole('button', { name: /Enter operator gym/i }).click();
+  await page.getByRole('button', { name: /Enter the machine/i }).click();
+  await shot(page, '18-gym-terminal.png');
+  await page.getByRole('button', { name: /Hub|Home/i }).first().click();
+
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.getByRole('button', { name: /Symbol index/i }).click();
+  const focusTarget = page.locator('.symbol-search, input.symbol-search').first();
+  await focusTarget.focus();
+  await shot(page, '19-keyboard-focus.png');
+  await page.getByRole('button', { name: /Home/i }).click();
+
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await shot(page, '20-reduced-motion-hub.png');
+
+  await page.setViewportSize({ width: 420, height: 800 });
+  await shot(page, '21-layout-420.png', true);
+
   await browser.close();
   child.kill('SIGTERM');
 }

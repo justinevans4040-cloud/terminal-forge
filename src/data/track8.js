@@ -9,7 +9,7 @@ export const TRACK8 = [
     title: { en: 'Linux filesystem layout', es: 'Estructura del sistema de archivos' },
     subtitle: { en: '/home /etc /var /tmp', es: '/home /etc /var /tmp' },
     what: {
-      en: 'Linux starts at / (root). Common folds: /home (people), /etc (config), /var (logs/data), /tmp (temporary).',
+      en: 'Linux starts at / (root). Common folders: /home (people), /etc (config), /var (logs/data), /tmp (temporary).',
       es: 'Linux empieza en / (raíz). Carpetas comunes: /home (personas), /etc (config), /var (logs/datos), /tmp (temporal).',
     },
     why: {
@@ -247,7 +247,7 @@ export const TRACK8 = [
       choices: [
         { en: 'Evidence of what the system did', es: 'Evidencia de lo que hizo el sistema' },
         { en: 'Changing wallpaper themes', es: 'Cambiar temas de fondo' },
-        { en: 'Ordering pizza', es: 'Pedir pizza' },
+        { en: 'Disabling the network card', es: 'Desactivar la tarjeta de red' },
       ],
       answer: 0,
     },

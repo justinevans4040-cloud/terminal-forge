@@ -39,6 +39,12 @@ jobs:
             fi
           fi
 
+      - name: Unit tests (simulator)
+        run: npm test
+
+      - name: Content lint
+        run: npm run test:content
+
       - name: Build
         run: npm run build
 

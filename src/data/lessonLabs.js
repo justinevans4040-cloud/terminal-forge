@@ -1,0 +1,73 @@
+/**
+ * Per-lesson simulator sandboxes (tracks 1–4). Practice runs teachingShell when mode is shell.
+ */
+import { getLesson } from './curriculum.js';
+
+const HOME = '/home/justi';
+
+function tree(extra = {}) {
+  return {
+    home: {
+      justi: {
+        projects: {
+          notes: { __file: true, content: 'draft\n', mtime: 'Aug 5 21:14' },
+          'app.log': { __file: true, content: 'error: disk\nerror: auth\nok line\n', mtime: 'Aug 6 09:00' },
+          'notes.txt': { __file: true, content: 'alpha\nbeta\n', mtime: 'Aug 5 21:14' },
+          trash: { __file: true, content: 'delete me\n', mtime: 'Aug 5 21:14' },
+          ...(extra.projects || {}),
+        },
+        Documents: {
+          'My Notes': { __file: true, content: 'hello world\n', mtime: 'Aug 4 12:00' },
+        },
+        backup: { old: { __file: true, content: 'old data\n', mtime: 'Aug 1 08:00' } },
+        ...(extra.justi || {}),
+      },
+    },
+  };
+}
+
+/** @type {Record<string, { fs: object, cwd?: string, home?: string, goal?: object, mode?: 'shell'|'string' }>} */
+export const LESSON_LAB_BY_ID = {
+  't1-what-terminal': { fs: tree(), cwd: HOME, mode: 'shell', goal: { stdoutIncludes: 'ready', exitCode: 0 } },
+  't1-prompt': { fs: tree(), cwd: HOME, mode: 'shell', goal: { exitCode: 0, commandOneOf: ['pwd', 'whoami'] } },
+  't1-pwd': { fs: tree(), cwd: `${HOME}/projects`, mode: 'shell', goal: { stdoutIncludes: '/projects', exitCode: 0 } },
+  't1-help': { fs: tree(), cwd: HOME, mode: 'shell', goal: { stdoutIncludes: 'Teaching shell', exitCode: 0 } },
+  't1-clear': { fs: tree(), cwd: HOME, mode: 'shell', goal: { clearScreen: true, exitCode: 0 } },
+  't1-history': { fs: tree(), cwd: HOME, mode: 'string' },
+  't1-stop': { fs: tree(), cwd: HOME, mode: 'string' },
+  't1-exit': { fs: tree(), cwd: HOME, mode: 'string' },
+  't2-ls': { fs: tree(), cwd: HOME, mode: 'shell', goal: { exitCode: 0, commandOneOf: ['ls', 'dir'] } },
+  't2-cd': { fs: tree(), cwd: HOME, mode: 'shell', goal: { cwdEndsWith: '/projects' } },
+  't2-cd-up': { fs: tree(), cwd: `${HOME}/projects`, mode: 'shell', goal: { cwdEquals: HOME } },
+  't2-home': { fs: tree(), cwd: `${HOME}/projects`, mode: 'shell', goal: { cwdEquals: HOME } },
+  't2-absolute': { fs: tree(), cwd: HOME, mode: 'shell', goal: { cwdEndsWith: '/projects' } },
+  't2-spaces': { fs: tree(), cwd: HOME, mode: 'shell', goal: { exitCode: 0, commandIncludes: 'My' } },
+  't3-mkdir': { fs: tree(), cwd: HOME, mode: 'shell', goal: { pathExists: `${HOME}/projects/workspace` } },
+  't3-touch': { fs: tree(), cwd: `${HOME}/projects`, mode: 'shell', goal: { pathExists: `${HOME}/projects/newfile.txt` } },
+  't3-cp': { fs: tree(), cwd: `${HOME}/projects`, mode: 'shell', goal: { pathExists: `${HOME}/projects/notes-copy.txt` } },
+  't3-mv': { fs: tree(), cwd: `${HOME}/projects`, mode: 'shell', goal: { pathExists: `${HOME}/projects/renamed-notes.txt` } },
+  't3-rm-safe': { fs: tree(), cwd: `${HOME}/projects`, mode: 'shell', goal: { pathMissing: `${HOME}/projects/trash` } },
+  't3-confirm-ls': { fs: tree(), cwd: `${HOME}/projects`, mode: 'shell', goal: { exitCode: 0, commandOneOf: ['ls'] } },
+  't4-find-name': { fs: tree(), cwd: HOME, mode: 'shell', goal: { stdoutIncludes: 'app.log', exitCode: 0 } },
+  't4-grep': { fs: tree(), cwd: HOME, mode: 'shell', goal: { stdoutIncludes: 'error', exitCode: 0 } },
+  't4-pipe': { fs: tree(), cwd: `${HOME}/projects`, mode: 'shell', goal: { exitCode: 0, commandIncludes: '|' } },
+  't4-head-tail': { fs: tree(), cwd: HOME, mode: 'shell', goal: { stdoutIncludes: 'ok', exitCode: 0 } },
+  't4-sort-uniq': { fs: tree(), cwd: HOME, mode: 'shell', goal: { exitCode: 0 } },
+  't4-wc': { fs: tree(), cwd: HOME, mode: 'shell', goal: { exitCode: 0, commandOneOf: ['wc'] } },
+};
+
+export function getLessonLab(lessonId) {
+  return LESSON_LAB_BY_ID[lessonId] || null;
+}
+
+export function lessonUsesShell(lessonId) {
+  return getLessonLab(lessonId)?.mode === 'shell';
+}
+
+export function countShellLessons() {
+  return Object.values(LESSON_LAB_BY_ID).filter((l) => l.mode === 'shell').length;
+}
+
+export function validateLessonLabIds() {
+  return Object.keys(LESSON_LAB_BY_ID).filter((id) => !getLesson(id));
+}

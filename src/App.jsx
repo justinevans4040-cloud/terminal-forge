@@ -3,6 +3,10 @@ import { TOOL_SURFACE_MODES } from './utils/toolReturn.js';
 import { TRACKS, STR, LESSONS, lessonsForTrack, allLessons, LEARNING_MODES } from './data/curriculum.js';
 import { loadState, saveState } from './utils/storage.js';
 import { matchCommand } from './utils/commands.js';
+import { createLessonLabSession, runLessonLabCommand } from './lab/shell.js';
+import { getLessonLab } from './data/lessonLabs.js';
+import { gradeLessonPractice } from './utils/lessonLabGrade.js';
+import { shuffledCheck } from './utils/checkShuffle.js';
 import SymbolIndex from './SymbolIndex.jsx';
 import CommandReference from './CommandReference.jsx';
 import OperatorGym from './OperatorGym.jsx';
@@ -93,8 +97,8 @@ export default function App() {
   const [output, setOutput] = useState('');
   const [status, setStatus] = useState('');
   const [hintOpen, setHintOpen] = useState(false);
-  const [showTarget, setShowTarget] = useState(false);
   const [practiceOk, setPracticeOk] = useState(false);
+  const lessonLabRef = useRef(null);
   const [nameInput, setNameInput] = useState('');
   const [onboardLang, setOnboardLang] = useState('en');
   const [checkChoice, setCheckChoice] = useState(null);
@@ -116,6 +120,10 @@ export default function App() {
     trackLessons.length > 0
       ? LESSONS.find((l) => l.id === lessonId) || trackLessons[0]
       : null;
+  const displayCheck = useMemo(
+    () => (lesson ? shuffledCheck(lesson.id, lesson.check) : null),
+    [lesson],
+  );
   const total = allLessons().length;
   const pct = total ? Math.round((completed.size / total) * 100) : 0;
   const xpEarned = useMemo(() => totalXpEarned([...completed], LESSONS), [completed]);
@@ -524,9 +532,48 @@ export default function App() {
     if (first) setLessonId(first.id);
   }
 
+  useEffect(() => {
+    if (!lesson) return;
+    setCommand('');
+    setOutput('');
+    setStatus('');
+    setPracticeOk(false);
+    setHintOpen(false);
+    setCheckChoice(null);
+    setCheckMsg('');
+    const lab = getLessonLab(lesson.id);
+    if (lab?.mode === 'shell') {
+      lessonLabRef.current = createLessonLabSession({
+        fs: lab.fs,
+        cwd: lab.cwd,
+        home: lab.home || '/home/justi',
+      });
+    } else {
+      lessonLabRef.current = null;
+    }
+  }, [lesson?.id]);
+
   function runCommand() {
     if (!lesson) return;
-    const result = matchCommand(command, lesson.practice.accept, lang);
+    const lab = getLessonLab(lesson.id);
+    let result;
+  if (lab?.mode === 'shell' && lessonLabRef.current) {
+      const shellResult = runLessonLabCommand(lessonLabRef.current, command, lang);
+      if (shellResult.clear) setOutput('');
+      result = gradeLessonPractice(lessonLabRef.current, command, shellResult, lesson, lab, lang);
+      const displayOut = result.output ?? [shellResult.stdout, shellResult.stderr].filter(Boolean).join('\n');
+      if (result.ok) {
+        setOutput(displayOut + (result.note ? `\n\n${result.note}` : ''));
+        setStatus(result.exact ? X.correct : X.altOk);
+        setPracticeOk(true);
+      } else {
+        setOutput(displayOut || result.note || X.try);
+        setStatus(X.try);
+        setPracticeOk(false);
+      }
+      return;
+    }
+    result = matchCommand(command, lesson.practice.accept, lang, { lesson });
     if (result.ok) {
       setOutput(lesson.practice.output + (result.note ? `\n\n${result.note}` : ''));
       setStatus(result.exact ? X.correct : X.altOk);
@@ -539,19 +586,28 @@ export default function App() {
   }
 
   function submitCheck(idx) {
-    if (!lesson) return;
+    if (!lesson || !displayCheck) return;
     setCheckChoice(idx);
-    if (idx === lesson.check.answer) {
+    const explain = lesson.check.explain?.[lang] || lesson.check.explain?.en;
+    if (idx === displayCheck.answer) {
       setChecks((prev) => new Set(prev).add(lesson.id));
       setCheckMisses((prev) => {
         const next = new Set(prev);
         next.delete(lesson.id);
         return next;
       });
-      setCheckMsg(lang === 'en' ? 'Correct — knowledge check passed.' : 'Correcto — comprobación superada.');
+      setCheckMsg(
+        (lang === 'en' ? 'Check passed.' : 'Comprobación superada.')
+          + (explain ? ` ${explain}` : ''),
+      );
     } else {
       setCheckMisses((prev) => new Set(prev).add(lesson.id));
-      setCheckMsg(lang === 'en' ? 'Not yet — re-read the lesson and try again.' : 'Todavía no — relee la lección e inténtalo.');
+      const wrongExplain =
+        explain
+        || (lang === 'en'
+          ? 'That choice is a common mistake — re-read the breakdown and try again.'
+          : 'Esa opción es un error común — relee el desglose e inténtalo.');
+      setCheckMsg(wrongExplain);
     }
   }
 
@@ -1041,14 +1097,6 @@ export default function App() {
                 <section className="card practice-card ff-plate reg-marks">
                   <h4>{X.practice}</h4>
                   <p>{renderLinkedText(lesson.practice.prompt[lang], `${lesson.id}-practice-prompt`)}</p>
-                  <p className="target-line">
-                    <strong>{X.target}:</strong>{' '}
-                    {showTarget ? <code>{lesson.example}</code> : <em>•••••</em>}
-                    <button type="button" className="linkish" onClick={() => setShowTarget((v) => !v)}>
-                      {showTarget ? X.hide : X.reveal}
-                    </button>
-                  </p>
-
                   <PhosphorTrace>
                     <div className="terminal">
                       <div className="termbar">
@@ -1071,7 +1119,7 @@ export default function App() {
                             aria-label={lang === 'en' ? 'Type command in practice lab' : 'Escribe el comando en el laboratorio'}
                           />
                         </div>
-                        <pre>{output}</pre>
+                        <pre aria-live="polite">{output}</pre>
                       </div>
                     </div>
                   </PhosphorTrace>
@@ -1098,7 +1146,9 @@ export default function App() {
                     <button type="button" className="btn primary" onClick={markDone}>
                       {X.done}
                     </button>
-                    <span className="status">{status}</span>
+                    <span className="status" aria-live="polite">
+                      {status}
+                    </span>
                   </div>
                   {hintOpen && <p className="hint-text">{renderLinkedText(lesson.practice.hint[lang], `${lesson.id}-practice-hint`)}</p>}
                 </section>
@@ -1107,7 +1157,7 @@ export default function App() {
                   <h4>{X.check}</h4>
                   <p>{renderLinkedText(lesson.check.question[lang], `${lesson.id}-check-question`)}</p>
                   <div className="choices">
-                    {lesson.check.choices.map((c, idx) => (
+                    {(displayCheck?.choices || lesson.check.choices).map((c, idx) => (
                       <button
                         key={c.en}
                         type="button"

@@ -487,8 +487,8 @@ export const TRACK1 = [
       },
       choices: [
         { en: 'Stops the current foreground command', es: 'Detiene el comando en primer plano' },
-        { en: 'Formats the disk', es: 'Formatea el disco' },
-        { en: 'Installs updates', es: 'Instala actualizaciones' },
+        { en: 'Closes the terminal app immediately', es: 'Cierra la app de terminal al instante' },
+        { en: 'Sends the command to the background', es: 'Manda el comando al segundo plano' },
       ],
       answer: 0,
     },

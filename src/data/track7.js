@@ -227,7 +227,7 @@ export const TRACK7 = [
       choices: [
         { en: 'Filtering objects in the pipeline', es: 'Filtrar objetos en el pipeline' },
         { en: 'Painting the desktop', es: 'Pintar el escritorio' },
-        { en: 'Buying RAM', es: 'Comprar RAM' },
+        { en: 'Renaming files on disk permanently', es: 'Renombrar archivos en disco para siempre' },
       ],
       answer: 0,
     },

@@ -136,12 +136,14 @@ export const TRACK4 = [
       accept: [
         'grep -R "error" .',
         'grep -R error .',
+        'grep -r "error" .',
+        'grep -r error .',
         {
-          cmd: 'Select-String -Path * -Pattern error -Recurse',
-          note: { en: 'PowerShell content search.', es: 'Búsqueda de contenido en PowerShell.' },
+          cmd: 'Get-ChildItem -Recurse -File | Select-String -Pattern error',
+          note: { en: 'PowerShell recursive content search.', es: 'Búsqueda recursiva de contenido en PowerShell.' },
         },
         {
-          cmd: 'findstr /s /i error *.*',
+          cmd: 'findstr /s /i error *',
           note: { en: 'cmd-style content search.', es: 'Búsqueda de contenido estilo cmd.' },
         },
       ],

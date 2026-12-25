@@ -1,17 +1,21 @@
 /** Normalize user terminal input for comparison. */
-export function normalizeCmd(s) {
-  return String(s || '')
+export function normalizeCmd(s, opts = {}) {
+  let v = String(s || '')
     .trim()
-    .replace(/\s+/g, ' ')
-    .replace(/^sudo\s+/i, '');
+    .replace(/\s+/g, ' ');
+  if (opts.stripSudo !== false) {
+    const allowSudo = opts.allowSudo || opts.lesson?.practice?.allowSudo;
+    if (!allowSudo) v = v.replace(/^sudo\s+/i, '');
+  }
+  return v;
 }
 
 /**
  * Match practice input against accepted commands.
  * Returns { ok, exact, matched, note } where note explains alternatives (bilingual key).
  */
-export function matchCommand(input, accept, lang = 'en') {
-  const v = normalizeCmd(input);
+export function matchCommand(input, accept, lang = 'en', opts = {}) {
+  const v = normalizeCmd(input, opts);
   if (!v) {
     return {
       ok: false,
@@ -27,7 +31,7 @@ export function matchCommand(input, accept, lang = 'en') {
   }));
 
   for (const item of list) {
-    const target = normalizeCmd(typeof item.raw === 'string' ? item.raw : item.raw);
+    const target = normalizeCmd(typeof item.raw === 'string' ? item.raw : item.raw, opts);
     if (v === target) {
       const isPrimary = normalizeCmd(list[0].raw) === v;
       let note = '';

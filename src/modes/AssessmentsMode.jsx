@@ -29,7 +29,7 @@ export default function AssessmentsMode({ lang, scores, onSaveScore, onOpenLesso
     setLastScore({ right, total, pct });
     setSubmitted(true);
     onSaveScore(trackId, { right, total, pct, at: Date.now() });
-    if (pct >= 50) {
+    if (pct >= 80) {
       setStamp({
         show: true,
         text: lang === 'en' ? `PASS ${pct}%` : `APTO ${pct}%`,

@@ -93,6 +93,17 @@ export function gradeLessonPractice(session, line, shellResult, lesson, lab, lan
   }
 
   if (goal) {
+    if (!goal.allowAnyCommand) {
+      const m = matchCommand(line, lesson.practice.accept, lang, { lesson });
+      if (!m.ok) return fail(lang, m.note || '');
+      return {
+        ok: true,
+        exact: m.exact,
+        matched: m.matched,
+        note: m.note,
+        output: [stdout, stderr].filter(Boolean).join('\n') || lesson.practice.output || '',
+      };
+    }
     return {
       ok: true,
       exact: true,

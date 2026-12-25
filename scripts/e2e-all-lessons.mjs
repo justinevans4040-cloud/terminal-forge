@@ -83,10 +83,33 @@ async function waitReady(url) {
   throw new Error('preview timeout');
 }
 
+async function armBootSkip(page) {
+  await page.addInitScript((key) => {
+    try {
+      sessionStorage.setItem(key, '1');
+    } catch {
+      /* */
+    }
+    window.__TF_SMOKE__ = true;
+    document.documentElement?.classList?.add('tf-smoke');
+  }, BOOT_KEY);
+}
+
+async function waitAppInteractive(page) {
+  await page.waitForFunction(
+    () => {
+      const shell = document.querySelector('.app-shell');
+      return shell && !shell.hasAttribute('inert');
+    },
+    { timeout: 15000 },
+  );
+}
+
 async function seedLesson(page, lesson, lang) {
   await page.evaluate(
     ({ lesson, lang, STATE_KEY, BOOT_KEY }) => {
       sessionStorage.setItem(BOOT_KEY, '1');
+      window.__TF_SMOKE__ = true;
       const state = {
         lang,
         onboarded: true,
@@ -103,13 +126,24 @@ async function seedLesson(page, lesson, lang) {
     { lesson, lang, STATE_KEY, BOOT_KEY },
   );
   await page.reload({ waitUntil: 'domcontentloaded' });
+  await waitAppInteractive(page);
   await page.locator('.practice-card input').first().waitFor({ timeout: 15000 });
 }
 
 async function runPracticeInput(page, cmd) {
-  const input = page.locator('.practice-card input').first();
+  const card = page.locator('.practice-card').first();
+  const input = card.locator('input').first();
   await input.fill(cmd);
   await input.press('Enter');
+  const status = card.locator('.status');
+  const runBtn = card.getByRole('button', { name: /^(Run|Correr)$/ });
+  try {
+    await status
+      .filter({ hasText: /.+/ })
+      .waitFor({ timeout: 2500 });
+  } catch {
+    await runBtn.click();
+  }
 }
 
 async function expectPracticeSuccess(page) {
@@ -119,15 +153,20 @@ async function expectPracticeSuccess(page) {
 }
 
 async function expectPracticeFailure(page) {
-  await page
-    .locator('.practice-card .status')
-    .filter({ hasText: /Not quite|todavía|sin la guía|Good —|Bien —/i })
+  const card = page.locator('.practice-card').first();
+  const failRe = /Not quite|todavía|sin la guía|Compare|Compara|Enter a command|Escribe un comando/i;
+  await card
+    .locator('.status, pre')
+    .filter({ hasText: failRe })
+    .first()
     .waitFor({ timeout: 12000 });
 }
 
 async function runLessonPractice(page, lesson, cmd) {
   const stages = lesson.practice?.fadedStages;
-  const count = CAPSTONE_LABS[lesson.id] ? 1 : stages?.length || 1;
+  // Faded stages apply to string-mode practice only; shell labs grade in one shot.
+  const count =
+    CAPSTONE_LABS[lesson.id] || lessonUsesShell(lesson.id) ? 1 : stages?.length || 1;
   for (let i = 0; i < count; i += 1) {
     await runPracticeInput(page, cmd);
     if (i < count - 1) {
@@ -162,9 +201,7 @@ async function main() {
   const browser = await chromium.launch({ headless: true });
   const page = await browser.newPage();
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.addInitScript(() => {
-    window.__TF_SMOKE__ = true;
-  });
+  await armBootSkip(page);
   let failed = 0;
   try {
     await waitReady(base);

@@ -80,19 +80,19 @@ async function main() {
   let i = 10;
   for (const label of tools) {
     await page.locator('.hub-tools').getByRole('button', { name: label, exact: true }).click();
-    await page.getByRole('button', { name: /Home/i }).waitFor({ timeout: 10000 });
+    await page.locator('header.track-bar button.back-btn').waitFor({ timeout: 10000 });
     await shot(page, `${i}-tool-${label.toLowerCase()}.png`);
     i += 1;
-    await page.getByRole('button', { name: /Home/i }).click();
+    await page.locator('header.track-bar button.back-btn').click();
   }
 
   await page.locator('.hub-tools').getByRole('button', { name: 'Command reference', exact: true }).click();
   await shot(page, '16-command-reference.png');
-  await page.getByRole('button', { name: /Home/i }).click();
+  await page.locator('header.track-bar button.back-btn').click();
 
   await page.locator('.hub-tools').getByRole('button', { name: 'Symbol index', exact: true }).click();
   await shot(page, '17-symbol-index.png');
-  await page.getByRole('button', { name: /Home/i }).click();
+  await page.locator('header.track-bar button.back-btn').click();
 
   await page.getByRole('button', { name: /Enter operator gym/i }).click();
   await page.getByRole('button', { name: /Enter the machine/i }).click();
@@ -104,7 +104,7 @@ async function main() {
   const focusTarget = page.locator('.symbol-search, input.symbol-search').first();
   await focusTarget.focus();
   await shot(page, '19-keyboard-focus.png');
-  await page.getByRole('button', { name: /Home/i }).click();
+  await page.locator('header.track-bar button.back-btn').click();
 
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await shot(page, '20-reduced-motion-hub.png');

@@ -110,9 +110,13 @@ async function completeLessonEitherOrder(page, lessonHeading) {
   await markDone();
 }
 
+async function goToolHome(page) {
+  await page.locator('header.track-bar button.back-btn').click();
+}
+
 async function openHubTool(page, exactName) {
   await page.locator('.hub-tools').getByRole('button', { name: exactName, exact: true }).click();
-  await page.getByRole('button', { name: /Home|Inicio/i }).first().waitFor({ timeout: 10000 });
+  await page.locator('header.track-bar button.back-btn').waitFor({ timeout: 10000 });
 }
 
 async function runBrowserChecks(baseUrl) {
@@ -159,7 +163,7 @@ async function runBrowserChecks(baseUrl) {
     // eslint-disable-next-line no-await-in-loop
     await openHubTool(page, name);
     // eslint-disable-next-line no-await-in-loop
-    await page.getByRole('button', { name: /Home|Inicio/i }).click();
+    await goToolHome(page);
   }
 
   await page.locator('.hub-tools').getByRole('button', {
@@ -167,14 +171,14 @@ async function runBrowserChecks(baseUrl) {
     exact: true,
   }).click();
   await page.locator('.reference-search').waitFor({ timeout: 10000 });
-  await page.getByRole('button', { name: /Home|Inicio/i }).click();
+  await goToolHome(page);
 
   await page.locator('.hub-tools').getByRole('button', {
     name: TARGET_LANG === 'es' ? 'Índice de símbolos' : 'Symbol index',
     exact: true,
   }).click();
   await page.locator('.symbol-search').first().waitFor({ timeout: 10000 });
-  await page.getByRole('button', { name: /Home|Inicio/i }).click();
+  await goToolHome(page);
 
   // Persistence: open track, reload, still on track
   await quickPathBtn.click();

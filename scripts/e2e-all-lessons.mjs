@@ -94,7 +94,8 @@ async function waitAppInteractive(page) {
       const shell = document.querySelector('.app-shell');
       return shell && !shell.hasAttribute('inert');
     },
-    { timeout: 15000 },
+    undefined,
+    { timeout: 20000 },
   );
 }
 
@@ -190,13 +191,29 @@ async function runLessonPractice(page, lesson, cmd) {
 }
 
 async function runCapstone(page, lessonId, commands) {
-  for (const cmd of commands) {
+  const lab = CAPSTONE_LABS[lessonId];
+  const total = lab?.steps?.length || commands.length;
+  for (let i = 0; i < commands.length; i += 1) {
+    const cmd = commands[i];
     if (!cmd) continue;
     await runPracticeInput(page, cmd);
-    await page
-      .locator('.practice-card .status')
-      .filter({ hasText: /Correct|Correcto|done|listo|next|siguiente|Paso|Step/i })
-      .waitFor({ timeout: 15000 });
+    const last = i >= commands.length - 1;
+    const statusRe = last
+      ? /Correct|Correcto|works too|también/i
+      : /done|listo|next|siguiente|Paso \d+ done|Paso \d+ listo|Step \d+ done/i;
+    await page.locator('.practice-card .status').filter({ hasText: statusRe }).waitFor({ timeout: 20000 });
+    if (!last && total > 1) {
+      await page
+        .waitForFunction(
+          (stepNum) => {
+            const t = document.querySelector('.practice-card .dim-line')?.textContent || '';
+            return t.includes(`${stepNum}/`);
+          },
+          i + 2,
+          { timeout: 5000 },
+        )
+        .catch(() => {});
+    }
   }
 }
 

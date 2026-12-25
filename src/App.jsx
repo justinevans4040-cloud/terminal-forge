@@ -691,6 +691,12 @@ export default function App() {
     setCheckChoice(null);
     setCheckMsg('');
     setCapstoneStep(0);
+  }, [lesson?.id]);
+
+  useEffect(() => {
+    if (!lesson) return;
+    setCommand('');
+    setOutput('');
     const lab = getLessonLab(lesson.id);
     const step = lab?.steps?.[capstoneStep];
     if (lab?.mode === 'shell') {

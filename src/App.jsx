@@ -1,7 +1,7 @@
 ﻿import { useEffect, useMemo, useRef, useState } from 'react';
 import { TOOL_SURFACE_MODES } from './utils/toolReturn.js';
 import { TRACKS, STR, LESSONS, lessonsForTrack, allLessons, LEARNING_MODES } from './data/curriculum.js';
-import { loadState, saveState } from './utils/storage.js';
+import { loadState, saveState, STATE_SCHEMA_VERSION } from './utils/storage.js';
 import { countDueReviews, dueLessonIds, scheduleCard, defaultCard } from './utils/spacedRepetition.js';
 import { PLACEMENT_QUESTIONS, PLACEMENT_PASS_PCT } from './data/placement.js';
 import { matchCommand } from './utils/commands.js';
@@ -30,6 +30,7 @@ import TicketToast from './effects/TicketToast.jsx';
 import RubberStamp from './effects/RubberStamp.jsx';
 import ScrambleText from './effects/ScrambleText.jsx';
 import { bootSeenThisSession } from './effects/motion.js';
+import { isTrackUnlocked, unlockHint } from './utils/trackUnlock.js';
 
 const MODE_LABEL_KEY = {
   lessons: 'modeLessons',
@@ -106,6 +107,11 @@ export default function App() {
   const [output, setOutput] = useState('');
   const [status, setStatus] = useState('');
   const [hintOpen, setHintOpen] = useState(false);
+  const [hintLevel, setHintLevel] = useState(0);
+  const [reviewSession, setReviewSession] = useState(null);
+  const [nanoOpen, setNanoOpen] = useState(false);
+  const [nanoDraft, setNanoDraft] = useState('');
+  const importRef = useRef(null);
   const [practiceOk, setPracticeOk] = useState(false);
   const lessonLabRef = useRef(null);
   const [nameInput, setNameInput] = useState('');
@@ -560,11 +566,109 @@ export default function App() {
   }
 
   function selectTrack(id) {
+    if (!isTrackUnlocked(id, { assessmentScores, placementResult: placementDone })) {
+      pushTicket(
+        lang === 'en' ? 'Track locked' : 'Track bloqueado',
+        unlockHint(id, lang, { assessmentScores }),
+        'LOCK',
+      );
+      return;
+    }
     setTrackId(id);
     setMode('lessons');
     setSurface('track');
     const first = lessonsForTrack(id)[0];
     if (first) setLessonId(first.id);
+  }
+
+  function startReviewSession() {
+    if (!reviewIds.length) return;
+    setReviewSession({ ids: [...reviewIds], i: 0, phase: 'practice' });
+    const target = LESSONS.find((l) => l.id === reviewIds[0]);
+    if (target) {
+      if (isTrackUnlocked(target.track, { assessmentScores, placementResult: placementDone })) {
+        setTrackId(target.track);
+        setMode('lessons');
+        setSurface('track');
+        setLessonId(target.id);
+      }
+    }
+  }
+
+  function advanceReview() {
+    setReviewSession((sess) => {
+      if (!sess) return null;
+      const nextI = sess.i + 1;
+      if (nextI >= sess.ids.length) {
+        pushTicket(lang === 'en' ? 'Review complete' : 'Repaso completo', '', 'REVIEW');
+        return null;
+      }
+      const nextId = sess.ids[nextI];
+      const target = LESSONS.find((l) => l.id === nextId);
+      if (target) {
+        setTrackId(target.track);
+        setLessonId(nextId);
+      }
+      return { ids: sess.ids, i: nextI, phase: 'practice' };
+    });
+    setPracticeOk(false);
+    setCheckChoice(null);
+    setCheckMsg('');
+  }
+
+  function exportProgress() {
+    const payload = {
+      schemaVersion: STATE_SCHEMA_VERSION,
+      lang,
+      completed: [...completed],
+      checks: [...checks],
+      checkMisses: [...checkMisses],
+      srCards,
+      assessmentScores,
+      challengesUntimed,
+      banditLevel,
+      placementResult: placementDone,
+      onboarded,
+      userName,
+      trackId,
+      lessonId: lesson?.id || lessonId,
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `terminal-forge-progress-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    URL.revokeObjectURL(a.href);
+  }
+
+  function importProgress(file) {
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(String(reader.result || '{}'));
+        if (parsed.lang) setLang(parsed.lang);
+        if (Array.isArray(parsed.completed)) setCompleted(new Set(parsed.completed));
+        if (Array.isArray(parsed.checks)) setChecks(new Set(parsed.checks));
+        if (parsed.assessmentScores) setAssessmentScores(parsed.assessmentScores);
+        if (parsed.srCards) setSrCards(parsed.srCards);
+        if (parsed.banditLevel) setBanditLevel(parsed.banditLevel);
+        if (parsed.placementResult) setPlacementDone(parsed.placementResult);
+        saveState({
+          lang: parsed.lang || lang,
+          completed: parsed.completed || [...completed],
+          checks: parsed.checks || [...checks],
+          assessmentScores: parsed.assessmentScores || assessmentScores,
+          srCards: parsed.srCards || srCards,
+          banditLevel: parsed.banditLevel || banditLevel,
+          placementResult: parsed.placementResult || placementDone,
+          challengesUntimed: parsed.challengesUntimed ?? challengesUntimed,
+        });
+        pushTicket(lang === 'en' ? 'Progress imported' : 'Progreso importado', '', 'IMPORT');
+      } catch {
+        pushTicket(lang === 'en' ? 'Import failed' : 'Importación falló', '', 'ERR');
+      }
+    };
+    reader.readAsText(file);
   }
 
   useEffect(() => {
@@ -618,10 +722,29 @@ export default function App() {
           setPracticeOk(true);
         }
       } else {
-        setOutput(displayOut || result.note || X.try);
+        let note = displayOut || result.note || X.try;
+        const diag = lesson.practice?.diagnostic;
+        if (Array.isArray(diag)) {
+          for (const d of diag) {
+            try {
+              if (new RegExp(d.wrongPattern, 'i').test(command)) {
+                note = d.feedback?.[lang] || d.feedback?.en || note;
+                break;
+              }
+            } catch {
+              /* bad pattern */
+            }
+          }
+        }
+        setOutput(note);
         setStatus(X.try);
         setPracticeOk(false);
       }
+      return;
+    }
+    if (/^nano(\s|$)/i.test(command.trim())) {
+      setNanoOpen(true);
+      setStatus(lang === 'en' ? 'Nano editor open — edit, then save (Ctrl+O) or exit (Ctrl+X).' : 'Editor nano abierto — edita, guarda (Ctrl+O) o sal (Ctrl+X).');
       return;
     }
     result = matchCommand(command, lesson.practice.accept, lang, { lesson });
@@ -630,7 +753,21 @@ export default function App() {
       setStatus(result.exact ? X.correct : X.altOk);
       setPracticeOk(true);
     } else {
-      setOutput(result.note || X.try);
+      let note = result.note || X.try;
+      const diag = lesson.practice?.diagnostic;
+      if (Array.isArray(diag)) {
+        for (const d of diag) {
+          try {
+            if (new RegExp(d.wrongPattern, 'i').test(command)) {
+              note = d.feedback?.[lang] || d.feedback?.en || note;
+              break;
+            }
+          } catch {
+            /* */
+          }
+        }
+      }
+      setOutput(note);
       setStatus(X.try);
       setPracticeOk(false);
     }
@@ -659,6 +796,9 @@ export default function App() {
         (lang === 'en' ? 'Check passed.' : 'Comprobación superada.')
           + (explain ? ` ${explain}` : ''),
       );
+      if (reviewSession?.phase === 'check' && reviewSession.ids[reviewSession.i] === lesson.id) {
+        advanceReview();
+      }
     } else {
       touchReviewCard(lesson.id, 'miss');
       setCheckMisses((prev) => new Set(prev).add(lesson.id));
@@ -683,6 +823,15 @@ export default function App() {
     if (!lesson) return;
     if (!practiceOk) {
       setStatus(lang === 'en' ? 'Complete the practice lab first.' : 'Completa primero el laboratorio.');
+      return;
+    }
+    if (
+      reviewSession?.phase === 'practice'
+      && reviewSession.ids[reviewSession.i] === lesson.id
+    ) {
+      setReviewSession((s) => (s ? { ...s, phase: 'check' } : s));
+      setCheckChoice(null);
+      setCheckMsg(lang === 'en' ? 'Review: answer the knowledge check.' : 'Repaso: responde la comprobación.');
       return;
     }
     if (!checks.has(lesson.id)) {
@@ -882,14 +1031,7 @@ export default function App() {
                 <button
                   type="button"
                   className="btn primary snap-focus"
-                  onClick={() => {
-                    const id = reviewIds[0];
-                    const target = LESSONS.find((l) => l.id === id);
-                    if (target) {
-                      selectTrack(target.track);
-                      setLessonId(id);
-                    }
-                  }}
+                  onClick={startReviewSession}
                 >
                   {lang === 'en' ? 'Start review' : 'Empezar repaso'} →
                 </button>
@@ -985,12 +1127,14 @@ export default function App() {
                 const tl = lessonsForTrack(t.id);
                 const done = tl.length > 0 && tl.every((l) => completed.has(l.id));
                 const doneCount = tl.filter((l) => completed.has(l.id)).length;
+                const unlocked = isTrackUnlocked(t.id, { assessmentScores, placementResult: placementDone });
                 return (
                   <button
                     key={t.id}
                     type="button"
-                    className={`hub-card ff-plate reg-marks pointer-glow snap-focus${done ? ' done' : ''}`}
+                    className={`hub-card ff-plate reg-marks pointer-glow snap-focus${done ? ' done' : ''}${!unlocked ? ' locked' : ''}`}
                     onClick={() => selectTrack(t.id)}
+                    aria-disabled={!unlocked}
                   >
                     <span className="hub-card-num">{t.icon}</span>
                     <span className="hub-card-body">
@@ -1012,6 +1156,29 @@ export default function App() {
             <div className="hub-section-head">
               <h3>{X.hubTools}</h3>
               <span>{X.hubToolsSub}</span>
+            </div>
+            <div className="hub-tool-row hub-progress-io">
+              <button type="button" className="btn snap-focus" onClick={exportProgress}>
+                {lang === 'en' ? 'Export progress' : 'Exportar progreso'}
+              </button>
+              <button
+                type="button"
+                className="btn snap-focus"
+                onClick={() => importRef.current?.click()}
+              >
+                {lang === 'en' ? 'Import progress' : 'Importar progreso'}
+              </button>
+              <input
+                ref={importRef}
+                type="file"
+                accept="application/json"
+                hidden
+                onChange={(e) => {
+                  const f = e.target.files?.[0];
+                  if (f) importProgress(f);
+                  e.target.value = '';
+                }}
+              />
             </div>
             <div className="hub-tool-row">
               {liveTools.map((m) => (
@@ -1065,6 +1232,7 @@ export default function App() {
               onUntimedChange={setChallengesUntimed}
               banditLevel={banditLevel}
               onBanditLevelChange={setBanditLevel}
+              reviewDueIds={reviewIds}
               onScored={({ score }) =>
                 pushTicket(
                   lang === 'en' ? 'Challenge scored' : 'Desafío anotado',
@@ -1130,6 +1298,13 @@ export default function App() {
 
         <main className="track-main">
           <p className="track-desc">{trackMeta.desc[lang]}</p>
+          {reviewSession ? (
+            <p className="hub-review dim-line" aria-live="polite">
+              {lang === 'en'
+                ? `Review session ${reviewSession.i + 1}/${reviewSession.ids.length} · ${reviewSession.phase === 'check' ? 'knowledge check' : 'practice lab'}`
+                : `Repaso ${reviewSession.i + 1}/${reviewSession.ids.length} · ${reviewSession.phase === 'check' ? 'comprobación' : 'laboratorio'}`}
+            </p>
+          ) : null}
           {!lesson ? (
             <div className="blueprint-card inline">
               <h4>{X.blueprintTitle}</h4>
@@ -1311,7 +1486,29 @@ export default function App() {
                       {status}
                     </span>
                   </div>
-                  {hintOpen && <p className="hint-text">{renderLinkedText(lesson.practice.hint[lang], `${lesson.id}-practice-hint`)}</p>}
+                  {hintOpen ? (
+                    <div className="hint-text">
+                      {lesson.practice.hintLevels?.length ? (
+                        <>
+                          <p>{renderLinkedText(
+                            lesson.practice.hintLevels[Math.min(hintLevel, lesson.practice.hintLevels.length - 1)][lang],
+                            `${lesson.id}-practice-hint-${hintLevel}`,
+                          )}</p>
+                          {hintLevel < lesson.practice.hintLevels.length - 1 ? (
+                            <button
+                              type="button"
+                              className="btn linkish"
+                              onClick={() => setHintLevel((h) => h + 1)}
+                            >
+                              {lang === 'en' ? 'More hint' : 'Más pista'}
+                            </button>
+                          ) : null}
+                        </>
+                      ) : (
+                        <p>{renderLinkedText(lesson.practice.hint[lang], `${lesson.id}-practice-hint`)}</p>
+                      )}
+                    </div>
+                  ) : null}
                 </section>
 
                 <section className="card ff-plate">
@@ -1329,7 +1526,11 @@ export default function App() {
                       </button>
                     ))}
                   </div>
-                  {checkMsg && <p className="check-msg">{checkMsg}</p>}
+                  {checkMsg && (
+                    <p className="check-msg" aria-live="polite">
+                      {checkMsg}
+                    </p>
+                  )}
                 </section>
 
                 <div className="actions bottom">
@@ -1418,6 +1619,36 @@ export default function App() {
           </div>
         </div>
       )}
+      {nanoOpen ? (
+        <div className="nano-overlay ff-plate" role="dialog" aria-modal="true" aria-label={lang === 'en' ? 'Nano editor' : 'Editor nano'}>
+          <header>
+            <b>{lang === 'en' ? 'GNU nano (simulated)' : 'GNU nano (simulado)'}</b>
+            <button type="button" className="btn" onClick={() => setNanoOpen(false)}>
+              {lang === 'en' ? 'Close' : 'Cerrar'}
+            </button>
+          </header>
+          <textarea
+            className="nano-area"
+            value={nanoDraft}
+            onChange={(e) => setNanoDraft(e.target.value)}
+            spellCheck={false}
+          />
+          <footer className="actions">
+            <button
+              type="button"
+              className="btn primary"
+              onClick={() => {
+                setNanoOpen(false);
+                setOutput(nanoDraft);
+                setPracticeOk(true);
+                setStatus(lang === 'en' ? 'File saved (simulated).' : 'Archivo guardado (simulado).');
+              }}
+            >
+              {lang === 'en' ? 'Save (Ctrl+O)' : 'Guardar (Ctrl+O)'}
+            </button>
+          </footer>
+        </div>
+      ) : null}
     </>
   );
 }

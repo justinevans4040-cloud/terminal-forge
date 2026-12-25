@@ -77,8 +77,8 @@ export const TRACK21 = [
           es: "export [opciones] [argumentos]"
         },
         flags: {
-          en: "See lesson breakdown and practice accepts.",
-          es: "Mira el desglose de la lección y los accepts de práctica."
+          en: "Common flags vary by platform; try --help on your system.",
+          es: "Las banderas cambian según la plataforma; prueba --help en tu sistema."
         }
       }
     ],
@@ -201,8 +201,8 @@ export const TRACK21 = [
           es: "echo [opciones] [argumentos]"
         },
         flags: {
-          en: "See lesson breakdown and practice accepts.",
-          es: "Mira el desglose de la lección y los accepts de práctica."
+          en: "Common flags vary by platform; try --help on your system.",
+          es: "Las banderas cambian según la plataforma; prueba --help en tu sistema."
         }
       }
     ],
@@ -325,8 +325,8 @@ export const TRACK21 = [
           es: "which [opciones] [argumentos]"
         },
         flags: {
-          en: "See lesson breakdown and practice accepts.",
-          es: "Mira el desglose de la lección y los accepts de práctica."
+          en: "Common flags vary by platform; try --help on your system.",
+          es: "Las banderas cambian según la plataforma; prueba --help en tu sistema."
         }
       }
     ],
@@ -449,8 +449,8 @@ export const TRACK21 = [
           es: "nano [opciones] [argumentos]"
         },
         flags: {
-          en: "See lesson breakdown and practice accepts.",
-          es: "Mira el desglose de la lección y los accepts de práctica."
+          en: "Common flags vary by platform; try --help on your system.",
+          es: "Las banderas cambian según la plataforma; prueba --help en tu sistema."
         }
       }
     ],
@@ -791,8 +791,8 @@ export const TRACK21 = [
           es: "export [opciones] [argumentos]"
         },
         flags: {
-          en: "See lesson breakdown and practice accepts.",
-          es: "Mira el desglose de la lección y los accepts de práctica."
+          en: "Common flags vary by platform; try --help on your system.",
+          es: "Las banderas cambian según la plataforma; prueba --help en tu sistema."
         }
       }
     ],
@@ -809,8 +809,8 @@ export const TRACK21 = [
           es: "alias [opciones] [argumentos]"
         },
         flags: {
-          en: "See lesson breakdown and practice accepts.",
-          es: "Mira el desglose de la lección y los accepts de práctica."
+          en: "Common flags vary by platform; try --help on your system.",
+          es: "Las banderas cambian según la plataforma; prueba --help en tu sistema."
         }
       }
     ],

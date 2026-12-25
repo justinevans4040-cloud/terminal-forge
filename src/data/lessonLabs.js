@@ -282,7 +282,12 @@ export const LESSON_LAB_BY_ID = {
     mode: 'shell',
     goal: { exitCode: 0, commandIncludes: 'chown' },
   },
-  't25-sudo': { fs: tree(), cwd: HOME, mode: 'shell', goal: { stdoutIncludes: 'credential', exitCode: 0 } },
+  't25-sudo': {
+    fs: tree(),
+    cwd: HOME,
+    mode: 'shell',
+    goal: { exitCode: 0, stdoutEmpty: true, sudoTimestampValid: true, commandIncludes: 'sudo' },
+  },
   't6-update': { fs: tree(), cwd: HOME, mode: 'shell', goal: { exitCode: 0, commandIncludes: 'apt' } },
   't6-install': { fs: tree(), cwd: HOME, mode: 'shell', goal: { exitCode: 0, commandIncludes: 'install' } },
   't6-cleanup': { fs: tree(), cwd: HOME, mode: 'shell', goal: { exitCode: 0, commandIncludes: 'autoremove' } },

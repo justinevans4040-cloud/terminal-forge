@@ -77,8 +77,8 @@ export const TRACK5 = [
           es: "ls [opciones] [argumentos]"
         },
         flags: {
-          en: "See lesson breakdown and practice accepts.",
-          es: "Mira el desglose de la lección y los accepts de práctica."
+          en: "Common flags vary by platform; try --help on your system.",
+          es: "Las banderas cambian según la plataforma; prueba --help en tu sistema."
         }
       }
     ],
@@ -224,8 +224,8 @@ export const TRACK5 = [
           es: "ls [opciones] [argumentos]"
         },
         flags: {
-          en: "See lesson breakdown and practice accepts.",
-          es: "Mira el desglose de la lección y los accepts de práctica."
+          en: "Common flags vary by platform; try --help on your system.",
+          es: "Las banderas cambian según la plataforma; prueba --help en tu sistema."
         }
       }
     ],
@@ -363,8 +363,8 @@ export const TRACK5 = [
           es: "chmod [opciones] [argumentos]"
         },
         flags: {
-          en: "See lesson breakdown and practice accepts.",
-          es: "Mira el desglose de la lección y los accepts de práctica."
+          en: "Common flags vary by platform; try --help on your system.",
+          es: "Las banderas cambian según la plataforma; prueba --help en tu sistema."
         }
       }
     ],
@@ -489,8 +489,8 @@ export const TRACK5 = [
           es: "sudo [opciones] [argumentos]"
         },
         flags: {
-          en: "See lesson breakdown and practice accepts.",
-          es: "Mira el desglose de la lección y los accepts de práctica."
+          en: "Common flags vary by platform; try --help on your system.",
+          es: "Las banderas cambian según la plataforma; prueba --help en tu sistema."
         }
       }
     ],
@@ -607,8 +607,8 @@ export const TRACK5 = [
           es: "Get-Acl [opciones] [argumentos]"
         },
         flags: {
-          en: "See lesson breakdown and practice accepts.",
-          es: "Mira el desglose de la lección y los accepts de práctica."
+          en: "Common flags vary by platform; try --help on your system.",
+          es: "Las banderas cambian según la plataforma; prueba --help en tu sistema."
         }
       }
     ],
@@ -726,8 +726,8 @@ export const TRACK5 = [
           es: "termux-setup-storage [opciones] [argumentos]"
         },
         flags: {
-          en: "See lesson breakdown and practice accepts.",
-          es: "Mira el desglose de la lección y los accepts de práctica."
+          en: "Common flags vary by platform; try --help on your system.",
+          es: "Las banderas cambian según la plataforma; prueba --help en tu sistema."
         }
       }
     ],
@@ -851,8 +851,8 @@ export const TRACK5 = [
           es: "chmod [opciones] [argumentos]"
         },
         flags: {
-          en: "See lesson breakdown and practice accepts.",
-          es: "Mira el desglose de la lección y los accepts de práctica."
+          en: "Common flags vary by platform; try --help on your system.",
+          es: "Las banderas cambian según la plataforma; prueba --help en tu sistema."
         }
       }
     ],
@@ -981,8 +981,8 @@ export const TRACK5 = [
           es: "chmod [opciones] [argumentos]"
         },
         flags: {
-          en: "See lesson breakdown and practice accepts.",
-          es: "Mira el desglose de la lección y los accepts de práctica."
+          en: "Common flags vary by platform; try --help on your system.",
+          es: "Las banderas cambian según la plataforma; prueba --help en tu sistema."
         }
       }
     ],
@@ -1112,8 +1112,8 @@ export const TRACK5 = [
           es: "sudo [opciones] [argumentos]"
         },
         flags: {
-          en: "See lesson breakdown and practice accepts.",
-          es: "Mira el desglose de la lección y los accepts de práctica."
+          en: "Common flags vary by platform; try --help on your system.",
+          es: "Las banderas cambian según la plataforma; prueba --help en tu sistema."
         }
       }
     ],
@@ -1236,8 +1236,8 @@ export const TRACK5 = [
           es: "umask [opciones] [argumentos]"
         },
         flags: {
-          en: "See lesson breakdown and practice accepts.",
-          es: "Mira el desglose de la lección y los accepts de práctica."
+          en: "Common flags vary by platform; try --help on your system.",
+          es: "Las banderas cambian según la plataforma; prueba --help en tu sistema."
         }
       }
     ],

@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { TRACKS } from '../data/curriculum.js';
 import { bankQuestionsForTrack } from '../data/assessmentBanks.js';
+import { CERTIFICATION_EXAM, CERTIFICATION_PASS_PCT } from '../data/certificationExam.js';
 import { MODE_COPY } from '../data/modeCopy.js';
 import { shuffledCheck } from '../utils/checkShuffle.js';
 import ToolPageHeader from '../components/ToolPageHeader.jsx';
@@ -9,19 +10,23 @@ import RubberStamp from '../effects/RubberStamp.jsx';
 export default function AssessmentsMode({ lang, scores, onSaveScore, onOpenLesson, onPass }) {
   const C = MODE_COPY.assessments;
   const [trackId, setTrackId] = useState(1);
+  const [certMode, setCertMode] = useState(false);
   const [answers, setAnswers] = useState({});
   const [submitted, setSubmitted] = useState(false);
   const [lastScore, setLastScore] = useState(null);
   const [stamp, setStamp] = useState({ show: false, text: '' });
 
-  const questions = useMemo(() => bankQuestionsForTrack(trackId), [trackId]);
+  const questions = useMemo(
+    () => (certMode ? CERTIFICATION_EXAM : bankQuestionsForTrack(trackId)),
+    [trackId, certMode],
+  );
 
   const checksById = useMemo(
     () =>
       Object.fromEntries(
         questions.map((q) => [
-          q.id,
-          shuffledCheck(q.id, {
+          q.certId || q.id,
+          shuffledCheck(q.certId || q.id, {
             question: q.question,
             choices: q.choices,
             answer: q.answer,
@@ -37,14 +42,16 @@ export default function AssessmentsMode({ lang, scores, onSaveScore, onOpenLesso
   function submit() {
     let right = 0;
     questions.forEach((q) => {
-      if (answers[q.id] === checksById[q.id].answer) right += 1;
+      const qid = q.certId || q.id;
+      if (answers[qid] === checksById[qid].answer) right += 1;
     });
     const total = questions.length;
     const pct = total ? Math.round((right / total) * 100) : 0;
     setLastScore({ right, total, pct });
     setSubmitted(true);
     onSaveScore(trackId, { right, total, pct, at: Date.now() });
-    if (pct >= 80) {
+    const passBar = certMode ? CERTIFICATION_PASS_PCT : 80;
+    if (pct >= passBar) {
       setStamp({
         show: true,
         text: lang === 'en' ? `PASS ${pct}%` : `APTO ${pct}%`,
@@ -68,12 +75,23 @@ export default function AssessmentsMode({ lang, scores, onSaveScore, onOpenLesso
     <div className="mode-page">
       <ToolPageHeader title={C.title[lang]} subtitle={C.sub[lang]} />
       <div className="project-picker">
+        <button
+          type="button"
+          className={`btn${certMode ? ' primary' : ''}`}
+          onClick={() => {
+            setCertMode(true);
+            reset();
+          }}
+        >
+          {lang === 'en' ? 'Certification exam' : 'Examen de certificación'}
+        </button>
         {TRACKS.filter((t) => bankQuestionsForTrack(t.id).length > 0).map((t) => (
           <button
             key={t.id}
             type="button"
-            className={`btn${t.id === trackId ? ' primary' : ''}`}
+            className={`btn${!certMode && t.id === trackId ? ' primary' : ''}`}
             onClick={() => {
+              setCertMode(false);
               setTrackId(t.id);
               reset();
             }}
@@ -91,18 +109,19 @@ export default function AssessmentsMode({ lang, scores, onSaveScore, onOpenLesso
         {!submitted ? (
           <>
             {questions.map((q) => {
-              const display = checksById[q.id];
+              const qid = q.certId || q.id;
+              const display = checksById[qid];
               return (
-                <article key={q.id} className="assessment-q">
-                  <h4>{q.id}</h4>
+                <article key={qid} className="assessment-q">
+                  <h4>{qid}</h4>
                   <p>{q.question[lang]}</p>
                   <div className="choices">
                     {display.choices.map((c, idx) => (
                       <button
                         key={c.en}
                         type="button"
-                        className={`choice${answers[q.id] === idx ? ' picked' : ''}`}
-                        onClick={() => setAnswers((prev) => ({ ...prev, [q.id]: idx }))}
+                        className={`choice${answers[qid] === idx ? ' picked' : ''}`}
+                        onClick={() => setAnswers((prev) => ({ ...prev, [qid]: idx }))}
                       >
                         {c[lang]}
                       </button>
@@ -111,7 +130,7 @@ export default function AssessmentsMode({ lang, scores, onSaveScore, onOpenLesso
                 </article>
               );
             })}
-            <button type="button" className="btn primary" onClick={submit} disabled={questions.some((q) => answers[q.id] === undefined)}>
+            <button type="button" className="btn primary" onClick={submit} disabled={questions.some((q) => answers[q.certId || q.id] === undefined)}>
               {C.submit[lang]}
             </button>
           </>

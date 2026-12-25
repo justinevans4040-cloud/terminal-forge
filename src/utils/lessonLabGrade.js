@@ -24,6 +24,15 @@ export function gradeLessonPractice(session, line, shellResult, lesson, lab, lan
   if (goal?.stdoutEmpty && stdout.trim().length > 0) {
     return fail(lang, lang === 'en' ? 'Output should be empty — check redirection.' : 'La salida debería estar vacía — revisa la redirección.');
   }
+  if (goal?.sudoTimestampValid) {
+    const until = session._shell?.sudoValidUntil || 0;
+    if (until <= Date.now()) {
+      return fail(
+        lang,
+        lang === 'en' ? 'sudo timestamp not refreshed (run sudo -v).' : 'Marca de sudo no actualizada (usa sudo -v).',
+      );
+    }
+  }
   if (goal?.stdoutExcludes && stdout.includes(goal.stdoutExcludes)) {
     return fail(lang, lang === 'en' ? 'Output should be empty or redirected.' : 'La salida debería estar vacía o redirigida.');
   }

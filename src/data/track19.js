@@ -77,8 +77,8 @@ export const TRACK19 = [
           es: "echo [opciones] [argumentos]"
         },
         flags: {
-          en: "See lesson breakdown and practice accepts.",
-          es: "Mira el desglose de la lección y los accepts de práctica."
+          en: "Common flags vary by platform; try --help on your system.",
+          es: "Las banderas cambian según la plataforma; prueba --help en tu sistema."
         }
       }
     ],
@@ -208,8 +208,8 @@ export const TRACK19 = [
           es: "sort [opciones] [argumentos]"
         },
         flags: {
-          en: "See lesson breakdown and practice accepts.",
-          es: "Mira el desglose de la lección y los accepts de práctica."
+          en: "Common flags vary by platform; try --help on your system.",
+          es: "Las banderas cambian según la plataforma; prueba --help en tu sistema."
         }
       }
     ],
@@ -338,8 +338,8 @@ export const TRACK19 = [
           es: "cd [opciones] [argumentos]"
         },
         flags: {
-          en: "See lesson breakdown and practice accepts.",
-          es: "Mira el desglose de la lección y los accepts de práctica."
+          en: "Common flags vary by platform; try --help on your system.",
+          es: "Las banderas cambian según la plataforma; prueba --help en tu sistema."
         }
       }
     ],
@@ -462,8 +462,8 @@ export const TRACK19 = [
           es: "echo [opciones] [argumentos]"
         },
         flags: {
-          en: "See lesson breakdown and practice accepts.",
-          es: "Mira el desglose de la lección y los accepts de práctica."
+          en: "Common flags vary by platform; try --help on your system.",
+          es: "Las banderas cambian según la plataforma; prueba --help en tu sistema."
         }
       }
     ],
@@ -823,8 +823,8 @@ export const TRACK19 = [
           es: "false [opciones] [argumentos]"
         },
         flags: {
-          en: "See lesson breakdown and practice accepts.",
-          es: "Mira el desglose de la lección y los accepts de práctica."
+          en: "Common flags vary by platform; try --help on your system.",
+          es: "Las banderas cambian según la plataforma; prueba --help en tu sistema."
         }
       }
     ],

@@ -58,6 +58,10 @@ test('bash parity suite', async (t) => {
         if (c.expectStdout !== undefined) {
           assert.equal(sim.stdout, c.expectStdout, `sim stdout ${c.id}`);
         }
+        if (c.expectStdoutEmpty) {
+          if (bash) assert.equal(bash.stdout, '', `bash stdout empty for ${c.id}`);
+          assert.equal(sim.stdout, '', `sim stdout empty for ${c.id}`);
+        }
         if (c.expectStdoutIncludes) {
           if (bash) {
             assert.ok(

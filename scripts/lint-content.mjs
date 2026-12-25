@@ -83,7 +83,7 @@ for (const q of PLACEMENT_QUESTIONS) {
   if (q.answer === 0) fail(`${q.id}: placement answer is 0`);
 }
 
-if (BANDIT_LADDER.length !== 15) fail(`Bandit ladder must have 15 levels (has ${BANDIT_LADDER.length})`);
+if (BANDIT_LADDER.length < 25) fail(`Bandit ladder must have at least 25 levels (has ${BANDIT_LADDER.length})`);
 
 if (failed) process.exit(1);
 console.log(`Content lint OK (${LESSONS.length} lessons).`);

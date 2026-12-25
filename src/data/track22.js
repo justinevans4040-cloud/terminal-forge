@@ -77,8 +77,8 @@ export const TRACK22 = [
           es: "tar [opciones] [argumentos]"
         },
         flags: {
-          en: "See lesson breakdown and practice accepts.",
-          es: "Mira el desglose de la lección y los accepts de práctica."
+          en: "Common flags vary by platform; try --help on your system.",
+          es: "Las banderas cambian según la plataforma; prueba --help en tu sistema."
         }
       }
     ],
@@ -201,8 +201,8 @@ export const TRACK22 = [
           es: "tar [opciones] [argumentos]"
         },
         flags: {
-          en: "See lesson breakdown and practice accepts.",
-          es: "Mira el desglose de la lección y los accepts de práctica."
+          en: "Common flags vary by platform; try --help on your system.",
+          es: "Las banderas cambian según la plataforma; prueba --help en tu sistema."
         }
       }
     ],
@@ -325,8 +325,8 @@ export const TRACK22 = [
           es: "zip [opciones] [argumentos]"
         },
         flags: {
-          en: "See lesson breakdown and practice accepts.",
-          es: "Mira el desglose de la lección y los accepts de práctica."
+          en: "Common flags vary by platform; try --help on your system.",
+          es: "Las banderas cambian según la plataforma; prueba --help en tu sistema."
         }
       }
     ],
@@ -448,8 +448,8 @@ export const TRACK22 = [
           es: "Compress-Archive [opciones] [argumentos]"
         },
         flags: {
-          en: "See lesson breakdown and practice accepts.",
-          es: "Mira el desglose de la lección y los accepts de práctica."
+          en: "Common flags vary by platform; try --help on your system.",
+          es: "Las banderas cambian según la plataforma; prueba --help en tu sistema."
         }
       }
     ],

@@ -37,6 +37,7 @@ export function createShellSession({ root, cwd, home = '/home/justi', env } = {}
     root: cloneTree(root || { projects: {} }),
     env: { ...DEFAULT_ENV, HOME: home, PWD: cwd || home, ...(env || {}) },
     lastExit: 0,
+    sudoValidUntil: 0,
     history: [],
     git: createGitContext(),
   };
@@ -58,8 +59,12 @@ function runSimple(session, tokens, lang, io) {
   if (!argv.length) return 0;
   if (argv[0].toLowerCase() === 'sudo') {
     const flag = argv[1];
-    if (flag === '-v' || flag === '-k') {
-      io.stdout += msg(lang, 'credential check OK\n', 'credenciales OK\n');
+    if (flag === '-v') {
+      session.sudoValidUntil = Date.now() + 5 * 60 * 1000;
+      return 0;
+    }
+    if (flag === '-k') {
+      session.sudoValidUntil = 0;
       return 0;
     }
     return runSimple(session, argv.slice(1), lang, io);
@@ -930,11 +935,25 @@ export function executeShellLine(session, line, lang = 'en') {
     let pipeIn = '';
     for (let stage = 0; stage < stages.length; stage += 1) {
       const stageTokens = [...stages[stage]];
-      const redirects = { in: null, out: null, append: false, err: null };
+      const redirects = {
+        in: null,
+        out: null,
+        append: false,
+        err: null,
+        errToOut: false,
+        discardOut: false,
+        discardErr: false,
+      };
       const cmdTokens = [];
       for (let ti = 0; ti < stageTokens.length; ti += 1) {
         const t = stageTokens[ti];
-        if (t === '>' && stageTokens[ti + 1]) {
+        if (t === '2>&1') {
+          redirects.errToOut = true;
+        } else if (t === '>&' && stageTokens[ti + 1]) {
+          redirects.out = stageTokens[ti + 1];
+          redirects.errToOut = true;
+          ti += 1;
+        } else if (t === '>' && stageTokens[ti + 1]) {
           redirects.out = stageTokens[ti + 1];
           ti += 1;
         } else if (t === '>>' && stageTokens[ti + 1]) {
@@ -944,9 +963,17 @@ export function executeShellLine(session, line, lang = 'en') {
         } else if (t === '<' && stageTokens[ti + 1]) {
           redirects.in = stageTokens[ti + 1];
           ti += 1;
+        } else if (t.startsWith('2>') && t.length > 2) {
+          const target = t.slice(2);
+          if (target === '/dev/null') redirects.discardErr = true;
+          else redirects.err = target;
         } else if ((t === '2>' || t === '2>>') && stageTokens[ti + 1]) {
-          redirects.err = stageTokens[ti + 1];
+          const target = stageTokens[ti + 1];
+          if (target === '/dev/null') redirects.discardErr = true;
+          else redirects.err = target;
           ti += 1;
+        } else if (t.startsWith('>') && t.length > 1) {
+          redirects.out = t.slice(1);
         } else cmdTokens.push(t);
       }
       const io = { stdin: pipeIn, stdout: '', stderr: '', clear: false };
@@ -961,15 +988,25 @@ export function executeShellLine(session, line, lang = 'en') {
         lastExit = runSimple(session, cmdTokens, lang, io);
       }
       session.lastExit = lastExit;
+      if (redirects.errToOut) {
+        io.stdout += io.stderr;
+        io.stderr = '';
+      }
       if (io.clear) clear = true;
       if (redirects.out) {
-        const abs = resolvePath(session.cwd, redirects.out, session.home);
-        writeFileContent(session.root, abs, io.stdout, redirects.append);
-        io.stdout = '';
+        if (redirects.out === '/dev/null') {
+          io.stdout = '';
+        } else {
+          const abs = resolvePath(session.cwd, redirects.out, session.home);
+          writeFileContent(session.root, abs, io.stdout, redirects.append);
+          io.stdout = '';
+        }
       }
-      if (redirects.err) {
+      if (redirects.err && !redirects.discardErr) {
         const abs = resolvePath(session.cwd, redirects.err, session.home);
         writeFileContent(session.root, abs, io.stderr, false);
+        io.stderr = '';
+      } else if (redirects.discardErr) {
         io.stderr = '';
       }
       pipeIn = io.stdout;

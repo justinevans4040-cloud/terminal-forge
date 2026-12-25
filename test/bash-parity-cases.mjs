@@ -95,7 +95,7 @@ export const BASH_PARITY_CASES = [
   { id: 'cut-csv', cwd: PARITY_HOME, line: 'cut -d: -f1 log.txt', expectStdoutIncludes: 'error' },
   { id: 'umask-val', cwd: PARITY_HOME, line: 'umask', expectStdoutIncludes: '0022' },
   { id: 'groups-out', cwd: PARITY_HOME, line: 'groups', expectStdoutIncludes: 'justi', skipBash: true },
-  { id: 'sudo-v', cwd: PARITY_HOME, line: 'sudo -v', expectStdoutIncludes: 'credential', skipBash: true },
+  { id: 'sudo-v', cwd: PARITY_HOME, line: 'sudo -v', expectExit: 0, expectStdoutEmpty: true, skipBash: true },
   { id: 'uname-a', cwd: PARITY_HOME, line: 'uname -a', expectStdoutIncludes: 'Linux' },
   { id: 'ps-aux', cwd: PARITY_HOME, line: 'ps aux', expectStdoutIncludes: 'bash' },
   { id: 'curl-head', cwd: PARITY_HOME, line: 'curl -I https://example.com', expectStdoutIncludes: 'HTTP', skipBash: true },

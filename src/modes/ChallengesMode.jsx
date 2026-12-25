@@ -3,12 +3,17 @@ import { LESSONS } from '../data/curriculum.js';
 import { BANDIT_LADDER } from '../data/banditLadder.js';
 import { MODE_COPY } from '../data/modeCopy.js';
 import { matchCommand } from '../utils/commands.js';
+import { createLessonLabSession, runLessonLabCommand } from '../lab/shell.js';
+import { getBanditLab, gradeBandit } from '../data/banditLabs.js';
 import ToolPageHeader from '../components/ToolPageHeader.jsx';
 
 const DECK = LESSONS.filter((l) => l.practice?.accept?.length);
 
-function pickDeck(size = 8) {
-  const copy = [...DECK];
+function pickDeck(size = 8, dueIds = []) {
+  const dueSet = new Set(dueIds || []);
+  const dueLessons = DECK.filter((l) => dueSet.has(l.id));
+  const rest = DECK.filter((l) => !dueSet.has(l.id));
+  const copy = [...dueLessons, ...rest];
   for (let i = copy.length - 1; i > 0; i -= 1) {
     const j = Math.floor(Math.random() * (i + 1));
     [copy[i], copy[j]] = [copy[j], copy[i]];
@@ -23,6 +28,7 @@ export default function ChallengesMode({
   onUntimedChange,
   banditLevel,
   onBanditLevelChange,
+  reviewDueIds = [],
 }) {
   const C = MODE_COPY.challenges;
   const [challengeKind, setChallengeKind] = useState('drills');
@@ -49,7 +55,7 @@ export default function ChallengesMode({
 
   function startRound() {
     clearTimer();
-    const deck = pickDeck();
+    const deck = pickDeck(8, reviewDueIds);
     setChallengeKind('drills');
     setRound(deck);
     setIdx(0);
@@ -99,7 +105,35 @@ export default function ChallengesMode({
   function submit() {
     if (!current) return;
     if (!untimed && timeLeft === 0) return;
-    const practice = challengeKind === 'bandit' ? bandit.practice : current.practice;
+    if (challengeKind === 'bandit') {
+      const lab = getBanditLab(banditLevel);
+      const session = createLessonLabSession({ fs: lab.fs, cwd: lab.cwd, home: lab.home });
+      const shellResult = runLessonLabCommand(session, command, lang);
+      if (!gradeBandit(shellResult.stdout, shellResult.stderr, banditLevel)) {
+        setStreak(0);
+        setStatus(
+          lang === 'en'
+            ? 'Password not in output yet — explore with ls, cat, grep, find…'
+            : 'La contraseña aún no está en la salida — explora con ls, cat, grep, find…',
+        );
+        return;
+      }
+      const bonus = untimed ? 0 : Math.min(15, Math.floor(timeLeft / 5));
+      const nextScore = score + 10 + bonus;
+      setScore(nextScore);
+      setStreak((s) => s + 1);
+      onScored?.({ score: nextScore });
+      const nextLevel = Math.min(BANDIT_LADDER.length, banditLevel + 1);
+      onBanditLevelChange?.(nextLevel);
+      setStatus(
+        lang === 'en'
+          ? `Level ${banditLevel} clear — password found. Try level ${nextLevel}.`
+          : `Nivel ${banditLevel} listo — contraseña encontrada. Prueba nivel ${nextLevel}.`,
+      );
+      setCommand('');
+      return;
+    }
+    const practice = current.practice;
     const result = matchCommand(command, practice.accept, lang);
     if (result.ok) {
       const bonus = untimed ? 0 : Math.min(15, Math.floor(timeLeft / 5));
@@ -107,17 +141,6 @@ export default function ChallengesMode({
       setScore(nextScore);
       setStreak((s) => s + 1);
       onScored?.({ score: nextScore });
-      if (challengeKind === 'bandit') {
-        const nextLevel = Math.min(BANDIT_LADDER.length, banditLevel + 1);
-        onBanditLevelChange?.(nextLevel);
-        setStatus(
-          lang === 'en'
-            ? `Level ${banditLevel} clear — try ${nextLevel}.`
-            : `Nivel ${banditLevel} listo — prueba ${nextLevel}.`,
-        );
-        setCommand('');
-        return;
-      }
       setStatus(lang === 'en' ? 'Correct — next.' : 'Correcto — siguiente.');
       const next = idx + 1;
       if (next >= round.length) {
@@ -209,6 +232,13 @@ export default function ChallengesMode({
           </div>
           <h3>{challengeKind === 'bandit' ? bandit.title[lang] : current.title[lang]}</h3>
           <p>{challengeKind === 'bandit' ? bandit.story[lang] : current.practice.prompt[lang]}</p>
+          {challengeKind === 'bandit' ? (
+            <p className="dim-line">
+              {lang === 'en'
+                ? 'Type shell commands here — when the password appears in output, you advance.'
+                : 'Escribe comandos shell aquí — cuando la contraseña salga en la salida, avanzas.'}
+            </p>
+          ) : null}
           <div className="terminal compact-term">
             <div className="prompt">
               <b>$</b>

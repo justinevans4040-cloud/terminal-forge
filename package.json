@@ -11,7 +11,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "test": "node --test test/**/*.test.js",
-    "test:content": "node scripts/lint-content.mjs",
+    "test:content": "node scripts/lint-content.mjs && node scripts/lint-reference.mjs",
     "smoketest": "node scripts/verify-term-links.mjs && node scripts/lint-content.mjs && node scripts/smoke.mjs",
     "smoketest:es": "node scripts/verify-term-links.mjs && node scripts/smoke.mjs --lang=es",
     "verify:links": "node scripts/verify-term-links.mjs",

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { TROUBLESHOOT_MISSIONS } from '../data/missions/troubleshootPack.js';
+import { TROUBLESHOOT_SCENARIO_MISSIONS } from '../data/missions/index.js';
 import { MODE_COPY } from '../data/modeCopy.js';
 import MissionLab from '../components/MissionLab.jsx';
 import ToolPageHeader from '../components/ToolPageHeader.jsx';
@@ -25,7 +25,7 @@ export default function TroubleshootingMode({ lang, onMissionWin }) {
     <div className="mode-page">
       <ToolPageHeader title={C.title[lang]} subtitle={C.sub[lang]} />
       <div className="mode-card-grid">
-        {TROUBLESHOOT_MISSIONS.map((m) => (
+        {TROUBLESHOOT_SCENARIO_MISSIONS.map((m) => (
           <article key={m.id} className="ff-plate reg-marks pointer-glow mode-card mode-card-stack">
             <h3>{m.title[lang]}</h3>
             <p>{m.stakes[lang]}</p>

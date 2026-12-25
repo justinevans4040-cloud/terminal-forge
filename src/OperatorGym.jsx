@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { LOST_BRIEF } from './data/missions/lostBrief.js';
+import { LOST_BRIEF, OPERATOR_GYM_MISSIONS } from './data/missions/index.js';
 import { createLabSession, runLabCommand } from './lab/shell.js';
 import PhosphorTrace from './effects/PhosphorTrace.jsx';
 
@@ -7,8 +7,8 @@ import PhosphorTrace from './effects/PhosphorTrace.jsx';
  * Operator Gym — one mission owns the screen.
  * Real simulated filesystem. Win = machine state fixed + verified.
  */
-export default function OperatorGym({ lang, onExit }) {
-  const mission = LOST_BRIEF;
+export default function OperatorGym({ lang, onExit, missionId = LOST_BRIEF.id }) {
+  const mission = OPERATOR_GYM_MISSIONS.find((m) => m.id === missionId) || LOST_BRIEF;
   const [session, setSession] = useState(() => createLabSession(mission));
   const [lines, setLines] = useState(() => [
     {

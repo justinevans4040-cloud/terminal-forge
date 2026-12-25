@@ -346,7 +346,8 @@ Luego which run-job debe mostrar ~/app/bin/run-job.`,
     const hist = session._shell?.history || [];
     const pathOk = String(session._shell?.env?.PATH || '').includes('/home/justi/app/bin');
     const whichRan = hist.some((l) => /^\s*which\s+run-job\s*$/.test(String(l).trim()));
-    return pathOk && whichRan && session._shell?.lastExit === 0;
+    const tool = getNode(session.root, '/home/justi/app/bin/run-job');
+    return pathOk && whichRan && isFile(tool);
   },
   buildTree() {
     return {

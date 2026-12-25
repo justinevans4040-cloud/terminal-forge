@@ -272,6 +272,14 @@
   min-height: 100vh;
 }
 
+html.tf-smoke .nav-rail {
+  display: none;
+}
+
+html.tf-smoke .titan-shell.with-nav-rail {
+  grid-template-columns: 1fr;
+}
+
 .titan-stage {
   min-width: 0;
   min-height: 100vh;

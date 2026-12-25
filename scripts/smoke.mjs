@@ -27,6 +27,7 @@ async function armBootSkip(page) {
       /* */
     }
     window.__TF_SMOKE__ = true;
+    document.documentElement.classList.add('tf-smoke');
   }, BOOT_SESSION_KEY);
 }
 

@@ -108,6 +108,7 @@ export default function App() {
   const [status, setStatus] = useState('');
   const [hintOpen, setHintOpen] = useState(false);
   const [hintLevel, setHintLevel] = useState(0);
+  const [fadedStage, setFadedStage] = useState(0);
   const [reviewSession, setReviewSession] = useState(null);
   const [nanoOpen, setNanoOpen] = useState(false);
   const [nanoDraft, setNanoDraft] = useState('');
@@ -164,8 +165,15 @@ export default function App() {
     () => (lesson ? getLessonLab(lesson.id) : null),
     [lesson?.id],
   );
+  const fadedStageSpec = lesson?.practice?.fadedStages?.[fadedStage];
   const practicePrompt =
-    activeLessonLab?.steps?.[capstoneStep]?.prompt || lesson?.practice?.prompt;
+    activeLessonLab?.steps?.[capstoneStep]?.prompt ||
+    fadedStageSpec?.prompt ||
+    lesson?.practice?.prompt;
+  const practicePlaceholder =
+    fadedStageSpec?.scaffold && !activeLessonLab?.steps
+      ? `${fadedStageSpec.scaffold} …`
+      : '';
   const trackDone = useMemo(() => {
     const out = new Map();
     TRACKS.forEach((t) => {
@@ -678,6 +686,8 @@ export default function App() {
     setStatus('');
     setPracticeOk(false);
     setHintOpen(false);
+    setHintLevel(0);
+    setFadedStage(0);
     setCheckChoice(null);
     setCheckMsg('');
     setCapstoneStep(0);
@@ -747,11 +757,24 @@ export default function App() {
       setStatus(lang === 'en' ? 'Nano editor open — edit, then save (Ctrl+O) or exit (Ctrl+X).' : 'Editor nano abierto — edita, guarda (Ctrl+O) o sal (Ctrl+X).');
       return;
     }
-    result = matchCommand(command, lesson.practice.accept, lang, { lesson });
+    const stages = lesson.practice?.fadedStages;
+    const stage =
+      stages?.length ? stages[Math.min(fadedStage, stages.length - 1)] : null;
+    const accept = stage?.accept ?? lesson.practice.accept;
+    result = matchCommand(command, accept, lang, { lesson });
     if (result.ok) {
       setOutput(lesson.practice.output + (result.note ? `\n\n${result.note}` : ''));
-      setStatus(result.exact ? X.correct : X.altOk);
-      setPracticeOk(true);
+      const moreFaded = stages && fadedStage < stages.length - 1;
+      if (moreFaded) {
+        setFadedStage((s) => s + 1);
+        setPracticeOk(false);
+        setStatus(
+          lang === 'en' ? 'Good — now try without the scaffold.' : 'Bien — ahora sin la guía.',
+        );
+      } else {
+        setStatus(result.exact ? X.correct : X.altOk);
+        setPracticeOk(true);
+      }
     } else {
       let note = result.note || X.try;
       const diag = lesson.practice?.diagnostic;
@@ -1450,6 +1473,7 @@ export default function App() {
                             onKeyDown={(e) => {
                               if (e.key === 'Enter') runCommand();
                             }}
+                            placeholder={practicePlaceholder}
                             spellCheck={false}
                             autoComplete="off"
                             aria-label={lang === 'en' ? 'Type command in practice lab' : 'Escribe el comando en el laboratorio'}

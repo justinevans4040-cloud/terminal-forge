@@ -10,3 +10,4 @@ release-*
 playwright-report
 test-results
 tmp/
+tf-content/

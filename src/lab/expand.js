@@ -8,6 +8,7 @@ export function expandVars(token, env, home, lastExit) {
   out = out.replace(/\$\?/g, () => String(lastExit ?? 0));
   out = out.replace(/\$\{([^}]+)\}/g, (_, name) => env[name] ?? '');
   out = out.replace(/\$([A-Za-z_][A-Za-z0-9_]*)/g, (_, name) => env[name] ?? '');
+  out = out.replace(/\$([0-9]+)/g, (_, n) => env[n] ?? '');
   out = out.replace(/^~(?=\/|$)/, home);
   return out;
 }

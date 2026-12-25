@@ -325,6 +325,26 @@ export const LESSON_LAB_BY_ID = {
     cwd: `${HOME}/projects`,
     mode: 'string',
   },
+  't14-vars': { fs: tree(), cwd: HOME, mode: 'shell', goal: { stdoutIncludes: 'justi', exitCode: 0 } },
+  't14-args': {
+    fs: tree({
+      projects: {
+        'greet.sh': {
+          __file: true,
+          content: '#!/bin/bash\necho "Hello $1"\n',
+          mode: '755',
+          mtime: 'Aug 5 21:14',
+        },
+      },
+    }),
+    cwd: `${HOME}/projects`,
+    mode: 'shell',
+    goal: { stdoutIncludes: 'Hello Ada', exitCode: 0 },
+  },
+  't14-exit': { fs: tree(), cwd: HOME, mode: 'shell', goal: { stdoutIncludes: '0', exitCode: 0 } },
+  't14-quoting': { fs: tree(), cwd: HOME, mode: 'shell', goal: { stdoutIncludes: 'justi', exitCode: 0 } },
+  't14-functions': { fs: tree(), cwd: HOME, mode: 'string' },
+  't14-case': { fs: tree(), cwd: HOME, mode: 'string' },
   't15-params': { fs: tree(), cwd: HOME, mode: 'string' },
   't15-error': { fs: tree(), cwd: HOME, mode: 'string' },
   't16-version': { fs: tree(), cwd: HOME, mode: 'shell', goal: { stdoutIncludes: 'Python', exitCode: 0 } },

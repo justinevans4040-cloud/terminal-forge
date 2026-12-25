@@ -28,6 +28,90 @@ import { TRACKS, STR, LEARNING_MODES } from './meta.js';
 
 export { TRACKS, STR, LEARNING_MODES };
 
+function firstAcceptCmd(practice) {
+  const acc = practice?.accept;
+  if (!acc?.length) return '';
+  const first = acc[0];
+  return typeof first === 'string' ? first : first?.cmd || '';
+}
+
+function enrichPractice(practice, lesson) {
+  if (!practice) return practice;
+  const p = { ...practice };
+  const taught = (firstAcceptCmd(p) || lesson.example || '').trim();
+  const topicEn = lesson.title?.en || 'this lesson';
+  const topicEs = lesson.title?.es || 'esta lección';
+
+  if (!p.hintLevels?.length) {
+    const h = p.hint || {};
+    p.hintLevels = [
+      {
+        en: 'Re-read What / Why on the card, then read the practice prompt aloud.',
+        es: 'Relee Qué / Por qué en la tarjeta y luego lee en voz alta el enunciado de práctica.',
+      },
+      {
+        en: 'Compare your attempt to the Safe example line — same verb first, then flags/paths.',
+        es: 'Compara tu intento con el ejemplo seguro: mismo verbo primero, luego banderas/rutas.',
+      },
+      {
+        en: (h.en || taught || '').trim(),
+        es: (h.es || h.en || taught || '').trim(),
+      },
+    ];
+  }
+
+  if (!p.diagnostic?.length) {
+    p.diagnostic = [
+      {
+        wrongPattern: '^\\s*$',
+        feedback: {
+          en: 'Type a command in the practice box, then press Run.',
+          es: 'Escribe un comando en la caja de práctica y pulsa Ejecutar.',
+        },
+      },
+      {
+        wrongPattern: '^help$|^man\\s',
+        feedback: {
+          en: 'Use the command taught in this lesson card, not help/man.',
+          es: 'Usa el comando de esta lección, no help/man.',
+        },
+      },
+    ];
+  }
+
+  if (!p.fadedStages?.length && taught && taught.includes(' ')) {
+    const verb = taught.split(/\s+/)[0];
+    p.fadedStages = [
+      {
+        prompt: {
+          en: `Faded practice — finish the command starting with: ${verb}`,
+          es: `Práctica guiada — completa el comando empezando con: ${verb}`,
+        },
+        scaffold: verb,
+        accept: typeof p.accept[0] === 'string' ? [taught] : p.accept,
+      },
+      {
+        prompt: p.prompt,
+        scaffold: '',
+        accept: p.accept,
+      },
+    ];
+  } else if (!p.fadedStages?.length && taught) {
+    p.fadedStages = [
+      {
+        prompt: {
+          en: 'Faded practice — run the full command from memory.',
+          es: 'Práctica guiada — ejecuta el comando completo de memoria.',
+        },
+        scaffold: '',
+        accept: p.accept,
+      },
+    ];
+  }
+
+  return p;
+}
+
 function lessonWithDefaults(lesson) {
   const check = lesson.check ? { ...lesson.check } : {};
   if (check.choices?.length && typeof check.answer === 'number' && !check.explain?.en) {
@@ -39,7 +123,13 @@ function lessonWithDefaults(lesson) {
       };
     }
   }
-  return check === lesson.check ? lesson : { ...lesson, check };
+  const practice = enrichPractice(lesson.practice, lesson);
+  const next = {
+    ...lesson,
+    check: check === lesson.check ? lesson.check : check,
+    practice: practice === lesson.practice ? lesson.practice : practice,
+  };
+  return next;
 }
 
 const RAW_LESSONS = [

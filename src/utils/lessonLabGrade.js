@@ -92,14 +92,24 @@ export function gradeLessonPractice(session, line, shellResult, lesson, lab, lan
     };
   }
 
+  if (goal) {
+    return {
+      ok: true,
+      exact: true,
+      matched: line.trim(),
+      note: '',
+      output: [stdout, stderr].filter(Boolean).join('\n') || lesson.practice.output || '',
+    };
+  }
+
   const stringFallback = matchCommand(line, lesson.practice.accept, lang, { lesson });
   if (!stringFallback.ok) return stringFallback;
 
   return {
     ok: true,
-    exact: true,
-    matched: line.trim(),
-    note: '',
+    exact: stringFallback.exact,
+    matched: stringFallback.matched,
+    note: stringFallback.note || '',
     output: [stdout, stderr].filter(Boolean).join('\n') || lesson.practice.output || '',
   };
 }

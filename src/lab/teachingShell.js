@@ -440,6 +440,78 @@ function runSimple(session, tokens, lang, io) {
   if (cmd === 'uniq') {
     return cmdUniq(session, args, io);
   }
+  if (cmd === 'bash') {
+    let script = null;
+    let passthru = [];
+    for (let i = 0; i < args.length; i += 1) {
+      if (args[i] === '-c' && args[i + 1]) {
+        script = args[i + 1];
+        i += 1;
+        continue;
+      }
+      if (args[i] === '--') {
+        passthru = args.slice(i + 1);
+        break;
+      }
+    }
+  if (script) {
+      const savedEnv = { ...session.env };
+      passthru.forEach((v, idx) => {
+        session.env[String(idx + 1)] = v;
+      });
+      const inner = executeShellLine(session, script, lang);
+      session.env = savedEnv;
+      io.stdout += inner.stdout;
+      io.stderr += inner.stderr;
+      if (inner.clear) io.clear = true;
+      return inner.exitCode;
+    }
+    const scriptPath = args[0];
+    if (scriptPath) {
+      const abs = resolvePath(
+        session.cwd,
+        expandVars(scriptPath, session.env, session.home, session.lastExit ?? 0),
+        session.home,
+      );
+      const node = getNode(session.root, abs);
+      if (node && isFile(node)) {
+        const savedEnv = { ...session.env };
+        args.slice(1).forEach((v, idx) => {
+          session.env[String(idx + 1)] = v;
+        });
+        const body = node.content.replace(/^\uFEFF?#!.*\n/, '');
+        const inner = executeShellLine(session, body, lang);
+        session.env = savedEnv;
+        io.stdout += inner.stdout;
+        io.stderr += inner.stderr;
+        if (inner.clear) io.clear = true;
+        return inner.exitCode;
+      }
+    }
+    io.stderr += msg(lang, 'bash: missing operand\n', 'bash: falta operando\n');
+    return 2;
+  }
+  if (cmd.startsWith('./') || cmd.startsWith('../')) {
+    const abs = resolvePath(
+      session.cwd,
+      expandVars(cmd, session.env, session.home, session.lastExit ?? 0),
+      session.home,
+    );
+    const node = getNode(session.root, abs);
+    if (node && isFile(node)) {
+      const savedEnv = { ...session.env };
+      args.forEach((v, idx) => {
+        session.env[String(idx + 1)] = v;
+      });
+      const body = node.content.replace(/^\uFEFF?#!.*\n/, '');
+      const inner = executeShellLine(session, body, lang);
+      session.env = savedEnv;
+      io.stdout += inner.stdout;
+      io.stderr += inner.stderr;
+      if (inner.clear) io.clear = true;
+      return inner.exitCode;
+    }
+  }
   if (cmd === 'help' || cmd === '?') {
     io.stdout += msg(
       lang,

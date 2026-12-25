@@ -1,5 +1,6 @@
 /**
  * Playwright: every lesson EN + ES — open via saved state, run taught practice, expect pass.
+ * Wrong command must fail; capstone steps run in order.
  */
 import { chromium } from 'playwright';
 import { spawn, execSync } from 'node:child_process';
@@ -7,6 +8,7 @@ import net from 'node:net';
 import { LESSONS, TRACKS } from '../src/data/curriculum.js';
 import { ALL_MISSIONS } from '../src/data/missions/index.js';
 import { primaryTaughtCommand } from '../src/utils/taughtCommand.js';
+import { CAPSTONE_LABS } from '../src/data/capstoneLabs.js';
 
 const HOST = '127.0.0.1';
 const START_PORT = 4195;
@@ -21,6 +23,17 @@ function primaryAccept(lesson) {
     const first = acc.find((a) => (typeof a === 'string' ? a : a.cmd));
     return typeof first === 'string' ? first : first?.cmd;
   }
+}
+
+function capstoneStepCommands(lessonId) {
+  const lab = CAPSTONE_LABS[lessonId];
+  if (!lab?.steps?.length) return [];
+  return lab.steps.map((step) => {
+    if (step.goal?.commandOneOf?.[0]) return step.goal.commandOneOf[0];
+    const en = step.prompt?.en || '';
+    const m = en.match(/:\s*([A-Za-z][^\s]+(?:\s+[^\s]+)*)\s*$/);
+    return m?.[1] || primaryAccept({ practice: { accept: [] }, example: '' });
+  });
 }
 
 async function getPort() {
@@ -69,7 +82,7 @@ async function waitReady(url) {
   throw new Error('preview timeout');
 }
 
-async function openLesson(page, lesson, lang) {
+async function seedLesson(page, lesson, lang) {
   await page.evaluate(
     ({ lesson, lang, STATE_KEY, BOOT_KEY }) => {
       sessionStorage.setItem(BOOT_KEY, '1');
@@ -92,13 +105,48 @@ async function openLesson(page, lesson, lang) {
   await page.locator('.practice-card input').first().waitFor({ timeout: 15000 });
 }
 
-async function runLessonPractice(page, cmd) {
+async function runPracticeInput(page, cmd) {
   const input = page.locator('.practice-card input').first();
   await input.fill(cmd);
   await input.press('Enter');
-  await page.locator('.practice-card .status').filter({ hasText: /Correct|Correcto|Step|Paso|listo/i }).waitFor({
-    timeout: 12000,
+}
+
+async function expectPracticeSuccess(page) {
+  await page.locator('.practice-card .status').filter({ hasText: /Correct|Correcto|works too|también/i }).waitFor({
+    timeout: 15000,
   });
+}
+
+async function expectPracticeFailure(page) {
+  await page
+    .locator('.practice-card .status')
+    .filter({ hasText: /Not quite|todavía|sin la guía|Good —|Bien —/i })
+    .waitFor({ timeout: 12000 });
+}
+
+async function runLessonPractice(page, lesson, cmd) {
+  const stages = lesson.practice?.fadedStages;
+  if (stages?.length > 1 && !CAPSTONE_LABS[lesson.id]) {
+    const verb = cmd.split(/\s+/)[0];
+    await runPracticeInput(page, cmd);
+    await page.locator('.practice-card .status').filter({ hasText: /Good —|Bien —/i }).waitFor({ timeout: 12000 });
+    await runPracticeInput(page, cmd);
+    await expectPracticeSuccess(page);
+    return;
+  }
+  await runPracticeInput(page, cmd);
+  await expectPracticeSuccess(page);
+}
+
+async function runCapstone(page, lessonId, commands) {
+  for (const cmd of commands) {
+    if (!cmd) continue;
+    await runPracticeInput(page, cmd);
+    await page
+      .locator('.practice-card .status')
+      .filter({ hasText: /Correct|Correcto|done|listo|next|siguiente|Paso|Step/i })
+      .waitFor({ timeout: 15000 });
+  }
 }
 
 async function main() {
@@ -128,8 +176,16 @@ async function main() {
           continue;
         }
         try {
-          await openLesson(page, lesson, lang);
-          await runLessonPractice(page, cmd);
+          await seedLesson(page, lesson, lang);
+          await runPracticeInput(page, '__terminal_forge_wrong__');
+          await expectPracticeFailure(page);
+          await seedLesson(page, lesson, lang);
+          const steps = capstoneStepCommands(lesson.id);
+          if (steps.length) {
+            await runCapstone(page, lesson.id, steps);
+          } else {
+            await runLessonPractice(page, lesson, cmd);
+          }
           console.log(`ok ${lang} ${lesson.id}`);
         } catch (e) {
           console.error(`FAIL ${lang} ${lesson.id}`, cmd, e.message);
@@ -150,13 +206,14 @@ async function main() {
         { STATE_KEY, BOOT_KEY },
       );
       await page.reload();
+      void mission;
     }
   } finally {
     await browser.close();
     stopPreview(child);
   }
   if (failed) process.exit(1);
-  console.log('e2e all lessons ok');
+  console.log(`e2e all lessons ok (${LESSONS.length} lessons, langs: ${langs.join(',')})`);
 }
 
 main().catch((e) => {

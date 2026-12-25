@@ -68,7 +68,7 @@ export default function AssessmentsMode({ lang, scores, onSaveScore, onOpenLesso
   }
 
   const missed = submitted
-    ? questions.filter((q) => answers[q.id] !== checksById[q.id].answer)
+    ? questions.filter((q) => answers[q.certId || q.id] !== checksById[q.certId || q.id].answer)
     : [];
 
   return (

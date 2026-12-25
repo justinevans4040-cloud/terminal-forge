@@ -181,7 +181,11 @@ export default function ChallengesMode({
           </button>
         </section>
       ) : (
-        <section className="ff-plate reg-marks mode-panel challenge-active">
+        <section
+          className="ff-plate reg-marks mode-panel challenge-active"
+          data-lesson-id={challengeKind === 'bandit' ? `bandit-${banditLevel}` : current.id}
+          data-challenge-kind={challengeKind}
+        >
           <div className="challenge-hud dim-line">
             {!untimed ? (
               <span>

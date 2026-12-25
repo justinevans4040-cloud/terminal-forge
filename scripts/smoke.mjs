@@ -169,7 +169,7 @@ async function completeLessonEitherOrder(page) {
     await choices.first().waitFor({ state: 'visible', timeout: 10000 });
     const count = await choices.count();
     if (!count) throw new Error('No knowledge-check choices found');
-    const passedRe = /knowledge check passed|check passed|comprobación superada/i;
+    const passedRe = /knowledge check passed|check passed\.|comprobación superada/i;
     const passMsg = page.locator('.lesson-apply .check-msg');
     for (let i = 0; i < count; i += 1) {
       // eslint-disable-next-line no-await-in-loop
@@ -232,27 +232,41 @@ async function openHubTool(page, exactName) {
 async function playChallenges(page) {
   const start = page.getByRole('button', { name: /Start round|Empezar ronda/i });
   await start.click();
-  await page.locator('.challenge-active').waitFor({ timeout: 10000 });
-  const input = page.locator('.challenge-active input').first();
-  const runBtn = page.locator('.challenge-active .btn.primary');
-  const status = page.locator('.challenge-active .status');
-  const passStatus = /Correct|Correcto|siguiente|next/i;
-  const pool = CHALLENGE_CMDS.slice(0, 48);
-  for (let attempt = 0; attempt < pool.length; attempt += 1) {
-    const cmd = pool[attempt];
+  const active = page.locator('.challenge-active');
+  await active.waitFor({ timeout: 10000 });
+  const lessonId = await active.getAttribute('data-lesson-id');
+  const kind = await active.getAttribute('data-challenge-kind');
+  let accepts = [];
+  if (kind === 'bandit') {
+    const { BANDIT_LADDER } = await import('../src/data/banditLadder.js');
+    const level = Number.parseInt(String(lessonId || '').replace('bandit-', ''), 10) || 1;
+    const bandit = BANDIT_LADDER.find((l) => l.level === level) || BANDIT_LADDER[0];
+    accepts = (bandit.practice?.accept || []).map((a) => (typeof a === 'string' ? a : a.cmd));
+  } else {
+    const lesson = LESSONS.find((l) => l.id === lessonId);
+    accepts = (lesson?.practice?.accept || []).map((a) => (typeof a === 'string' ? a : a.cmd));
+  }
+  if (!accepts.length) accepts = CHALLENGE_CMDS.slice(0, 12);
+  const input = active.locator('input').first();
+  const runBtn = active.locator('.btn.primary');
+  const status = active.locator('.status');
+  const passStatus = /Correct|Correcto|siguiente|next|listo/i;
+  for (let attempt = 0; attempt < accepts.length; attempt += 1) {
+    const cmd = accepts[attempt];
+    if (!cmd) continue;
     // eslint-disable-next-line no-await-in-loop
     await input.fill(cmd);
     // eslint-disable-next-line no-await-in-loop
     await runBtn.click();
     // eslint-disable-next-line no-await-in-loop
     try {
-      await status.filter({ hasText: passStatus }).waitFor({ timeout: 450 });
+      await status.filter({ hasText: passStatus }).waitFor({ timeout: 2000 });
       return;
     } catch {
-      /* wrong drill — try another command */
+      /* try next accept */
     }
   }
-  throw new Error('Challenges mode: could not score a drill');
+  throw new Error(`Challenges mode: could not score drill for ${lessonId}`);
 }
 
 async function playTroubleshooting(page) {

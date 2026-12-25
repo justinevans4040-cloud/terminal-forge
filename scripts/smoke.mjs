@@ -272,6 +272,7 @@ async function runBrowserChecks(baseUrl) {
   await page.goto(baseUrl, { waitUntil: 'domcontentloaded' });
   await skipBootOverlay(page);
   await startFromOnboarding(page);
+  await page.locator('.surface-hub, .hub-main').first().waitFor({ timeout: 15000 });
   await page.getByRole('heading', { name: 'Terminal Forge' }).waitFor({ timeout: 10000 });
 
   if (TARGET_LANG === 'es') {

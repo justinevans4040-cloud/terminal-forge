@@ -62,8 +62,13 @@ def main() -> None:
         master.resize((size, size), Image.Resampling.LANCZOS).convert("RGB").save(PUBLIC / name)
         print("public", name)
 
+    build_res = ROOT / "electron" / "buildResources"
+    build_res.mkdir(parents=True, exist_ok=True)
+    ico_sizes = [(256, 256), (128, 128), (64, 64), (48, 48), (32, 32), (16, 16)]
     ico = master.resize((256, 256), Image.Resampling.LANCZOS)
-    ico.save(PUBLIC / "icon.ico", sizes=[(256, 256), (128, 128), (64, 64), (48, 48), (32, 32), (16, 16)])
+    for dest in (PUBLIC / "icon.ico", build_res / "icon.ico"):
+        ico.save(dest, sizes=ico_sizes)
+        print("icon", dest.relative_to(ROOT))
 
     # favicon svg already separate; also png
     master.resize((64, 64), Image.Resampling.LANCZOS).save(PUBLIC / "favicon.png")

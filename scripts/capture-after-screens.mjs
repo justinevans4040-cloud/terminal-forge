@@ -200,7 +200,7 @@ async function runCapture() {
   await page.locator('.ticket-toast').waitFor({ timeout: 5000 });
   await shot(page, '04d-ticket-lesson-complete.png');
 
-  await page.locator('${TOOL_BACK_SEL}').click();
+  await page.locator(TOOL_BACK_SEL).click();
   await page.getByRole('heading', { name: /Command Center|Mission board|Centro de mando|Tablero de misiones/i }).waitFor({
     timeout: 10000,
   });
@@ -211,7 +211,7 @@ async function runCapture() {
   for (const label of tools) {
     await openKitDeck(page);
     await page.locator('.hub-tools').getByRole('button', { name: label, exact: true }).click();
-    await page.locator('${TOOL_BACK_SEL}').waitFor({ timeout: 10000 });
+    await page.locator(TOOL_BACK_SEL).waitFor({ timeout: 10000 });
     if (label === 'Assessments') {
       await page.locator('.ticket-toast, .rubber-stamp').first().waitFor({ state: 'hidden', timeout: 3000 }).catch(() => {});
       const bank = bankQuestionsForTrack(1);
@@ -253,18 +253,18 @@ async function runCapture() {
     }
     await shot(page, `${i}-tool-${label.toLowerCase()}.png`);
     i += 1;
-    await page.locator('${TOOL_BACK_SEL}').click();
+    await page.locator(TOOL_BACK_SEL).click();
   }
 
   await openKitDeck(page);
   await page.locator('.hub-tools').getByRole('button', { name: 'Command reference', exact: true }).click();
   await shot(page, '16-command-reference.png');
-  await page.locator('${TOOL_BACK_SEL}').click();
+  await page.locator(TOOL_BACK_SEL).click();
 
   await openKitDeck(page);
   await page.locator('.hub-tools').getByRole('button', { name: 'Symbol index', exact: true }).click();
   await shot(page, '17-symbol-index.png');
-  await page.locator('${TOOL_BACK_SEL}').click();
+  await page.locator(TOOL_BACK_SEL).click();
 
   await page.evaluate(() => sessionStorage.setItem('terminal-forge-boot-v1', '1'));
   await page.locator('.nav-rail').getByRole('button', { name: /Operator gym|Gym del operador/i }).click();
@@ -276,7 +276,7 @@ async function runCapture() {
   await openKitDeck(page);
   await page.locator('.hub-tools').getByRole('button', { name: 'Symbol index', exact: true }).click();
   await focusShot(page, page.locator('.symbol-search').first(), '19-keyboard-focus-symbol.png');
-  await page.locator('${TOOL_BACK_SEL}').click();
+  await page.locator(TOOL_BACK_SEL).click();
 
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await shot(page, '20-reduced-motion-hub.png');

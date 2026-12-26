@@ -1,15 +1,16 @@
 import { useMemo, useState } from 'react';
-import HubHeroDither from '../effects/HubHeroDither.jsx';
 import { TRACK_TIER_DEFS } from '../data/trackTiers.js';
 import { lessonsForTrack } from '../data/curriculum.js';
 import { isTrackUnlocked } from '../utils/trackUnlock.js';
 import { continueTarget, tierProgress, trackProgress } from '../utils/missionProgress.js';
 import ProgressRing from './ProgressRing.jsx';
+import MissionContinueHero from './MissionContinueHero.jsx';
 
 export default function MissionBoard({
   lang,
   TRACKS,
   completed,
+  checks,
   assessmentScores,
   placementDone,
   onContinue,
@@ -33,6 +34,7 @@ export default function MissionBoard({
   );
 
   const contProgress = cont ? trackProgress(lessonsForTrack(cont.track.id), completed) : null;
+  const contTrackLessons = cont ? lessonsForTrack(cont.track.id) : [];
 
   return (
     <section
@@ -50,51 +52,20 @@ export default function MissionBoard({
         </p>
       </header>
 
-      {cont ? (
-        <article className="mission-continue ff-plate reg-marks pointer-glow mission-continue--hero">
-          <HubHeroDither />
-          <div className="mission-continue__meta">
-            <p className="k">
-              <span className="pn">OPS</span> {lang === 'en' ? 'Continue' : 'Continuar'}
-            </p>
-            <h3>{cont.lesson.title[lang]}</h3>
-            <p className="mission-continue__track">
-              {cont.track.title[lang]} · {contProgress.done}/{contProgress.total}{' '}
-              {lang === 'en' ? 'lessons' : 'lecciones'}
-            </p>
-            <div className="mission-continue__bar bar" aria-hidden="true">
-              <i style={{ width: `${contProgress.pct}%` }} />
-            </div>
-            <div className="mission-continue__secondary">
-              {reviewDue > 0 ? (
-                <button type="button" className="btn snap-focus" onClick={onStartReview}>
-                  {lang === 'en'
-                    ? `Review (${reviewDue})`
-                    : `Repaso (${reviewDue})`}{' '}
-                  →
-                </button>
-              ) : null}
-              {secondaryCta}
-            </div>
-          </div>
-          <div className="mission-continue__act">
-            <ProgressRing pct={contProgress.pct} size={88} stroke={6} className="mission-continue__ring" />
-            <button type="button" className="btn primary liquid-cta snap-focus" onClick={() => onContinue(cont)}>
-              {lang === 'en' ? 'Resume mission' : 'Reanudar misión'} →
-            </button>
-          </div>
-        </article>
-      ) : (
-        <article className="mission-continue ff-plate reg-marks mission-continue--clear mission-continue--hero">
-          <HubHeroDither />
-          <p className="dim-line">
-            <span>{lang === 'en' ? 'Campaign clear' : 'Campaña completa'}</span>
-            <strong>{hubProgressPct}%</strong>
-          </p>
-          <p className="mission-continue__track">{hubXpLine}</p>
-          <div className="mission-continue__secondary">{secondaryCta}</div>
-        </article>
-      )}
+      <MissionContinueHero
+        lang={lang}
+        cont={cont}
+        contProgress={contProgress}
+        trackLessons={contTrackLessons}
+        completed={completed}
+        checks={checks}
+        onContinue={onContinue}
+        reviewDue={reviewDue}
+        onStartReview={onStartReview}
+        secondaryCta={secondaryCta}
+        hubProgressPct={hubProgressPct}
+        hubXpLine={hubXpLine}
+      />
 
       <div className="mission-tier-strip" role="tablist" aria-label={lang === 'en' ? 'Curriculum tier' : 'Nivel del currículo'}>
         {TRACK_TIER_DEFS.map((tier) => {
@@ -135,20 +106,18 @@ export default function MissionBoard({
               <button
                 key={t.id}
                 type="button"
-                className={`track-plate track-plate--rail ff-plate reg-marks pointer-glow snap-focus${done ? ' done' : ''}${!unlocked ? ' locked' : ''}`}
+                className={`track-plate track-plate--rail ff-plate reg-marks pointer-glow snap-focus${done ? ' done' : ''}${!unlocked ? ' locked' : ''}${prog.pct === 0 ? ' fresh' : ''}`}
                 onClick={() => onSelectTrack(t.id)}
                 aria-disabled={!unlocked}
               >
-                <span className="track-plate__icon" aria-hidden="true">
-                  {t.icon}
-                </span>
-                <ProgressRing pct={prog.pct} size={48} stroke={3} className="track-plate__ring" />
+                <ProgressRing pct={prog.pct} size={44} stroke={3} className="track-plate__ring" />
                 <span className="track-plate__body">
                   <b>{t.title[lang]}</b>
-                  <small>
+                  <small className="track-plate__count">
                     {prog.done}/{prog.total}{' '}
                     {lang === 'en' ? 'lessons' : 'lecciones'}
                   </small>
+                  <span className="track-plate__desc">{t.desc[lang]}</span>
                 </span>
               </button>
             );

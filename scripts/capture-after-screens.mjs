@@ -165,10 +165,10 @@ async function runCapture() {
   await page.locator('.practice-card input').first().fill('whoami');
   await page.locator('.practice-card input').first().press('Enter');
   await page.locator('.practice-card .status').filter({ hasText: /Correct/i }).waitFor({ timeout: 10000 });
-  const checkChoices = page.locator('.lesson-apply .choices button.choice');
+  const checkChoices = page.locator('.command-deck-grid .choices button.choice');
   const checkCount = await checkChoices.count();
   const passedRe = /check passed\.|knowledge check passed|comprobación superada/i;
-  const passMsg = page.locator('.lesson-apply .check-msg');
+  const passMsg = page.locator('.command-deck-grid .check-msg');
   let checkOk = false;
   for (let c = 0; c < checkCount; c += 1) {
     // eslint-disable-next-line no-await-in-loop

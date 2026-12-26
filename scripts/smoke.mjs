@@ -165,12 +165,12 @@ async function completeLessonEitherOrder(page) {
   }
 
   async function passCheck() {
-    const choices = page.locator('.lesson-apply .choices button.choice');
+    const choices = page.locator('.command-deck-grid .choices button.choice');
     await choices.first().waitFor({ state: 'visible', timeout: 10000 });
     const count = await choices.count();
     if (!count) throw new Error('No knowledge-check choices found');
     const passedRe = /knowledge check passed|check passed\.|comprobación superada/i;
-    const passMsg = page.locator('.lesson-apply .check-msg');
+    const passMsg = page.locator('.command-deck-grid .check-msg');
     for (let i = 0; i < count; i += 1) {
       // eslint-disable-next-line no-await-in-loop
       await choices.nth(i).scrollIntoViewIfNeeded();

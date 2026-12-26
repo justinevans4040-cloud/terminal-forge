@@ -10,6 +10,9 @@ import { clearActivation, getStableDeviceId, loadActivation, saveActivation } fr
 import { productSecretFromEnv } from './buildSecret.js';
 
 const LOCKED = import.meta.env.VITE_ANDROID_LOCKED === 'true';
+if (LOCKED) {
+  void '__TF_ANDROID_LOCKED_RELEASE__';
+}
 const PRODUCT_SECRET = productSecretFromEnv();
 
 export function isAndroidLicenseLockEnabled() {

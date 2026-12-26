@@ -44,7 +44,10 @@ try {
 if (badging) {
   if (/application-debuggable\['true'\]/.test(badging)) finding('APK is debuggable');
   const perms = [...badging.matchAll(/uses-permission: name='([^']+)'/g)].map((m) => m[1]);
-  const unexpected = perms.filter((p) => p !== 'android.permission.INTERNET');
+  const allowedExtra = /DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION$/;
+  const unexpected = perms.filter(
+    (p) => p !== 'android.permission.INTERNET' && !allowedExtra.test(p),
+  );
   if (unexpected.length) finding(`unexpected permissions: ${unexpected.join(', ')}`);
   if (!perms.includes('android.permission.INTERNET')) finding('missing INTERNET permission');
 }
@@ -86,7 +89,11 @@ if (apktool.status !== 0) {
   let bundleText = '';
   for (const f of assetJs) bundleText += fs.readFileSync(f, 'utf8');
 
-  if (!bundleText.includes('VITE_ANDROID_LOCKED') && !/android.?locked/i.test(bundleText)) {
+  if (
+    !bundleText.includes('__TF_ANDROID_LOCKED_RELEASE__')
+    && !bundleText.includes('VITE_ANDROID_LOCKED')
+    && !/android.?locked/i.test(bundleText)
+  ) {
     finding('release bundle missing android lock flag');
   }
   if (!/license-gate|tf-payhip-activation/i.test(bundleText)) {

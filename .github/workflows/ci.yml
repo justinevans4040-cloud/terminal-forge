@@ -22,6 +22,11 @@ jobs:
 
       - name: Install dependencies
         run: npm ci
+        if: "!contains(github.ref, 'android-locked')"
+
+      - name: Install dependencies (Capacitor branch)
+        run: npm install
+        if: contains(github.ref, 'android-locked')
 
       - name: No legacy green accent grep
         run: node scripts/grep-no-green.mjs

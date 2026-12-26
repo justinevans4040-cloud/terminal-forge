@@ -1168,6 +1168,7 @@ export default function App() {
             lang={lang}
             TRACKS={TRACKS}
             completed={completed}
+            checks={checks}
             assessmentScores={assessmentScores}
             placementDone={placementDone}
             onContinue={resumeMission}
@@ -1182,7 +1183,7 @@ export default function App() {
             }}
             secondaryCta={
               !quickDone && nextQuickLesson ? (
-                <button type="button" className="btn linkish snap-focus" onClick={jumpToQuickStep}>
+                <button type="button" className="btn secondary snap-focus" onClick={jumpToQuickStep}>
                   {nextQuickIndex === 0 ? X.quickStart : X.quickContinue} — {nextQuickLesson.title[lang]}
                 </button>
               ) : (

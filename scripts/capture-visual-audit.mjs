@@ -180,6 +180,13 @@ async function captureViews(page, base, lang, viewport, dirs) {
   }
   const tierPlates = await page.locator('.tier-plate').count();
   if (tierPlates !== 4) note('mission-board', viewport, lang, `expected 4 tier plates, saw ${tierPlates}`);
+  const heroH = await page.evaluate(() => document.querySelector('.mission-continue--compact')?.getBoundingClientRect().height);
+  if (heroH && heroH > 240) note('mission-board', viewport, lang, `continue hero taller than 240px (${Math.round(heroH)})`);
+  const trackCard = page.locator('.track-plate--rail').first();
+  if (await trackCard.count()) {
+    const th = await trackCard.evaluate((el) => el.getBoundingClientRect().height);
+    if (th > 175) note('mission-board', viewport, lang, `track card taller than 160px (${Math.round(th)})`);
+  }
   const quick = page.getByRole('button', { name: lang === 'es' ? /ruta rápida/i : /quick path/i });
   if (await quick.isVisible().catch(() => false)) await quick.click();
   else await page.locator('.track-plate--rail, .track-plate').first().click();
@@ -203,10 +210,12 @@ async function captureViews(page, base, lang, viewport, dirs) {
   if ((await ghost.count()) === 0) note('lesson-deck', viewport, lang, 'missing ghost example in terminal pane');
 
   await page.locator('.campaign-back-btn').first().click();
-  await page.locator('.campaign-route-grid, .campaign-grid').first().waitFor({ timeout: 10000 });
+  await page.locator('.campaign-route-canvas--path, .campaign-route-grid').first().waitFor({ timeout: 10000 });
   await shot(page, dirs, name('03-campaign-map'), viewport);
-  const boss = page.locator('.campaign-node--boss');
+  const boss = page.locator('.route-boss-plate, .campaign-node--boss');
   if ((await boss.count()) === 0) note('campaign-map', viewport, lang, 'no boss capstone node visible');
+  const markers = await page.locator('.route-marker').count();
+  if (markers < 2) note('campaign-map', viewport, lang, `expected compact route markers, saw ${markers}`);
   const routeFill = await page.evaluate(() => {
     const canvas = document.querySelector('.campaign-route-canvas');
     if (!canvas) return null;

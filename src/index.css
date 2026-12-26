@@ -1690,6 +1690,19 @@ pre {
   border-color: transparent;
 }
 
+.btn.secondary {
+  background: rgba(26, 30, 34, 0.85);
+  border-color: var(--green-dim);
+  color: #efebe3;
+  font-weight: 700;
+}
+
+.btn.secondary:hover,
+.btn.secondary:focus-visible {
+  border-color: var(--green2);
+  background: var(--surface-active);
+}
+
 .status {
   margin-left: auto;
   color: var(--muted);

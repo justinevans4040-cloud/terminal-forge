@@ -142,8 +142,8 @@ async function runCapture() {
 
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.getByRole('button', { name: /Start learning/i }).click();
-  await page.getByRole('heading', { name: 'Terminal Forge' }).waitFor({ timeout: 10000 });
-  await shot(page, '02-hub.png');
+  await page.getByRole('heading', { name: /Mission board|Tablero de misiones/i }).waitFor({ timeout: 10000 });
+  await shot(page, '02-hub-mission-board.png');
   await page.locator('.nav-rail').screenshot({ path: path.join(OUT, '02c-nav-rail.png') });
   console.log('saved', path.join(OUT, '02c-nav-rail.png'));
   await focusShot(page, page.locator('.nav-rail-btn').first(), '02d-nav-rail-focus.png');
@@ -158,7 +158,7 @@ async function runCapture() {
   await page.getByRole('button', { name: /Start quick path|Continue quick path/i }).click();
   await page.getByRole('heading', { name: /Reading the waiting line/i }).waitFor({ timeout: 10000 });
   await shot(page, '03-lesson-top.png');
-  await focusShot(page, page.locator('.tabs .tab').first(), '03b-lesson-tab-focus.png');
+  await focusShot(page, page.locator('.command-deck-grid .practice-card input').first(), '03b-lesson-deck-focus.png');
   await page.locator('.practice-card').scrollIntoViewIfNeeded();
   await shot(page, '04-lesson-lab.png');
 
@@ -188,7 +188,7 @@ async function runCapture() {
   await shot(page, '04d-ticket-lesson-complete.png');
 
   await page.locator('header.track-bar button.back-btn').click();
-  await page.getByRole('heading', { name: /Choose a discipline/i }).waitFor({ timeout: 10000 });
+  await page.getByRole('heading', { name: /Mission board|Tablero de misiones/i }).waitFor({ timeout: 10000 });
 
   const tools = ['Challenges', 'Troubleshooting', 'Projects', 'Assessments', 'Recovery'];
   let i = 10;

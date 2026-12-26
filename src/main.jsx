@@ -4,6 +4,7 @@ import App from './App.jsx';
 import './index.css';
 import './styles/forged-hud.css';
 import './styles/titan-motion.css';
+import './styles/mission-ui.css';
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>

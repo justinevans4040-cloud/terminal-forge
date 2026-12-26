@@ -365,7 +365,7 @@ async function runBrowserChecks(baseUrl) {
     await page.getByText('Tu progreso').waitFor({ timeout: 10000 });
     await page.getByText('XP ganados').waitFor({ timeout: 10000 });
   } else {
-    await page.getByRole('heading', { name: 'Choose a discipline' }).waitFor({ timeout: 10000 });
+    await page.getByRole('heading', { name: /Mission board|Tablero de misiones/i }).waitFor({ timeout: 10000 });
     await page.getByText('Your progress').waitFor({ timeout: 10000 });
     await page.getByText('XP earned').waitFor({ timeout: 10000 });
   }

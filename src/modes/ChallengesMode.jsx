@@ -180,6 +180,18 @@ export default function ChallengesMode({
             ? `Bandit ladder: level ${banditLevel}/${BANDIT_LADDER.length}`
             : `Escalera Bandit: nivel ${banditLevel}/${BANDIT_LADDER.length}`}
         </p>
+        <div className="challenge-ladder-grid">
+          {BANDIT_LADDER.slice(0, 12).map((lv) => (
+            <button
+              key={lv.level}
+              type="button"
+              className={`btn btn--sm${lv.level === banditLevel ? ' primary' : ''}`}
+              onClick={() => onBanditLevelChange?.(lv.level)}
+            >
+              {lang === 'en' ? `Lv ${lv.level}` : `Nv ${lv.level}`}
+            </button>
+          ))}
+        </div>
       </section>
       {!round && challengeKind !== 'bandit' ? (
         <section className="ff-plate reg-marks mode-panel">

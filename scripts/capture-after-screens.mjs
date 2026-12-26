@@ -221,7 +221,7 @@ async function runCapture() {
             })
           : { answer: 0 };
         // eslint-disable-next-line no-await-in-loop
-        await qs.nth(q).locator('.choice').nth(display.answer).click();
+        await qs.nth(q).locator('.choice').nth(display.answer).click({ force: true });
       }
       await page.getByRole('button', { name: /Submit answers/i }).click();
       await page.locator('.assessment-results .rubber-stamp').waitFor({ timeout: 15000 });

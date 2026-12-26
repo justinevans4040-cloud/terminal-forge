@@ -1137,7 +1137,7 @@ export default function App() {
             <p className="dim-line hub-hero-stats" aria-label={X.hubProgress}>
               <span>{X.hubProgress}</span>
               <strong>
-                {completed.size}/{total} · {pct}% · {xpEarned}/{xpTotal} XP
+                {completed.size}/{total} · {pct}% · {xpEarned}/{xpTotal} {X.hubXp}
               </strong>
             </p>
           </section>

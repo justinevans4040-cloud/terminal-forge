@@ -361,7 +361,7 @@ async function runBrowserChecks(baseUrl) {
   await page.getByRole('heading', { name: 'Terminal Forge' }).waitFor({ timeout: 10000 });
 
   if (TARGET_LANG === 'es') {
-    await page.getByRole('heading', { name: 'Elige una disciplina' }).waitFor({ timeout: 10000 });
+    await page.getByRole('heading', { name: /Tablero de misiones/i }).waitFor({ timeout: 10000 });
     await page.getByText('Tu progreso').waitFor({ timeout: 10000 });
     await page.getByText('XP ganados').waitFor({ timeout: 10000 });
   } else {

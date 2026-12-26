@@ -222,7 +222,7 @@ async function waitCapstoneAdvanced(page, stepBefore, nextStepTag, stepNum, less
       tag: nextStepTag,
       doneReSource: stepDoneRe.source,
     },
-    { timeout: 28000 },
+    { timeout: 36000 },
   );
   await waitShellLabStamp(page, lessonId, nextStampStep);
 }

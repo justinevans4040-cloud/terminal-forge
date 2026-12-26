@@ -9,17 +9,27 @@
   margin: 0 auto;
 }
 
-@media (min-width: 1100px) {
+@media (min-width: 1500px) {
   .command-center__body {
-    grid-template-columns: minmax(0, 1fr) minmax(260px, 320px);
-    align-items: start;
+    grid-template-columns: minmax(0, 1fr) minmax(240px, 300px);
+    align-items: stretch;
+    min-height: 0;
   }
 }
 
-@media (max-width: 1099px) {
+@media (max-width: 1499px) {
   .command-center__aside {
     display: none;
   }
+}
+
+.command-center__body {
+  min-height: 0;
+}
+
+.command-center__title {
+  font-size: clamp(1.85rem, 3.2vw, 2.75rem) !important;
+  line-height: 1 !important;
 }
 
 .command-stat-pills {

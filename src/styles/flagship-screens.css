@@ -3,14 +3,14 @@
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
   gap: var(--space-2);
-  padding: var(--space-3) var(--space-4);
+  padding: 10px 16px 8px;
   overflow: hidden;
 }
 
 .command-center__title {
   margin: 0;
-  font-size: clamp(2.5rem, 5vw + 1rem, 6rem);
-  line-height: 0.95;
+  font-size: clamp(1.85rem, 3.2vw, 3rem);
+  line-height: 1;
   font-weight: 700;
   color: var(--ink);
 }
@@ -274,11 +274,13 @@
 .command-track-rail {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  grid-auto-rows: minmax(140px, 1fr);
-  gap: var(--space-3);
+  grid-auto-rows: 120px;
+  gap: 8px;
   min-height: 0;
-  overflow: hidden;
-  align-content: stretch;
+  max-height: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  align-content: start;
 }
 
 .command-track-card {

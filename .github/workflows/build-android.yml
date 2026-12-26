@@ -92,7 +92,7 @@ jobs:
           mkdir -p android/keystore
           echo "$KEYSTORE_B64" | base64 -d > android/keystore/release.jks
           {
-            echo "storeFile=keystore/release.jks"
+            echo "storeFile=../keystore/release.jks"
             echo "storePassword=${KEYSTORE_PASSWORD}"
             echo "keyAlias=${KEY_ALIAS}"
             echo "keyPassword=${KEY_PASSWORD}"

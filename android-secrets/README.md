@@ -12,6 +12,8 @@ Copy `.env.example` locally for dev only. CI reads from GitHub Actions secrets.
 | `ANDROID_KEY_ALIAS` | Key alias (`terminalforge`) |
 | `ANDROID_KEY_PASSWORD` | Key password |
 
+`keystore.properties` lives in `android/`; `storeFile` is relative to the `app` module (use `../keystore/release.jks`).
+
 Generate keystore (run locally once, store in password manager + GH secrets):
 
 ```bash

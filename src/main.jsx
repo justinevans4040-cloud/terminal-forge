@@ -1,12 +1,15 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import App from './App.jsx';
+import { LicenseGate } from './license/LicenseGate.jsx';
 import './index.css';
 import './styles/forged-hud.css';
 import './styles/titan-motion.css';
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
-    <App />
+    <LicenseGate>
+      <App />
+    </LicenseGate>
   </React.StrictMode>,
 );

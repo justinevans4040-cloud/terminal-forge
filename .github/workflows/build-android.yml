@@ -1,0 +1,70 @@
+name: Build Android (Payhip locked)
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - cursor/android-locked-530f
+
+jobs:
+  android-release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Unit tests + hostile audit
+        run: npm test && npm run test:content && npm run audit:hostile
+
+      - name: Write android secrets env
+        env:
+          PAYHIP_SECRET: ${{ secrets.VITE_PAYHIP_PRODUCT_SECRET }}
+        run: |
+          mkdir -p android-secrets
+          if [ -z "$PAYHIP_SECRET" ]; then
+            echo "VITE_PAYHIP_PRODUCT_SECRET=ci-placeholder-not-for-store" >> android-secrets/.env
+          else
+            echo "VITE_PAYHIP_PRODUCT_SECRET=$PAYHIP_SECRET" >> android-secrets/.env
+          fi
+          echo "VITE_ANDROID_LOCKED=true" >> android-secrets/.env
+
+      - name: Build web bundle (Android lock)
+        run: npm run build:android
+        env:
+          TF_ANDROID_LOCK: '1'
+
+      - name: Capacitor sync and add Android if missing
+        run: |
+          if [ ! -d android ]; then npx cap add android; fi
+          npx cap sync android
+
+      - name: Build release APK and AAB
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease bundleRelease
+
+      - name: Upload Android artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: TerminalForge-Android-${{ github.sha }}
+          path: |
+            android/app/build/outputs/apk/release/*.apk
+            android/app/build/outputs/bundle/release/*.aab
+          if-no-files-found: error

@@ -10,7 +10,9 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "node --test test/shell.test.js test/git.test.js test/spacedRepetition.test.js test/bash-parity.test.js test/lesson-outcomes.test.js",
+    "test": "node --test test/shell.test.js test/git.test.js test/spacedRepetition.test.js test/bash-parity.test.js test/lesson-outcomes.test.js test/payhip-license.test.js",
+    "build:android": "TF_ANDROID_LOCK=1 vite build --base ./",
+    "cap:sync": "npx cap sync android",
     "test:content": "node scripts/lint-content.mjs && node scripts/lint-reference.mjs",
     "smoketest": "node scripts/verify-term-links.mjs && node scripts/lint-content.mjs && node scripts/smoke-lab.mjs && node scripts/smoke.mjs",
     "smoketest:es": "node scripts/verify-term-links.mjs && node scripts/smoke.mjs --lang=es",
@@ -22,10 +24,15 @@
     "assets:store": "python store-submission/_generate_store_assets.py"
   },
   "dependencies": {
+    "@capacitor/android": "^6.2.0",
+    "@capacitor/core": "^6.2.0",
+    "@capacitor/device": "^6.2.0",
+    "@capacitor/preferences": "^6.2.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1"
   },
   "devDependencies": {
+    "@capacitor/cli": "^6.2.0",
     "@vitejs/plugin-react": "^4.3.1",
     "concurrently": "^9.2.4",
     "electron": "^33.4.11",

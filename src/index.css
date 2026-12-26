@@ -1903,3 +1903,103 @@ pre {
     margin-left: 0;
   }
 }
+
+.license-gate {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: #08090c;
+  color: #e8eaed;
+}
+
+.license-gate__card {
+  width: min(420px, 100%);
+  padding: 28px 24px;
+  border: 1px solid rgba(255, 91, 31, 0.35);
+  border-radius: 12px;
+  background: rgba(12, 14, 18, 0.95);
+}
+
+.license-gate h1 {
+  margin: 0 0 10px;
+  font-size: 1.35rem;
+}
+
+.license-gate__sub {
+  margin: 0 0 16px;
+  opacity: 0.88;
+  line-height: 1.45;
+}
+
+.license-gate form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.license-gate input {
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid #333;
+  background: #0a0b0c;
+  color: inherit;
+}
+
+.license-gate button[type='submit'] {
+  padding: 10px 14px;
+  border-radius: 8px;
+  border: none;
+  background: #ff5b1f;
+  color: #0a0b0c;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.license-gate__err {
+  margin: 12px 0 0;
+  color: #ff8a65;
+}
+
+.license-gate__note {
+  margin: 14px 0 0;
+  font-size: 0.85rem;
+  opacity: 0.75;
+}
+
+.license-gate__buy {
+  display: inline-block;
+  margin-top: 16px;
+  color: #7eb6ff;
+}
+
+.license-gate__lang {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.license-gate__lang button {
+  background: transparent;
+  border: 1px solid #444;
+  color: inherit;
+  padding: 4px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.license-gate__lang button.active {
+  border-color: #ff5b1f;
+  color: #ff5b1f;
+}
+
+.license-gate__clear {
+  display: block;
+  margin-top: 18px;
+  background: none;
+  border: none;
+  color: #888;
+  font-size: 0.8rem;
+  cursor: pointer;
+  text-decoration: underline;
+}

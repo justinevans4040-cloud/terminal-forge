@@ -5,7 +5,11 @@ release-*
 .DS_Store
 *.log
 .env
-.env.*
+.env.local
+.env.*.local
+android-secrets/.env
+android-secrets/*.pem
+android/keystore/
 .vite
 playwright-report
 test-results

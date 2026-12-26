@@ -1,8 +1,13 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 
+const androidLock = process.env.TF_ANDROID_LOCK === '1';
+
 export default defineConfig({
   plugins: [react()],
+  envDir: androidLock ? 'android-secrets' : process.cwd(),
+  envPrefix: ['VITE_'],
+  define: androidLock ? { 'import.meta.env.VITE_ANDROID_LOCKED': JSON.stringify('true') } : {},
   base: './',
   server: {
     host: '127.0.0.1',

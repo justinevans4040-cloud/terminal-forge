@@ -274,12 +274,6 @@
   border-color: var(--accent-bright);
 }
 
-.nav-rail-btn.liquid-nav.active {
-  background: rgba(232, 134, 58, 0.14);
-  border-color: var(--accent-dim);
-  animation: none;
-}
-
 @keyframes liquid-metal {
   0% {
     background-position: 0% 50%;
@@ -299,20 +293,6 @@
   }
 }
 
-.titan-shell.with-nav-rail {
-  display: grid;
-  grid-template-columns: 104px 1fr;
-  min-height: 100vh;
-}
-
-html.tf-smoke .nav-rail {
-  display: none;
-}
-
-html.tf-smoke .titan-shell.with-nav-rail {
-  grid-template-columns: 1fr;
-}
-
 .titan-stage {
   min-width: 0;
   min-height: 100vh;
@@ -323,64 +303,6 @@ html.tf-smoke .titan-shell.with-nav-rail {
 .titan-stage .app {
   flex: 1;
   min-height: 100vh;
-}
-
-.nav-rail {
-  border-right: 1px solid var(--line);
-  background: rgba(8, 10, 12, 0.96);
-  padding: 12px 6px;
-  position: sticky;
-  top: 0;
-  align-self: start;
-  height: 100vh;
-  z-index: 25;
-}
-
-.nav-rail ol {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.nav-rail-btn {
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  padding: 8px 2px;
-  border: 1px solid transparent;
-  background: transparent;
-  color: var(--muted);
-  font-size: 12px;
-  line-height: 1.15;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-}
-
-.nav-rail-label {
-  max-width: 100%;
-  text-align: center;
-  white-space: nowrap;
-  overflow: visible;
-  text-overflow: clip;
-  word-break: keep-all;
-  font-size: 11px;
-  letter-spacing: 0.04em;
-}
-
-.nav-rail-btn.active {
-  color: var(--accent-bright);
-  border-color: var(--accent-dim);
-}
-
-.nav-rail-num {
-  font-family: var(--mono);
-  font-size: 11px;
-  color: var(--accent);
 }
 
 .hazard-locked {
@@ -595,45 +517,4 @@ html.tf-smoke .titan-shell.with-nav-rail {
 .hub-card.done,
 .level-row.earned {
   border-color: var(--accent-dim) !important;
-}
-
-@media (max-width: 520px) {
-  .titan-shell.with-nav-rail {
-    grid-template-columns: 1fr;
-    grid-template-rows: 1fr auto;
-    padding-bottom: 56px;
-  }
-
-  .nav-rail {
-    position: fixed;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    top: auto;
-    height: auto;
-    width: 100%;
-    max-height: 56px;
-    border-right: none;
-    border-top: 1px solid var(--line);
-    padding: 4px 6px;
-    z-index: 40;
-  }
-
-  .nav-rail ol {
-    flex-direction: row;
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    gap: 4px;
-    scrollbar-width: none;
-  }
-
-  .nav-rail-btn {
-    min-width: 48px;
-    font-size: 10px;
-    letter-spacing: 0.08em;
-  }
-
-  .nav-rail-label {
-    display: none;
-  }
 }

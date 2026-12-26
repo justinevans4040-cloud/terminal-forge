@@ -360,14 +360,17 @@ async function runBrowserChecks(baseUrl) {
   await page.locator('.surface-hub, .hub-main').first().waitFor({ timeout: 15000 });
   await page.getByRole('heading', { name: 'Terminal Forge' }).waitFor({ timeout: 10000 });
 
+  const hubStats = page.locator('.hub-hero-stats');
   if (TARGET_LANG === 'es') {
     await page.getByRole('heading', { name: /Tablero de misiones/i }).waitFor({ timeout: 10000 });
-    await page.getByText('Tu progreso').waitFor({ timeout: 10000 });
-    await page.getByText('XP ganados').waitFor({ timeout: 10000 });
+    await hubStats.waitFor({ state: 'visible', timeout: 10000 });
+    await hubStats.getByText(/Tu progreso/i).waitFor({ timeout: 10000 });
+    await hubStats.locator('strong').getByText(/XP/i).waitFor({ timeout: 10000 });
   } else {
     await page.getByRole('heading', { name: /Mission board|Tablero de misiones/i }).waitFor({ timeout: 10000 });
-    await page.getByText('Your progress').waitFor({ timeout: 10000 });
-    await page.getByText('XP earned').waitFor({ timeout: 10000 });
+    await hubStats.waitFor({ state: 'visible', timeout: 10000 });
+    await hubStats.getByText(/Your progress/i).waitFor({ timeout: 10000 });
+    await hubStats.locator('strong').getByText(/XP/i).waitFor({ timeout: 10000 });
   }
 
   const quickPathBtn = page.getByRole('button', {

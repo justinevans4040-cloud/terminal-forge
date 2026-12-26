@@ -450,9 +450,7 @@
 }
 
 .hub-hero {
-  max-height: 180px;
-  overflow: hidden;
-  margin-bottom: -8px;
+  margin-bottom: 0;
 }
 
 .hub-hero h2 {

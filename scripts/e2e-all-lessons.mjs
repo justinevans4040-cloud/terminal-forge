@@ -210,10 +210,14 @@ async function waitShellLabStamp(page, lessonId, stepIndex) {
 
 async function waitCapstoneAdvanced(page, stepBefore, nextStepTag, stepNum, lessonId, nextStampStep) {
   const stepDoneRe = new RegExp(`Step ${stepNum} done|Paso ${stepNum} listo`, 'i');
+  const wantStamp = `${lessonId}:${nextStampStep}`;
   await page.waitForFunction(
-    ({ prev, tag, doneReSource }) => {
+    ({ prev, tag, doneReSource, wantStamp: stampWant, nextStep }) => {
+      const capEl = document.querySelector('.practice-card [data-capstone-step]');
+      if (capEl && capEl.getAttribute('data-capstone-step') === String(nextStep)) return true;
+      if (window.__TF_SHELL_LAB_STAMP__ === stampWant) return true;
       const doneRe = new RegExp(doneReSource, 'i');
-      const line = document.querySelector('.practice-card .dim-line')?.textContent || '';
+      const line = capEl?.textContent || document.querySelector('.practice-card .dim-line')?.textContent || '';
       const st = document.querySelector('.practice-card .status')?.textContent || '';
       return (line !== prev && line.includes(tag)) || doneRe.test(st);
     },
@@ -221,6 +225,8 @@ async function waitCapstoneAdvanced(page, stepBefore, nextStepTag, stepNum, less
       prev: stepBefore,
       tag: nextStepTag,
       doneReSource: stepDoneRe.source,
+      wantStamp,
+      nextStep: nextStampStep,
     },
     { timeout: 36000 },
   );
@@ -228,12 +234,14 @@ async function waitCapstoneAdvanced(page, stepBefore, nextStepTag, stepNum, less
 }
 
 async function runCapstone(page, lessonId, commands) {
-  await page.locator('.practice-card .dim-line').first().waitFor({ timeout: 15000 });
+  await page.locator('.practice-card [data-capstone-step], .practice-card .dim-line').first().waitFor({
+    timeout: 15000,
+  });
   for (let i = 0; i < commands.length; i += 1) {
     const cmd = commands[i];
     if (!cmd) continue;
     await waitShellLabStamp(page, lessonId, i);
-    const stepLine = page.locator('.practice-card .dim-line').first();
+    const stepLine = page.locator('.practice-card [data-capstone-step], .practice-card .dim-line').first();
     const stepBefore = (await stepLine.textContent().catch(() => '')) || '';
     await runPracticeInput(page, cmd);
     const last = i >= commands.length - 1;
@@ -245,8 +253,14 @@ async function runCapstone(page, lessonId, commands) {
       try {
         await waitCapstoneAdvanced(page, stepBefore, nextStepTag, i + 1, lessonId, nextStampStep);
       } catch {
-        await page.locator('.practice-card').first().getByRole('button', { name: RUN_BTN_RE }).click();
-        await waitCapstoneAdvanced(page, stepBefore, nextStepTag, i + 1, lessonId, nextStampStep);
+        await waitShellLabStamp(page, lessonId, i);
+        await runPracticeInput(page, cmd);
+        try {
+          await waitCapstoneAdvanced(page, stepBefore, nextStepTag, i + 1, lessonId, nextStampStep);
+        } catch {
+          await page.locator('.practice-card').first().getByRole('button', { name: RUN_BTN_RE }).click();
+          await waitCapstoneAdvanced(page, stepBefore, nextStepTag, i + 1, lessonId, nextStampStep);
+        }
       }
     }
   }

@@ -101,10 +101,14 @@ async function setLang(page, lang) {
 }
 
 async function onboard(page, lang) {
-  const startRe = lang === 'es' ? /Empezar|Start learning/i : /Start learning|Empezar/i;
-  const boardRe = lang === 'es' ? /Tablero de misiones/i : /Mission board|Tablero de misiones/i;
+  if (lang === 'es') {
+    const pickEs = page.getByRole('button', { name: /^Español$/i });
+    if (await pickEs.isVisible({ timeout: 2000 }).catch(() => false)) await pickEs.click();
+  }
+  const startRe = lang === 'es' ? /Empezar a aprender|Empezar/i : /Start learning/i;
+  const boardRe = lang === 'es' ? /Tablero de misiones/i : /Mission board/i;
   const btn = page.getByRole('button', { name: startRe });
-  if (await btn.isVisible({ timeout: 3000 }).catch(() => false)) await btn.click();
+  if (await btn.isVisible({ timeout: 5000 }).catch(() => false)) await btn.click();
   await page.getByRole('heading', { name: boardRe }).waitFor({ timeout: 15000 });
 }
 

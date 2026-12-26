@@ -42,8 +42,8 @@ export default function TrackCampaign({
   const bossState = lessonNodeState(bossLesson, trackLessons, completed, checks, activeLessonId);
 
   return (
-    <div className="campaign-path campaign-path--route" data-track={trackMeta.id}>
-      <header className="campaign-path__head ff-plate compact">
+    <div className="campaign-path campaign-path--route campaign-map--flagship" data-track={trackMeta.id}>
+      <header className="campaign-path__head flagship-surface compact">
         <p className="k">
           <span className="pn">{trackMeta.icon}</span> {lang === 'en' ? 'Campaign map' : 'Mapa de campaña'}
         </p>
@@ -52,7 +52,7 @@ export default function TrackCampaign({
       </header>
 
       <div
-        className="campaign-route-canvas ff-plate campaign-route-canvas--path"
+        className="campaign-route-canvas flagship-surface campaign-route-canvas--path campaign-route-canvas--flagship"
         role="list"
         aria-label={lang === 'en' ? 'Lesson path' : 'Ruta de lecciones'}
         style={{ '--route-h': `${layout.height}px` }}
@@ -64,16 +64,14 @@ export default function TrackCampaign({
           aria-hidden="true"
         >
           <rect width="100%" height="100%" fill="rgba(14, 16, 20, 0.35)" />
-          {layout.polyline ? (
-            <polyline
-              className="campaign-route-line"
-              points={layout.polyline}
-              fill="none"
-              stroke="rgba(255, 91, 31, 0.55)"
-              strokeWidth="3"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
+          {layout.pathD ? (
+            <>
+              <path className="campaign-route-glow" d={layout.pathD} fill="none" stroke="rgba(255, 91, 31, 0.25)" strokeWidth="12" />
+              <path className="campaign-route-line" id="campaign-route-main" d={layout.pathD} fill="none" stroke="rgba(255, 91, 31, 0.85)" strokeWidth="4" strokeLinecap="round" />
+              <circle className="campaign-route-packet" r="5" fill="#ff8a4c">
+                <animateMotion dur="10s" repeatCount="indefinite" path={layout.pathD} />
+              </circle>
+            </>
           ) : null}
         </svg>
 
@@ -92,7 +90,7 @@ export default function TrackCampaign({
             >
               <button
                 type="button"
-                className={`route-marker state-${state}`}
+                className={`route-marker route-medallion state-${state}`}
                 disabled={state === 'locked'}
                 onClick={() => onOpenLesson(l.id)}
                 aria-current={state === 'active' ? 'step' : undefined}
@@ -121,7 +119,7 @@ export default function TrackCampaign({
             }}
             role="listitem"
           >
-            <article className={`route-boss-plate state-${bossState} campaign-node--boss campaign-node--capstone`}>
+            <article className={`route-boss-plate route-boss-medallion state-${bossState} campaign-node--boss campaign-node--capstone`}>
               <p className="k">{lang === 'en' ? 'Boss capstone' : 'Capstone jefe'}</p>
               <h3>{bossLesson.title[lang]}</h3>
               <p className="route-boss-plate__req">
@@ -135,7 +133,7 @@ export default function TrackCampaign({
               </p>
               <button
                 type="button"
-                className="btn primary snap-focus"
+                className="btn flagship-pill flagship-pill--accent snap-focus"
                 disabled={bossState === 'locked'}
                 onClick={() => onOpenLesson(bossLesson.id)}
               >

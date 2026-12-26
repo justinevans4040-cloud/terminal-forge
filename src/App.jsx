@@ -31,6 +31,8 @@ import { bootSeenThisSession } from './effects/motion.js';
 import { isTrackUnlocked, unlockHint } from './utils/trackUnlock.js';
 import MissionBoard from './components/MissionBoard.jsx';
 import TrackCampaign from './components/TrackCampaign.jsx';
+import FlagshipChrome from './components/FlagshipChrome.jsx';
+import XpBurst from './components/XpBurst.jsx';
 
 const MODE_LABEL_KEY = {
   lessons: 'modeLessons',
@@ -1218,6 +1220,7 @@ export default function App() {
             openTool={openTool}
             xpEarned={xpEarned}
             xpTotal={xpTotal}
+            srCards={srCards}
             secondaryCta={
               !quickDone && nextQuickLesson ? (
                 <button type="button" className="btn secondary snap-focus" onClick={jumpToQuickStep}>
@@ -1509,8 +1512,8 @@ export default function App() {
               </header>
 
               <div className="command-deck-grid">
-                <div className="briefing-plate ff-plate reg-marks lesson-learn">
-                    <details open className="lesson-step card ff-plate">
+                <div className="briefing-plate flagship-surface lesson-learn lesson-briefing-cards">
+                    <details open className="lesson-step card flagship-surface">
                       <summary>{lang === 'en' ? '1 · Understand' : '1 · Entender'}</summary>
                       <section>
                         <h4>{X.what}</h4>
@@ -1542,7 +1545,7 @@ export default function App() {
                       </section>
                     </details>
 
-                    <details className="lesson-step card ff-plate">
+                    <details className="lesson-step card flagship-surface">
                       <summary>{lang === 'en' ? '2 · Study examples' : '2 · Estudiar ejemplos'}</summary>
                       <section>
                         <h4>{X.breakdown}</h4>
@@ -1580,8 +1583,9 @@ export default function App() {
                     </details>
                 </div>
 
-                <div className="terminal-column lesson-apply">
-                <section className="card practice-card ff-plate reg-marks">
+                <div className={`terminal-column lesson-apply flagship-lesson-side${practiceOk ? ' is-success' : ''}`}>
+                <XpBurst show={practiceOk} amount={lesson.xp} />
+                <section className="card practice-card flagship-surface">
                   <h4>{X.practice}</h4>
                   <p>
                     {practicePrompt
@@ -1596,7 +1600,7 @@ export default function App() {
                     </p>
                   ) : null}
                   <PhosphorTrace>
-                    <div className="terminal">
+                    <div className="terminal flagship-terminal-glass">
                       <div className="termbar">
                         <span className="dot" />
                         <span className="dot" />
@@ -1685,7 +1689,7 @@ export default function App() {
                 </section>
                 </div>
 
-                <aside className="objectives-plate ff-plate reg-marks">
+                <aside className="objectives-plate flagship-surface">
                   {(() => {
                     const objDone = [practiceOk, checks.has(lesson.id), completed.has(lesson.id)].filter(
                       Boolean,
@@ -1776,12 +1780,15 @@ export default function App() {
       />
       <div
         ref={appShellRef}
-        className={`app-shell titan-shell titan-surface-${surface}${surface === 'gym' ? '' : ' with-nav-rail'}`}
+        className={`app-shell flagship-shell titan-shell titan-surface-${surface}${surface === 'gym' ? '' : ''}`}
       >
-        {surface !== 'gym' ? <NavRail items={navItems} onSelect={onNavSelect} /> : null}
-        <ShutterTransition viewKey={viewKey} className="titan-stage">
-          {body}
-        </ShutterTransition>
+        <FlagshipChrome lang={lang} hubProgressPct={pct} />
+        <div className={`flagship-body${surface === 'gym' ? '' : ' with-nav-rail'}`}>
+          {surface !== 'gym' ? <NavRail items={navItems} onSelect={onNavSelect} /> : null}
+          <ShutterTransition viewKey={viewKey} className="titan-stage flagship-stage">
+            {body}
+          </ShutterTransition>
+        </div>
       </div>
 
       {!onboarded && booting === false && (

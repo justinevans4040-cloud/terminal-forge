@@ -40,6 +40,11 @@ export function campaignRouteLayout(regularCount, { hasBoss = true } = {}) {
   for (const p of points) centerLine.push(`${p.x},${p.y}`);
   if (hasBoss && points.length) centerLine.push(`${boss.x},${boss.y}`);
 
+  const pathD =
+    points.length > 0
+      ? points.map((p, i) => `${i === 0 ? 'M' : 'L'}${p.x} ${p.y}`).join(' ') + ` L${boss.x} ${boss.y}`
+      : '';
+
   return {
     cols,
     rows,
@@ -48,5 +53,6 @@ export function campaignRouteLayout(regularCount, { hasBoss = true } = {}) {
     points,
     boss,
     polyline: centerLine.join(' '),
+    pathD,
   };
 }

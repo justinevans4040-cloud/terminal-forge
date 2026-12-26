@@ -40,6 +40,21 @@ export const TRACK4 = [
       { part: '-name "*.log"', meaning: { en: 'match names ending in .log', es: 'coincidir nombres que terminan en .log' } },
     ],
     example: 'find . -name "*.log"',
+    reference: [
+      {
+        name: 'find',
+        example: 'find . -name "*.log"',
+        purpose: {
+          en: 'When you know (or almost know) a file name, search tools walk folders for you instead of clicking forever.',
+          es: 'Cuando conoces (o casi) un nombre de archivo, las herramientas de búsqueda recorren carpetas por ti en vez de hacer clic sin fin.',
+        },
+        syntax: {
+          en: 'find [options] [arguments]',
+          es: 'find [opciones] [argumentos]',
+        },
+        flags: { en: "Pieces: find, ., -name \"*.log\".", es: "Piezas: find, ., -name \"*.log\"." },
+      },
+    ],
     expectedOutput: './logs/app.log\n./tmp/debug.log',
     mistakes: [
       {
@@ -73,14 +88,14 @@ export const TRACK4 = [
         es: '¿Por qué poner comillas a "*.log" en muchos shells?',
       },
       choices: [
+        { en: 'Because logs only work in quotes', es: 'Porque los logs solo funcionan entre comillas' },
         {
           en: 'So the search tool sees the pattern, not an early shell expansion',
           es: 'Para que la herramienta vea el patrón, no una expansión temprana del shell',
         },
-        { en: 'Because logs only work in quotes', es: 'Porque los logs solo funcionan entre comillas' },
         { en: 'Quotes delete the files', es: 'Las comillas borran los archivos' },
       ],
-      answer: 0,
+      answer: 1,
     },
   },
   {
@@ -121,6 +136,21 @@ export const TRACK4 = [
       { part: '.', meaning: { en: 'start here', es: 'empezar aquí' } },
     ],
     example: 'grep -R "error" .',
+    reference: [
+      {
+        name: 'grep',
+        example: 'grep -R "error" .',
+        purpose: {
+          en: 'Filename search finds the file. Content search finds the line — error text, a setting, a TODO.',
+          es: 'Buscar por nombre encuentra el archivo. Buscar contenido encuentra la línea — texto de error, un ajuste, un TODO.',
+        },
+        syntax: {
+          en: 'grep [options] [arguments]',
+          es: 'grep [opciones] [argumentos]',
+        },
+        flags: { en: "Pieces: grep, -R, \"error\", ..", es: "Piezas: grep, -R, \"error\", .." },
+      },
+    ],
     expectedOutput: './app.log: connection error at line 42',
     mistakes: [
       {
@@ -136,12 +166,14 @@ export const TRACK4 = [
       accept: [
         'grep -R "error" .',
         'grep -R error .',
+        'grep -r "error" .',
+        'grep -r error .',
         {
-          cmd: 'Select-String -Path * -Pattern error -Recurse',
-          note: { en: 'PowerShell content search.', es: 'Búsqueda de contenido en PowerShell.' },
+          cmd: 'Get-ChildItem -Recurse -File | Select-String -Pattern error',
+          note: { en: 'PowerShell recursive content search.', es: 'Búsqueda recursiva de contenido en PowerShell.' },
         },
         {
-          cmd: 'findstr /s /i error *.*',
+          cmd: 'findstr /s /i error *',
           note: { en: 'cmd-style content search.', es: 'Búsqueda de contenido estilo cmd.' },
         },
       ],
@@ -154,11 +186,11 @@ export const TRACK4 = [
         es: 'grep / Select-String buscan…',
       },
       choices: [
-        { en: 'Text patterns inside files', es: 'Patrones de texto dentro de archivos' },
         { en: 'Only empty folders', es: 'Solo carpetas vacías' },
-        { en: 'Wi‑Fi passwords on other phones', es: 'Contraseñas Wi‑Fi de otros teléfonos' },
+        { en: 'Text patterns inside files', es: 'Patrones de texto dentro de archivos' },
+        { en: 'grep -r password /etc/shadow', es: 'grep -r password /etc/shadow' },
       ],
-      answer: 0,
+      answer: 1,
     },
   },
   {
@@ -198,6 +230,21 @@ export const TRACK4 = [
       { part: 'sort', meaning: { en: 'second command sorts the lines', es: 'el segundo comando ordena las líneas' } },
     ],
     example: 'ls | sort',
+    reference: [
+      {
+        name: 'ls',
+        example: 'ls | sort',
+        purpose: {
+          en: 'The | mark sends the output of one command into the input of the next — a factory line for text.',
+          es: 'La marca | envía la salida de un comando a la entrada del siguiente — una línea de fábrica para texto.',
+        },
+        syntax: {
+          en: 'ls [options] [arguments]',
+          es: 'ls [opciones] [argumentos]',
+        },
+        flags: { en: "Pieces: ls, |, sort.", es: "Piezas: ls, |, sort." },
+      },
+    ],
     expectedOutput: 'Documents\nDownloads\nProjects',
     mistakes: [
       {
@@ -224,14 +271,14 @@ export const TRACK4 = [
     check: {
       question: { en: 'What does | do?', es: '¿Qué hace |?' },
       choices: [
+        { en: 'Deletes the previous command', es: 'Borra el comando anterior' },
         {
           en: 'Feeds one command’s output into the next command',
           es: 'Alimenta la salida de un comando al siguiente',
         },
-        { en: 'Deletes the previous command', es: 'Borra el comando anterior' },
         { en: 'Opens a web browser', es: 'Abre un navegador web' },
       ],
-      answer: 0,
+      answer: 1,
     },
   },
   {
@@ -271,6 +318,21 @@ export const TRACK4 = [
       { part: 'app.log', meaning: { en: 'which file', es: 'qué archivo' } },
     ],
     example: 'tail -n 20 app.log',
+    reference: [
+      {
+        name: 'tail',
+        example: 'tail -n 20 app.log',
+        purpose: {
+          en: 'Logs are long. head shows the beginning; tail shows the newest lines at the end.',
+          es: 'Los logs son largos. head muestra el inicio; tail muestra las líneas más nuevas al final.',
+        },
+        syntax: {
+          en: 'tail [options] [arguments]',
+          es: 'tail [opciones] [argumentos]',
+        },
+        flags: { en: "Pieces: tail, -n 20, app.log.", es: "Piezas: tail, -n 20, app.log." },
+      },
+    ],
     expectedOutput: '(last 20 lines of app.log)',
     mistakes: [
       {
@@ -300,11 +362,11 @@ export const TRACK4 = [
         es: 'tail suele servir para…',
       },
       choices: [
-        { en: 'The newest lines at the end of a file', es: 'Las líneas más nuevas al final de un archivo' },
         { en: 'Deleting the file', es: 'Borrar el archivo' },
+        { en: 'The newest lines at the end of a file', es: 'Las líneas más nuevas al final de un archivo' },
         { en: 'Changing your password', es: 'Cambiar tu contraseña' },
       ],
-      answer: 0,
+      answer: 1,
     },
   },
   {
@@ -344,6 +406,21 @@ export const TRACK4 = [
       { part: 'uniq', meaning: { en: 'drop consecutive duplicates', es: 'quitar duplicados consecutivos' } },
     ],
     example: 'sort names.txt | uniq',
+    reference: [
+      {
+        name: 'sort',
+        example: 'sort names.txt | uniq',
+        purpose: {
+          en: 'sort orders lines. uniq drops neighbor duplicates — usually after sort so duplicates sit together.',
+          es: 'sort ordena líneas. uniq quita duplicados vecinos — normalmente después de sort para que los duplicados queden juntos.',
+        },
+        syntax: {
+          en: 'sort [options] [arguments]',
+          es: 'sort [opciones] [argumentos]',
+        },
+        flags: { en: "Pieces: sort names.txt, |, uniq.", es: "Piezas: sort names.txt, |, uniq." },
+      },
+    ],
     expectedOutput: 'alex\njusti\nsam',
     mistakes: [
       {
@@ -372,11 +449,11 @@ export const TRACK4 = [
         es: 'uniq suele querer las líneas…',
       },
       choices: [
-        { en: 'Already sorted so duplicates sit together', es: 'Ya ordenadas para que los duplicados queden juntos' },
         { en: 'Encrypted', es: 'Cifradas' },
+        { en: 'Already sorted so duplicates sit together', es: 'Ya ordenadas para que los duplicados queden juntos' },
         { en: 'Deleted first', es: 'Borradas primero' },
       ],
-      answer: 0,
+      answer: 1,
     },
   },
   {
@@ -416,6 +493,21 @@ export const TRACK4 = [
       { part: 'app.log', meaning: { en: 'target file', es: 'archivo objetivo' } },
     ],
     example: 'wc -l app.log',
+    reference: [
+      {
+        name: 'wc',
+        example: 'wc -l app.log',
+        purpose: {
+          en: 'wc answers “how many?” — lines, words, or bytes — for files or piped text.',
+          es: 'wc responde “¿cuántos?” — líneas, palabras o bytes — de archivos o texto por pipe.',
+        },
+        syntax: {
+          en: 'wc [options] [arguments]',
+          es: 'wc [opciones] [argumentos]',
+        },
+        flags: { en: "Pieces: wc, -l, app.log.", es: "Piezas: wc, -l, app.log." },
+      },
+    ],
     expectedOutput: '128 app.log',
     mistakes: [
       {
@@ -444,11 +536,11 @@ export const TRACK4 = [
         es: 'wc -l reporta…',
       },
       choices: [
-        { en: 'How many lines are in the file', es: 'Cuántas líneas hay en el archivo' },
         { en: 'Your username', es: 'Tu nombre de usuario' },
+        { en: 'How many lines are in the file', es: 'Cuántas líneas hay en el archivo' },
         { en: 'Disk brand', es: 'Marca del disco' },
       ],
-      answer: 0,
+      answer: 1,
     },
   },
 ];

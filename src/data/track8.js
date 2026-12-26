@@ -9,7 +9,7 @@ export const TRACK8 = [
     title: { en: 'Linux filesystem layout', es: 'Estructura del sistema de archivos' },
     subtitle: { en: '/home /etc /var /tmp', es: '/home /etc /var /tmp' },
     what: {
-      en: 'Linux starts at / (root). Common folds: /home (people), /etc (config), /var (logs/data), /tmp (temporary).',
+      en: 'Linux starts at / (root). Common folders: /home (people), /etc (config), /var (logs/data), /tmp (temporary).',
       es: 'Linux empieza en / (raíz). Carpetas comunes: /home (personas), /etc (config), /var (logs/datos), /tmp (temporal).',
     },
     why: {
@@ -30,6 +30,21 @@ export const TRACK8 = [
       { part: '/home', meaning: { en: 'user home folders', es: 'carpetas home de usuarios' } },
     ],
     example: 'ls /',
+    reference: [
+      {
+        name: 'ls',
+        example: 'ls /',
+        purpose: {
+          en: 'Linux starts at / (root). Common folders: /home (people), /etc (config), /var (logs/data), /tmp (temporary).',
+          es: 'Linux empieza en / (raíz). Carpetas comunes: /home (personas), /etc (config), /var (logs/datos), /tmp (temporal).',
+        },
+        syntax: {
+          en: 'ls [options] [arguments]',
+          es: 'ls [opciones] [argumentos]',
+        },
+        flags: { en: "Pieces: /, /home.", es: "Piezas: /, /home." },
+      },
+    ],
     expectedOutput: 'bin  etc  home  tmp  usr  var',
     mistakes: [{ en: 'Treating /tmp as permanent storage.', es: 'Tratar /tmp como almacenamiento permanente.' }],
     practice: {
@@ -41,11 +56,11 @@ export const TRACK8 = [
     check: {
       question: { en: '/home is usually for…', es: '/home suele ser para…' },
       choices: [
-        { en: 'User personal folders', es: 'Carpetas personales de usuarios' },
         { en: 'Only GPU drivers', es: 'Solo drivers de GPU' },
+        { en: 'User personal folders', es: 'Carpetas personales de usuarios' },
         { en: 'Printer ink counters', es: 'Contadores de tinta' },
       ],
-      answer: 0,
+      answer: 1,
     },
   },
   {
@@ -78,6 +93,21 @@ export const TRACK8 = [
       { part: 'id', meaning: { en: 'print uid/gid details', es: 'imprimir detalles uid/gid' } },
     ],
     example: 'id',
+    reference: [
+      {
+        name: 'id',
+        example: 'id',
+        purpose: {
+          en: 'whoami prints your username. id shows user and group numbers — useful before sudo or file ownership work.',
+          es: 'whoami imprime tu usuario. id muestra números de usuario y grupo — útil antes de sudo o propiedad de archivos.',
+        },
+        syntax: {
+          en: 'id [options] [arguments]',
+          es: 'id [opciones] [argumentos]',
+        },
+        flags: { en: "Pieces: whoami, id.", es: "Piezas: whoami, id." },
+      },
+    ],
     expectedOutput: 'uid=1000(justi) gid=1000(justi) groups=1000(justi)',
     mistakes: [{ en: 'Ignoring that root is a different identity with more power.', es: 'Ignorar que root es otra identidad con más poder.' }],
     practice: {
@@ -89,11 +119,11 @@ export const TRACK8 = [
     check: {
       question: { en: 'id helps you see…', es: 'id te ayuda a ver…' },
       choices: [
-        { en: 'User and group identity numbers', es: 'Números de identidad de usuario y grupo' },
         { en: 'GPU brand only', es: 'Solo marca de GPU' },
+        { en: 'User and group identity numbers', es: 'Números de identidad de usuario y grupo' },
         { en: 'Mouse DPI', es: 'DPI del ratón' },
       ],
-      answer: 0,
+      answer: 1,
     },
   },
   {
@@ -126,6 +156,21 @@ export const TRACK8 = [
       { part: 'PID', meaning: { en: 'process id number', es: 'número de id de proceso' } },
     ],
     example: 'ps aux',
+    reference: [
+      {
+        name: 'ps',
+        example: 'ps aux',
+        purpose: {
+          en: 'ps lists processes. top/htop watch them live. PIDs identify each running program.',
+          es: 'ps lista procesos. top/htop los miran en vivo. Los PID identifican cada programa en ejecución.',
+        },
+        syntax: {
+          en: 'ps [options] [arguments]',
+          es: 'ps [opciones] [argumentos]',
+        },
+        flags: { en: "Pieces: ps, PID.", es: "Piezas: ps, PID." },
+      },
+    ],
     expectedOutput: 'USER PID %CPU %MEM COMMAND\njusti 1204 0.1 0.4 bash',
     mistakes: [{ en: 'Killing random PIDs without reading the command name.', es: 'Matar PIDs al azar sin leer el nombre del comando.' }],
     practice: {
@@ -141,11 +186,11 @@ export const TRACK8 = [
     check: {
       question: { en: 'A PID is…', es: 'Un PID es…' },
       choices: [
-        { en: 'A number identifying a running process', es: 'Un número que identifica un proceso en ejecución' },
         { en: 'A Wi‑Fi channel', es: 'Un canal Wi‑Fi' },
+        { en: 'A number identifying a running process', es: 'Un número que identifica un proceso en ejecución' },
         { en: 'A font size', es: 'Un tamaño de fuente' },
       ],
-      answer: 0,
+      answer: 1,
     },
   },
   {
@@ -178,13 +223,34 @@ export const TRACK8 = [
       { part: 'free -h', meaning: { en: 'memory summary', es: 'resumen de memoria' } },
     ],
     example: 'df -h',
+    reference: [
+      {
+        name: 'df',
+        example: 'df -h',
+        purpose: {
+          en: 'df shows disk space. free shows memory. -h makes sizes human-readable.',
+          es: 'df muestra espacio en disco. free muestra memoria. -h hace tamaños legibles.',
+        },
+        syntax: {
+          en: 'df [options] [arguments]',
+          es: 'df [opciones] [argumentos]',
+        },
+        flags: { en: "Pieces: df -h, free -h.", es: "Piezas: df -h, free -h." },
+      },
+    ],
     expectedOutput: 'Filesystem Size Used Avail Use% Mounted on\n/dev/sda1 100G 42G 53G 45% /',
     mistakes: [{ en: 'Ignoring inode exhaustion when df looks fine.', es: 'Ignorar inodos agotados cuando df se ve bien.' }],
     practice: {
       prompt: { en: 'Show disk usage with df -h', es: 'Muestra uso de disco con df -h' },
       accept: [
         'df -h',
-        'df -H',
+        {
+          cmd: 'df -H',
+          note: {
+            en: 'GNU df -H uses powers of 1000 (SI); -h uses 1024 (binary).',
+            es: 'GNU df -H usa potencias de 1000 (SI); -h usa 1024 (binario).',
+          },
+        },
         { cmd: 'Get-PSDrive', note: { en: 'PowerShell drives view.', es: 'Vista de unidades en PowerShell.' } },
       ],
       output: 'Filesystem Size Used Avail Use% Mounted on\n/dev/sda1 100G 42G 53G 45% /',
@@ -193,11 +259,11 @@ export const TRACK8 = [
     check: {
       question: { en: 'df -h reports…', es: 'df -h reporta…' },
       choices: [
-        { en: 'Disk space by filesystem', es: 'Espacio en disco por sistema de archivos' },
         { en: 'Only mouse battery', es: 'Solo batería del ratón' },
+        { en: 'Disk space by filesystem', es: 'Espacio en disco por sistema de archivos' },
         { en: 'Git commit messages', es: 'Mensajes de commit de Git' },
       ],
-      answer: 0,
+      answer: 1,
     },
   },
   {
@@ -230,6 +296,21 @@ export const TRACK8 = [
       { part: '-n 20', meaning: { en: 'last 20 lines', es: 'últimas 20 líneas' } },
     ],
     example: 'journalctl -n 20 --no-pager',
+    reference: [
+      {
+        name: 'journalctl',
+        example: 'journalctl -n 20 --no-pager',
+        purpose: {
+          en: 'Logs record what happened. On systemd systems journalctl reads the journal; classic files often live under /var/log.',
+          es: 'Los logs registran qué pasó. En sistemas systemd journalctl lee el diario; archivos clásicos suelen vivir bajo /var/log.',
+        },
+        syntax: {
+          en: 'journalctl [options] [arguments]',
+          es: 'journalctl [opciones] [argumentos]',
+        },
+        flags: { en: "Pieces: journalctl, -n 20.", es: "Piezas: journalctl, -n 20." },
+      },
+    ],
     expectedOutput: '(simulated) last 20 journal lines',
     mistakes: [{ en: 'sudo-tailing huge logs into the terminal without a limit.', es: 'hacer sudo-tail de logs enormes sin límite.' }],
     practice: {
@@ -245,11 +326,11 @@ export const TRACK8 = [
     check: {
       question: { en: 'Logs are mainly for…', es: 'Los logs sirven sobre todo para…' },
       choices: [
-        { en: 'Evidence of what the system did', es: 'Evidencia de lo que hizo el sistema' },
         { en: 'Changing wallpaper themes', es: 'Cambiar temas de fondo' },
-        { en: 'Ordering pizza', es: 'Pedir pizza' },
+        { en: 'Evidence of what the system did', es: 'Evidencia de lo que hizo el sistema' },
+        { en: 'Disabling the network card', es: 'Desactivar la tarjeta de red' },
       ],
-      answer: 0,
+      answer: 1,
     },
   },
 ];

@@ -33,6 +33,21 @@ export const TRACK7 = [
       { part: 'tab', meaning: { en: 'one session inside Windows Terminal', es: 'una sesión dentro de Windows Terminal' } },
     ],
     example: 'Get-Host',
+    reference: [
+      {
+        name: 'Get-Host',
+        example: 'Get-Host',
+        purpose: {
+          en: 'Windows Terminal hosts profiles — each tab can be PowerShell, Command Prompt, or WSL. Pick the profile the lesson expects.',
+          es: 'Windows Terminal aloja perfiles — cada pestaña puede ser PowerShell, Command Prompt o WSL. Elige el perfil que la lección espera.',
+        },
+        syntax: {
+          en: 'Get-Host [options] [arguments]',
+          es: 'Get-Host [opciones] [argumentos]',
+        },
+        flags: { en: "Pieces: profile, tab.", es: "Piezas: profile, tab." },
+      },
+    ],
     expectedOutput: 'Name             : ConsoleHost\nVersion          : ...',
     mistakes: [
       {
@@ -49,11 +64,11 @@ export const TRACK7 = [
     check: {
       question: { en: 'A Windows Terminal profile mainly chooses…', es: 'Un perfil de Windows Terminal elige sobre todo…' },
       choices: [
-        { en: 'Which shell runs in that tab', es: 'Qué shell corre en esa pestaña' },
         { en: 'Your Wi‑Fi password', es: 'Tu contraseña Wi‑Fi' },
+        { en: 'Which shell runs in that tab', es: 'Qué shell corre en esa pestaña' },
         { en: 'Only the mouse color', es: 'Solo el color del ratón' },
       ],
-      answer: 0,
+      answer: 1,
     },
   },
   {
@@ -89,6 +104,21 @@ export const TRACK7 = [
       { part: '*Item*', meaning: { en: 'wildcard around the noun Item', es: 'comodín alrededor del sustantivo Item' } },
     ],
     example: 'Get-Command *Item*',
+    reference: [
+      {
+        name: 'Get-Command',
+        example: 'Get-Command *Item*',
+        purpose: {
+          en: 'PowerShell cmdlets look like Verb-Noun: Get-ChildItem, Set-Location. Get-Command and Get-Help discover them.',
+          es: 'Los cmdlets de PowerShell se ven Verb-Noun: Get-ChildItem, Set-Location. Get-Command y Get-Help los descubren.',
+        },
+        syntax: {
+          en: 'Get-Command [options] [arguments]',
+          es: 'Get-Command [opciones] [argumentos]',
+        },
+        flags: { en: "Pieces: Get-Command, *Item*.", es: "Piezas: Get-Command, *Item*." },
+      },
+    ],
     expectedOutput: 'CommandType Name           Version Source\nCmdlet      Get-ChildItem  ...',
     mistakes: [
       {
@@ -105,11 +135,11 @@ export const TRACK7 = [
     check: {
       question: { en: 'Get-ChildItem is an example of…', es: 'Get-ChildItem es un ejemplo de…' },
       choices: [
-        { en: 'Verb-Noun naming', es: 'Nombrado Verb-Noun' },
         { en: 'A Wi‑Fi standard', es: 'Un estándar Wi‑Fi' },
+        { en: 'Verb-Noun naming', es: 'Nombrado Verb-Noun' },
         { en: 'A paint color', es: 'Un color de pintura' },
       ],
-      answer: 0,
+      answer: 1,
     },
   },
   {
@@ -145,6 +175,21 @@ export const TRACK7 = [
       { part: 'Select-Object Name', meaning: { en: 'keep only the Name property', es: 'dejar solo la propiedad Name' } },
     ],
     example: 'Get-ChildItem | Select-Object Name',
+    reference: [
+      {
+        name: 'Get-ChildItem',
+        example: 'Get-ChildItem | Select-Object Name',
+        purpose: {
+          en: 'Classic shells pipe text. PowerShell often pipes objects with properties — so Select-Object Name works on structured data.',
+          es: 'Los shells clásicos pipean texto. PowerShell suele pipear objetos con propiedades — por eso Select-Object Name funciona con datos estructurados.',
+        },
+        syntax: {
+          en: 'Get-ChildItem [options] [arguments]',
+          es: 'Get-ChildItem [opciones] [argumentos]',
+        },
+        flags: { en: "Pieces: Get-ChildItem, Select-Object Name.", es: "Piezas: Get-ChildItem, Select-Object Name." },
+      },
+    ],
     expectedOutput: 'Name\n----\nDocuments\nProjects',
     mistakes: [
       {
@@ -165,11 +210,11 @@ export const TRACK7 = [
     check: {
       question: { en: 'PowerShell pipelines often pass…', es: 'Los pipelines de PowerShell suelen pasar…' },
       choices: [
-        { en: 'Objects with properties', es: 'Objetos con propiedades' },
         { en: 'Only printer ink levels', es: 'Solo niveles de tinta' },
+        { en: 'Objects with properties', es: 'Objetos con propiedades' },
         { en: 'Random Wi‑Fi SSIDs', es: 'SSIDs Wi‑Fi al azar' },
       ],
-      answer: 0,
+      answer: 1,
     },
   },
   {
@@ -205,6 +250,21 @@ export const TRACK7 = [
       { part: 'Sort-Object', meaning: { en: 'order by a property', es: 'ordenar por una propiedad' } },
     ],
     example: 'Get-ChildItem | Sort-Object Name',
+    reference: [
+      {
+        name: 'Get-ChildItem',
+        example: 'Get-ChildItem | Sort-Object Name',
+        purpose: {
+          en: 'Where-Object filters. Sort-Object orders. Chain them after Get-ChildItem for real inventories.',
+          es: 'Where-Object filtra. Sort-Object ordena. Encadénalos tras Get-ChildItem para inventarios reales.',
+        },
+        syntax: {
+          en: 'Get-ChildItem [options] [arguments]',
+          es: 'Get-ChildItem [opciones] [argumentos]',
+        },
+        flags: { en: "Pieces: Where-Object, Sort-Object.", es: "Piezas: Where-Object, Sort-Object." },
+      },
+    ],
     expectedOutput: 'Directory listing sorted by Name',
     mistakes: [
       {
@@ -225,11 +285,11 @@ export const TRACK7 = [
     check: {
       question: { en: 'Where-Object is for…', es: 'Where-Object sirve para…' },
       choices: [
-        { en: 'Filtering objects in the pipeline', es: 'Filtrar objetos en el pipeline' },
         { en: 'Painting the desktop', es: 'Pintar el escritorio' },
-        { en: 'Buying RAM', es: 'Comprar RAM' },
+        { en: 'Filtering objects in the pipeline', es: 'Filtrar objetos en el pipeline' },
+        { en: 'Renaming files on disk permanently', es: 'Renombrar archivos en disco para siempre' },
       ],
-      answer: 0,
+      answer: 1,
     },
   },
   {
@@ -265,6 +325,21 @@ export const TRACK7 = [
       { part: 'ConvertTo-Json', meaning: { en: 'serialize objects as JSON text', es: 'serializar objetos como texto JSON' } },
     ],
     example: 'Get-ChildItem | Select-Object Name | ConvertTo-Json',
+    reference: [
+      {
+        name: 'Get-ChildItem',
+        example: 'Get-ChildItem | Select-Object Name | ConvertTo-Json',
+        purpose: {
+          en: 'Turn pipeline objects into files other tools can read: Export-Csv for spreadsheets, ConvertTo-Json for APIs and configs.',
+          es: 'Convierte objetos del pipeline en archivos que otras herramientas leen: Export-Csv para hojas, ConvertTo-Json para APIs y configs.',
+        },
+        syntax: {
+          en: 'Get-ChildItem [options] [arguments]',
+          es: 'Get-ChildItem [opciones] [argumentos]',
+        },
+        flags: { en: "Pieces: Export-Csv, ConvertTo-Json.", es: "Piezas: Export-Csv, ConvertTo-Json." },
+      },
+    ],
     expectedOutput: '[\n  { "Name": "Documents" },\n  { "Name": "Projects" }\n]',
     mistakes: [
       {
@@ -284,11 +359,112 @@ export const TRACK7 = [
     check: {
       question: { en: 'Export-Csv is best fed…', es: 'Export-Csv se alimenta mejor con…' },
       choices: [
-        { en: 'Objects from the pipeline', es: 'Objetos del pipeline' },
         { en: 'Random wallpaper files only', es: 'Solo fondos de pantalla al azar' },
+        { en: 'Objects from the pipeline', es: 'Objetos del pipeline' },
         { en: 'Encrypted BIOS keys', es: 'Claves BIOS cifradas' },
       ],
-      answer: 0,
+      answer: 1,
     },
   },
+  {
+  "id": "t7-profile-script",
+  "track": 7,
+  "icon": "06",
+  "minutes": 11,
+  "xp": 55,
+  "title": {
+    "en": "Profiles and starter scripts",
+    "es": "Perfiles y scripts de inicio"
+  },
+  "subtitle": {
+    "en": "$PROFILE / . $PROFILE",
+    "es": "$PROFILE / . $PROFILE"
+  },
+  "what": {
+    "en": "PowerShell profiles run when a session starts. Dot-source (. ./script.ps1) loads functions into the current session.",
+    "es": "Los perfiles PowerShell corren al iniciar sesión. Dot-source (. ./script.ps1) carga funciones en la sesión actual."
+  },
+  "why": {
+    "en": "Operators automate prompts, aliases, and safety checks once — not every Monday manually.",
+    "es": "Los operadores automatizan prompts, alias y checks de seguridad una vez — no cada lunes a mano."
+  },
+  "where": {
+    "en": "Test-Path $PROFILE; notepad $PROFILE on Windows.",
+    "es": "Test-Path $PROFILE; notepad $PROFILE en Windows."
+  },
+  "platforms": {
+    "windows": {
+      "en": "Test-Path $PROFILE",
+      "es": "Test-Path $PROFILE"
+    },
+    "linux": {
+      "en": "echo $PROFILE not on bash — use ~/.bashrc analog",
+      "es": "echo $PROFILE no en bash — usa ~/.bashrc análogo"
+    },
+    "termux": {
+      "en": "~/.bashrc startup hooks",
+      "es": "hooks de inicio en ~/.bashrc"
+    }
+  },
+  "breakdown": [
+    {
+      "part": "$PROFILE",
+      "meaning": {
+        "en": "path to your PowerShell profile file",
+        "es": "ruta a tu archivo de perfil PowerShell"
+      }
+    },
+    {
+      "part": ". script.ps1",
+      "meaning": {
+        "en": "dot-source into current scope",
+        "es": "dot-source en el ámbito actual"
+      }
+    }
+  ],
+  "example": "Test-Path $PROFILE",
+  "expectedOutput": "True",
+  "mistakes": [
+    {
+      "en": "Running untrusted profile scripts from the internet",
+      "es": "Ejecutar perfiles no confiables de internet"
+    }
+  ],
+  "practice": {
+    "prompt": {
+      "en": "Check whether a profile file exists (Test-Path $PROFILE).",
+      "es": "Comprueba si existe perfil (Test-Path $PROFILE)."
+    },
+    "accept": [
+      "Test-Path $PROFILE",
+      "test-path $profile"
+    ],
+    "output": "True",
+    "hint": {
+      "en": "Test-Path $PROFILE",
+      "es": "Test-Path $PROFILE"
+    }
+  },
+  "check": {
+    "question": {
+      "en": "A PowerShell profile is for…",
+      "es": "Un perfil PowerShell sirve para…"
+    },
+    "choices": [
+      {
+        "en": "Formatting hard disks only",
+        "es": "Solo formatear discos"
+      },
+      {
+        "en": "Startup customization each session",
+        "es": "Personalizar cada inicio de sesión"
+      },
+      {
+        "en": "Changing monitor brightness",
+        "es": "Cambiar brillo del monitor"
+      }
+    ],
+    "answer": 1
+  }
+}
 ];

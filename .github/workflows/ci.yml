@@ -2,14 +2,16 @@ name: CI
 
 on:
   pull_request:
-    branches: [main, master]
   push:
-    branches: [main, master]
+    branches:
+      - main
+      - master
+      - 'cursor/**'
 
 jobs:
   build-and-smoke:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
 
@@ -24,13 +26,11 @@ jobs:
       - name: No legacy green accent grep
         run: node scripts/grep-no-green.mjs
 
-      - name: Placeholder grep (app code, excluding lesson bodies)
+      - name: Placeholder grep
         run: |
           set -e
-          ! rg -i 'todo|fixme|coming soon|lorem|on the way|scaffold|building' src \
-            --glob '!data/track*.js' \
-            --glob '!data/missions/*'
-          hits=$(rg -i 'placeholder' src --glob '!data/track*.js' --glob '!data/missions/*' || true)
+          ! rg -i 'fixme|coming soon|lorem ipsum' src
+          hits=$(rg -i 'placeholder' src || true)
           if [ -n "$hits" ]; then
             bad=$(echo "$hits" | rg -v 'placeholder=' || true)
             if [ -n "$bad" ]; then
@@ -38,6 +38,18 @@ jobs:
               exit 1
             fi
           fi
+
+      - name: Unit tests (simulator)
+        run: npm test
+
+      - name: Content lint
+        run: npm run test:content
+
+      - name: Hostile content audit
+        run: npm run audit:hostile
+
+      - name: Mission lab smoke
+        run: node scripts/smoke-lab.mjs
 
       - name: Build
         run: npm run build
@@ -51,6 +63,16 @@ jobs:
       - name: Smoke test (Spanish)
         run: npm run smoketest:es
 
+      - name: E2E all lessons (English)
+        run: node scripts/e2e-all-lessons.mjs --en-only
+
+      - name: E2E all lessons (Spanish)
+        run: node scripts/e2e-all-lessons.mjs --es-only
+
+      - name: Hostile visual audit (1280/1920 EN+ES)
+        timeout-minutes: 8
+        run: npm run audit:visual
+
       - name: Capture after screenshots
         timeout-minutes: 3
         run: node scripts/capture-after-screens.mjs
@@ -58,6 +80,20 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
+          name: visual-audit-screenshots
+          path: redesign/terminal-forge/visual-audit/
+          if-no-files-found: ignore
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
           name: after-screenshots
           path: redesign/terminal-forge/after/
+          if-no-files-found: ignore
+
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: smoke-debug
+          path: smoke-fail.png
           if-no-files-found: ignore

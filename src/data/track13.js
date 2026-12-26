@@ -30,6 +30,21 @@ export const TRACK13 = [
       { part: 'ps aux', meaning: { en: 'list Linux processes', es: 'listar procesos Linux' } },
     ],
     example: 'Get-Process',
+    reference: [
+      {
+        name: 'Get-Process',
+        example: 'Get-Process',
+        purpose: {
+          en: 'See what is running and which PID owns it before you stop anything.',
+          es: 'Mira qué corre y qué PID lo posee antes de detener nada.',
+        },
+        syntax: {
+          en: 'Get-Process [options] [arguments]',
+          es: 'Get-Process [opciones] [argumentos]',
+        },
+        flags: { en: "Pieces: Get-Process, ps aux.", es: "Piezas: Get-Process, ps aux." },
+      },
+    ],
     expectedOutput: 'Handles NPM(K) PM(K) WS(K) CPU(s) Id ProcessName',
     mistakes: [{ en: 'Sorting after Format-List and losing object power.', es: 'Ordenar tras Format-List y perder poder de objetos.' }],
     practice: {
@@ -41,11 +56,11 @@ export const TRACK13 = [
     check: {
       question: { en: 'Before stopping a process you should…', es: 'Antes de detener un proceso deberías…' },
       choices: [
-        { en: 'Identify it and understand what it is', es: 'Identificarlo y entender qué es' },
         { en: 'Kill every PID on the machine', es: 'Matar cada PID de la máquina' },
+        { en: 'Identify it and understand what it is', es: 'Identificarlo y entender qué es' },
         { en: 'Delete System32', es: 'Borrar System32' },
       ],
-      answer: 0,
+      answer: 1,
     },
   },
   {
@@ -78,6 +93,21 @@ export const TRACK13 = [
       { part: 'kill', meaning: { en: 'signal a process on Unix', es: 'señalar un proceso en Unix' } },
     ],
     example: 'Stop-Process -Id 1234',
+    reference: [
+      {
+        name: 'Stop-Process',
+        example: 'Stop-Process -Id 1234',
+        purpose: {
+          en: 'Stop politely first (SIGTERM / Stop-Process). Force only when stuck and you accept the risk.',
+          es: 'Detén con educación primero (SIGTERM / Stop-Process). Fuerza solo si está atascado y aceptas el riesgo.',
+        },
+        syntax: {
+          en: 'Stop-Process [options] [arguments]',
+          es: 'Stop-Process [opciones] [argumentos]',
+        },
+        flags: { en: "Pieces: Stop-Process -Id, kill.", es: "Piezas: Stop-Process -Id, kill." },
+      },
+    ],
     expectedOutput: '(simulated) process 1234 stopped',
     mistakes: [{ en: 'kill -9 as the first move every time.', es: 'kill -9 como primer movimiento siempre.' }],
     practice: {
@@ -89,11 +119,11 @@ export const TRACK13 = [
     check: {
       question: { en: 'Prefer first…', es: 'Prefiere primero…' },
       choices: [
-        { en: 'A graceful stop, then force if needed', es: 'Una parada elegante, luego fuerza si hace falta' },
         { en: 'Format the disk', es: 'Formatear el disco' },
+        { en: 'A graceful stop, then force if needed', es: 'Una parada elegante, luego fuerza si hace falta' },
         { en: 'Unplug the building power', es: 'Desenchufar la corriente del edificio' },
       ],
-      answer: 0,
+      answer: 1,
     },
   },
   {
@@ -126,6 +156,21 @@ export const TRACK13 = [
       { part: 'systemctl status', meaning: { en: 'show one service state', es: 'mostrar estado de un servicio' } },
     ],
     example: 'Get-Service',
+    reference: [
+      {
+        name: 'Get-Service',
+        example: 'Get-Service',
+        purpose: {
+          en: 'Services are long-running background programs managed by the OS (ssh, databases, web servers).',
+          es: 'Los servicios son programas de fondo de larga duración gestionados por el SO (ssh, bases, web).',
+        },
+        syntax: {
+          en: 'Get-Service [options] [arguments]',
+          es: 'Get-Service [opciones] [argumentos]',
+        },
+        flags: { en: "Pieces: Get-Service, systemctl status.", es: "Piezas: Get-Service, systemctl status." },
+      },
+    ],
     expectedOutput: 'Status  Name  DisplayName\nRunning ssh-agent OpenSSH Authentication Agent',
     mistakes: [{ en: 'Disabling critical services to “speed up” a machine blindly.', es: 'Desactivar servicios críticos para “acelerar” a ciegas.' }],
     practice: {
@@ -137,11 +182,11 @@ export const TRACK13 = [
     check: {
       question: { en: 'A service is typically…', es: 'Un servicio suele ser…' },
       choices: [
-        { en: 'A background program managed by the OS', es: 'Un programa en segundo plano gestionado por el SO' },
         { en: 'A desktop sticker', es: 'Un sticker del escritorio' },
+        { en: 'A background program managed by the OS', es: 'Un programa en segundo plano gestionado por el SO' },
         { en: 'A font file', es: 'Un archivo de fuente' },
       ],
-      answer: 0,
+      answer: 1,
     },
   },
   {
@@ -174,6 +219,21 @@ export const TRACK13 = [
       { part: 'memory', meaning: { en: 'RAM usage', es: 'uso de RAM' } },
     ],
     example: 'top -b -n 1',
+    reference: [
+      {
+        name: 'top',
+        example: 'top -b -n 1',
+        purpose: {
+          en: 'When a machine feels slow, check CPU, memory, and disk before reinstalling everything.',
+          es: 'Cuando la máquina se siente lenta, mira CPU, memoria y disco antes de reinstalar todo.',
+        },
+        syntax: {
+          en: 'top [options] [arguments]',
+          es: 'top [opciones] [argumentos]',
+        },
+        flags: { en: "Pieces: CPU, memory.", es: "Piezas: CPU, memory." },
+      },
+    ],
     expectedOutput: '(simulated) process list by CPU',
     mistakes: [{ en: 'Closing random apps without checking which one eats RAM.', es: 'Cerrar apps al azar sin mirar cuál come RAM.' }],
     practice: {
@@ -189,11 +249,11 @@ export const TRACK13 = [
     check: {
       question: { en: 'First instinct on a slow box…', es: 'Primer instinto en una caja lenta…' },
       choices: [
-        { en: 'Check CPU / memory / disk evidence', es: 'Mirar evidencia de CPU / memoria / disco' },
         { en: 'Reinstall the OS immediately always', es: 'Reinstalar el SO siempre de inmediato' },
+        { en: 'Check CPU / memory / disk evidence', es: 'Mirar evidencia de CPU / memoria / disco' },
         { en: 'Buy a new chair', es: 'Comprar una silla nueva' },
       ],
-      answer: 0,
+      answer: 1,
     },
   },
   {
@@ -226,6 +286,21 @@ export const TRACK13 = [
       { part: 'LocalPort', meaning: { en: 'port number on this machine', es: 'número de puerto en esta máquina' } },
     ],
     example: 'ss -tulpn',
+    reference: [
+      {
+        name: 'ss',
+        example: 'ss -tulpn',
+        purpose: {
+          en: 'Find which process holds a port when “address already in use” appears.',
+          es: 'Encuentra qué proceso tiene un puerto cuando aparece “address already in use”.',
+        },
+        syntax: {
+          en: 'ss [options] [arguments]',
+          es: 'ss [opciones] [argumentos]',
+        },
+        flags: { en: "Pieces: Listen, LocalPort.", es: "Piezas: Listen, LocalPort." },
+      },
+    ],
     expectedOutput: '(simulated) listening sockets list',
     mistakes: [{ en: 'Killing the wrong listener and taking down production.', es: 'Matar el listener equivocado y tumbar producción.' }],
     practice: {
@@ -237,11 +312,213 @@ export const TRACK13 = [
     check: {
       question: { en: '“Address already in use” often means…', es: '“Address already in use” suele significar…' },
       choices: [
-        { en: 'Another process is already listening on that port', es: 'Otro proceso ya escucha en ese puerto' },
         { en: 'Your mouse is unplugged', es: 'Tu ratón está desconectado' },
+        { en: 'Another process is already listening on that port', es: 'Otro proceso ya escucha en ese puerto' },
         { en: 'Git deleted itself', es: 'Git se borró solo' },
       ],
-      answer: 0,
+      answer: 1,
     },
   },
+  {
+  "id": "t13-jobs",
+  "track": 13,
+  "icon": "06",
+  "minutes": 10,
+  "xp": 50,
+  "title": {
+    "en": "Jobs and background tasks",
+    "es": "Trabajos y tareas en segundo plano"
+  },
+  "subtitle": {
+    "en": "jobs / bg / fg",
+    "es": "jobs / bg / fg"
+  },
+  "what": {
+    "en": "Start a long command, press Ctrl+Z to suspend, bg to resume in background, fg to bring forward. jobs lists them.",
+    "es": "Inicia un comando largo, Ctrl+Z para suspender, bg para seguir en segundo plano, fg para traer al frente. jobs los lista."
+  },
+  "why": {
+    "en": "SSH sessions and slow builds should not block your whole shell forever.",
+    "es": "Sesiones SSH y builds lentos no deben bloquear tu shell entero para siempre."
+  },
+  "where": {
+    "en": "bash/zsh job control; PowerShell uses Start-Job for background work.",
+    "es": "control de jobs en bash/zsh; PowerShell usa Start-Job para trabajo en fondo."
+  },
+  "platforms": {
+    "windows": {
+      "en": "Start-Job { Start-Sleep 5 }",
+      "es": "Start-Job { Start-Sleep 5 }"
+    },
+    "linux": {
+      "en": "sleep 300 &   then   jobs",
+      "es": "sleep 300 &   luego   jobs"
+    },
+    "termux": {
+      "en": "command &   jobs",
+      "es": "comando &   jobs"
+    }
+  },
+  "breakdown": [
+    {
+      "part": "bg",
+      "meaning": {
+        "en": "run suspended job in background",
+        "es": "correr job suspendido en fondo"
+      }
+    },
+    {
+      "part": "fg",
+      "meaning": {
+        "en": "bring job to foreground",
+        "es": "traer job al frente"
+      }
+    }
+  ],
+  "example": "jobs",
+  "expectedOutput": "[1]+  Running    sleep 300 &",
+  "mistakes": [
+    {
+      "en": "Closing SSH while a background job still writes to a temp file you forgot",
+      "es": "Cerrar SSH mientras un job en fondo escribe en un temporal olvidado"
+    }
+  ],
+  "practice": {
+    "prompt": {
+      "en": "List shell jobs (jobs).",
+      "es": "Lista jobs del shell (jobs)."
+    },
+    "accept": [
+      "jobs",
+      "jobs -l"
+    ],
+    "output": "[1]+  Running    sleep 300 &",
+    "hint": {
+      "en": "jobs",
+      "es": "jobs"
+    }
+  },
+  "check": {
+    "question": {
+      "en": "bg is used to…",
+      "es": "bg se usa para…"
+    },
+    "choices": [
+      {
+        "en": "Delete your home directory",
+        "es": "Borrar tu directorio home"
+      },
+      {
+        "en": "Continue a suspended job in the background",
+        "es": "Continuar un job suspendido en segundo plano"
+      },
+      {
+        "en": "Change BIOS colors",
+        "es": "Cambiar colores del BIOS"
+      }
+    ],
+    "answer": 1
+  }
+},
+{
+  "id": "t13-cron",
+  "track": 13,
+  "icon": "07",
+  "minutes": 11,
+  "xp": 55,
+  "title": {
+    "en": "Scheduled tasks and cron",
+    "es": "Tareas programadas y cron"
+  },
+  "subtitle": {
+    "en": "crontab / schtasks",
+    "es": "crontab / schtasks"
+  },
+  "what": {
+    "en": "cron runs commands on a timetable on Linux; Windows uses Task Scheduler (schtasks). at runs once at a time.",
+    "es": "cron ejecuta comandos en horario en Linux; Windows usa el Programador (schtasks). at corre una vez."
+  },
+  "why": {
+    "en": "Backups, reports, and health checks should run without you remembering.",
+    "es": "Respaldos, informes y health checks deben correr sin que lo recuerdes."
+  },
+  "where": {
+    "en": "crontab -e on Linux; schtasks on Windows.",
+    "es": "crontab -e en Linux; schtasks en Windows."
+  },
+  "platforms": {
+    "windows": {
+      "en": "schtasks /Query /FO LIST",
+      "es": "schtasks /Query /FO LIST"
+    },
+    "linux": {
+      "en": "crontab -l",
+      "es": "crontab -l"
+    },
+    "termux": {
+      "en": "cron may need termux-services; know the idea",
+      "es": "cron puede necesitar termux-services; conoce la idea"
+    }
+  },
+  "breakdown": [
+    {
+      "part": "crontab -l",
+      "meaning": {
+        "en": "list your cron entries",
+        "es": "listar entradas cron"
+      }
+    },
+    {
+      "part": "schtasks",
+      "meaning": {
+        "en": "Windows scheduled tasks CLI",
+        "es": "CLI de tareas programadas Windows"
+      }
+    }
+  ],
+  "example": "crontab -l",
+  "expectedOutput": "(simulated) 0 2 * * * /home/justi/backup.sh",
+  "mistakes": [
+    {
+      "en": "Cron lines with wrong field count — silent failures",
+      "es": "Líneas cron con campos mal — fallos silenciosos"
+    }
+  ],
+  "practice": {
+    "prompt": {
+      "en": "List cron entries (crontab -l, lab).",
+      "es": "Lista entradas cron (crontab -l, lab)."
+    },
+    "accept": [
+      "crontab -l",
+      "schtasks /Query /FO LIST"
+    ],
+    "output": "(simulated) 0 2 * * * /home/justi/backup.sh",
+    "hint": {
+      "en": "crontab -l",
+      "es": "crontab -l"
+    }
+  },
+  "check": {
+    "question": {
+      "en": "cron is for…",
+      "es": "cron es para…"
+    },
+    "choices": [
+      {
+        "en": "Editing PNG images only",
+        "es": "Solo editar imágenes PNG"
+      },
+      {
+        "en": "Repeating commands on a schedule",
+        "es": "Repetir comandos en un horario"
+      },
+      {
+        "en": "Uninstalling the shell",
+        "es": "Desinstalar el shell"
+      }
+    ],
+    "answer": 1
+  }
+}
 ];

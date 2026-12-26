@@ -1,6 +1,20 @@
 const { app, BrowserWindow, shell, Menu } = require('electron');
 const path = require('path');
+const fs = require('fs');
 const isDev = !app.isPackaged;
+
+function resolveAppIcon() {
+  const candidates = [
+    path.join(__dirname, 'buildResources', 'icon.ico'),
+    path.join(__dirname, '..', 'electron', 'buildResources', 'icon.ico'),
+    path.join(process.resourcesPath, 'icon.ico'),
+    path.join(__dirname, '..', 'public', 'icon.ico'),
+  ];
+  for (const p of candidates) {
+    if (p && fs.existsSync(p)) return p;
+  }
+  return undefined;
+}
 
 function createWindow() {
   const win = new BrowserWindow({
@@ -9,7 +23,7 @@ function createWindow() {
     minWidth: 960,
     minHeight: 680,
     titleBarStyle: process.platform === 'darwin' ? 'hiddenInset' : 'default',
-    icon: path.join(__dirname, '../public/icon.ico'),
+    icon: resolveAppIcon(),
     backgroundColor: '#08090c',
     webPreferences: {
       contextIsolation: true,

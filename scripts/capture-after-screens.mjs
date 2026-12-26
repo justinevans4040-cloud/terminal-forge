@@ -2,6 +2,8 @@
  * Capture 1280x800 AFTER screenshots for PR (run after npm run build && preview).
  */
 import { chromium } from 'playwright';
+import { bankQuestionsForTrack } from '../src/data/assessmentBanks.js';
+import { shuffledCheck } from '../src/utils/checkShuffle.js';
 import { spawn, execSync } from 'node:child_process';
 import net from 'node:net';
 import path from 'node:path';
@@ -13,6 +15,13 @@ const OUT = path.join('redesign', 'terminal-forge', 'after');
 
 let previewChild = null;
 let browser = null;
+
+async function openKitDeck(page) {
+  const hubTools = page.locator('.hub-tools');
+  if (await hubTools.isVisible().catch(() => false)) return;
+  await page.locator('.nav-rail').getByRole('button', { name: /^Tools$/i }).click();
+  await hubTools.waitFor({ state: 'visible', timeout: 10000 });
+}
 
 async function waitForPreview(url, timeoutMs = 30000) {
   const started = Date.now();
@@ -140,12 +149,14 @@ async function runCapture() {
 
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.getByRole('button', { name: /Start learning/i }).click();
-  await page.getByRole('heading', { name: 'Terminal Forge' }).waitFor({ timeout: 10000 });
-  await shot(page, '02-hub.png');
+  await page.getByRole('heading', { name: /Mission board|Tablero de misiones/i }).waitFor({ timeout: 10000 });
+  await shot(page, '02-hub-mission-board.png');
   await page.locator('.nav-rail').screenshot({ path: path.join(OUT, '02c-nav-rail.png') });
   console.log('saved', path.join(OUT, '02c-nav-rail.png'));
-  await focusShot(page, page.locator('.nav-rail-btn').first(), '02d-nav-rail-focus.png');
-  await page.locator('.hub-hero').screenshot({ path: path.join(OUT, '02a-hub-hero-dither.png') });
+  await focusShot(page, page.locator('.nav-rail-item').first(), '02d-nav-rail-focus.png');
+  await page.locator('.mission-continue--compact, .mission-continue--hero').first().screenshot({
+    path: path.join(OUT, '02a-hub-hero-dither.png'),
+  });
   console.log('saved', path.join(OUT, '02a-hub-hero-dither.png'));
   await focusShot(
     page,
@@ -156,35 +167,81 @@ async function runCapture() {
   await page.getByRole('button', { name: /Start quick path|Continue quick path/i }).click();
   await page.getByRole('heading', { name: /Reading the waiting line/i }).waitFor({ timeout: 10000 });
   await shot(page, '03-lesson-top.png');
-  await focusShot(page, page.locator('.tabs .tab').first(), '03b-lesson-tab-focus.png');
+  await focusShot(page, page.locator('.command-deck-grid .practice-card input').first(), '03b-lesson-deck-focus.png');
   await page.locator('.practice-card').scrollIntoViewIfNeeded();
   await shot(page, '04-lesson-lab.png');
 
   await page.locator('.practice-card input').first().fill('whoami');
-  await page.locator('.practice-card').getByRole('button', { name: /Run/i }).click();
-  await page.locator('.lesson-apply .choices button.choice').first().click();
-  await page.locator('.lesson-apply .check-msg').filter({ hasText: /check passed|knowledge check passed/i }).waitFor({ timeout: 5000 });
+  await page.locator('.practice-card input').first().press('Enter');
+  await page.locator('.practice-card .status').filter({ hasText: /Correct/i }).waitFor({ timeout: 10000 });
+  const checkChoices = page.locator('.command-deck-grid .choices button.choice');
+  const checkCount = await checkChoices.count();
+  const passedRe = /check passed\.|knowledge check passed|comprobación superada/i;
+  const passMsg = page.locator('.command-deck-grid .check-msg');
+  let checkOk = false;
+  for (let c = 0; c < checkCount; c += 1) {
+    // eslint-disable-next-line no-await-in-loop
+    await checkChoices.nth(c).click();
+    // eslint-disable-next-line no-await-in-loop
+    try {
+      await passMsg.filter({ hasText: passedRe }).waitFor({ timeout: 2000 });
+      checkOk = true;
+      break;
+    } catch {
+      /* next choice */
+    }
+  }
+  if (!checkOk) throw new Error('capture: could not pass lesson knowledge check');
   await page.locator('.practice-card').getByRole('button', { name: /Mark complete/i }).click();
   await page.locator('.ticket-toast').waitFor({ timeout: 5000 });
   await shot(page, '04d-ticket-lesson-complete.png');
 
   await page.locator('header.track-bar button.back-btn').click();
-  await page.getByRole('heading', { name: /Choose a discipline/i }).waitFor({ timeout: 10000 });
+  await page.getByRole('heading', { name: /Mission board|Tablero de misiones/i }).waitFor({ timeout: 10000 });
 
+  await openKitDeck(page);
   const tools = ['Challenges', 'Troubleshooting', 'Projects', 'Assessments', 'Recovery'];
   let i = 10;
   for (const label of tools) {
+    await openKitDeck(page);
     await page.locator('.hub-tools').getByRole('button', { name: label, exact: true }).click();
     await page.locator('header.track-bar button.back-btn').waitFor({ timeout: 10000 });
     if (label === 'Assessments') {
-      const qs = page.locator('.assessment-q');
+      await page.locator('.ticket-toast, .rubber-stamp').first().waitFor({ state: 'hidden', timeout: 3000 }).catch(() => {});
+      const bank = bankQuestionsForTrack(1);
+      const qs = page.locator('.assessment-panel .assessment-q');
       const n = await qs.count();
       for (let q = 0; q < n; q += 1) {
+        const article = qs.nth(q);
+        const qid = (await article.locator('h4').textContent())?.trim() || '';
+        const item = bank.find((b) => (b.certId || b.id) === qid) || bank[q];
+        const display = item
+          ? shuffledCheck(item.certId || item.id, {
+              question: item.question,
+              choices: item.choices,
+              answer: item.answer,
+              explain: item.explain,
+            })
+          : { answer: 0 };
+        const choice = article.locator('.choice').nth(display.answer);
         // eslint-disable-next-line no-await-in-loop
-        await qs.nth(q).locator('.choice').first().click();
+        await choice.scrollIntoViewIfNeeded();
+        // eslint-disable-next-line no-await-in-loop
+        await choice.evaluate((el) => el.click());
       }
-      await page.getByRole('button', { name: /Submit answers/i }).click();
-      await page.locator('.assessment-results .rubber-stamp').waitFor({ timeout: 8000 });
+      const submit = page.getByRole('button', { name: /Submit answers|Enviar respuestas/i });
+      await submit.waitFor({ state: 'visible', timeout: 10000 });
+      await page.waitForFunction(
+        () => {
+          const btn = [...document.querySelectorAll('button')].find((b) =>
+            /Submit answers|Enviar respuestas/i.test(b.textContent || ''),
+          );
+          return btn && !btn.disabled;
+        },
+        { timeout: 15000 },
+      );
+      await submit.evaluate((el) => el.click());
+      await page.locator('.assessment-results .rubber-stamp, .assessment-results h3').first().waitFor({ timeout: 15000 });
       await page.locator('.assessment-panel').screenshot({ path: path.join(OUT, `${i}-tool-assessments-stamp.png`) });
       console.log('saved', path.join(OUT, `${i}-tool-assessments-stamp.png`));
     }
@@ -193,21 +250,24 @@ async function runCapture() {
     await page.locator('header.track-bar button.back-btn').click();
   }
 
+  await openKitDeck(page);
   await page.locator('.hub-tools').getByRole('button', { name: 'Command reference', exact: true }).click();
   await shot(page, '16-command-reference.png');
   await page.locator('header.track-bar button.back-btn').click();
 
+  await openKitDeck(page);
   await page.locator('.hub-tools').getByRole('button', { name: 'Symbol index', exact: true }).click();
   await shot(page, '17-symbol-index.png');
   await page.locator('header.track-bar button.back-btn').click();
 
   await page.evaluate(() => sessionStorage.setItem('terminal-forge-boot-v1', '1'));
-  await page.getByRole('button', { name: /Enter operator gym/i }).click();
+  await page.locator('.nav-rail').getByRole('button', { name: /Operator gym|Gym del operador/i }).click();
   await page.getByRole('button', { name: /Enter the machine/i }).click();
   await shot(page, '18-gym-terminal.png');
   await page.getByRole('button', { name: /Hub|Home/i }).first().click();
 
   await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await openKitDeck(page);
   await page.locator('.hub-tools').getByRole('button', { name: 'Symbol index', exact: true }).click();
   await focusShot(page, page.locator('.symbol-search').first(), '19-keyboard-focus-symbol.png');
   await page.locator('header.track-bar button.back-btn').click();

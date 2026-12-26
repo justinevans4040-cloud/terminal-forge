@@ -40,6 +40,21 @@ export const TRACK1 = [
       { part: 'reply', meaning: { en: 'What the computer prints back', es: 'Lo que la computadora imprime de vuelta' } },
     ],
     example: 'echo "ready"',
+    reference: [
+      {
+        name: 'echo',
+        example: 'echo "ready"',
+        purpose: {
+          en: 'A terminal is a text window. You type instructions. The computer answers in text. Behind the scenes, a small program reads what you type — on Windows that is often PowerShell; on Linux and phones it might be bash. Pros call that program a “shell.” You do not need that word yet.',
+          es: 'Una terminal es una ventana de texto. Escribes instrucciones. La computadora responde en texto. Por detrás, un programa pequeño lee lo que escribes — en Windows suele ser PowerShell; en Linux y teléfonos puede ser bash. Los pros lo llaman “shell.” Todavía no necesitas esa palabra.',
+        },
+        syntax: {
+          en: 'echo [options] [arguments]',
+          es: 'echo [opciones] [argumentos]',
+        },
+        flags: { en: "Pieces: waiting line, command, reply.", es: "Piezas: waiting line, command, reply." },
+      },
+    ],
     expectedOutput: 'ready',
     mistakes: [
       {
@@ -73,11 +88,11 @@ export const TRACK1 = [
         es: '¿Qué es una terminal, en palabras claras?',
       },
       choices: [
-        { en: 'A text window where you type instructions and read replies', es: 'Una ventana de texto donde escribes instrucciones y lees respuestas' },
         { en: 'Only a place that draws icons', es: 'Solo un sitio que dibuja iconos' },
+        { en: 'A text window where you type instructions and read replies', es: 'Una ventana de texto donde escribes instrucciones y lees respuestas' },
         { en: 'A button that deletes all your files', es: 'Un botón que borra todos tus archivos' },
       ],
-      answer: 0,
+      answer: 1,
     },
   },
   {
@@ -120,6 +135,21 @@ export const TRACK1 = [
       { part: '$ or >', meaning: { en: 'Ready — your turn to type', es: 'Listo — tu turno de escribir' } },
     ],
     example: 'whoami',
+    reference: [
+      {
+        name: 'whoami',
+        example: 'whoami',
+        purpose: {
+          en: 'Before you type, the computer shows a waiting line. It often tells you who you are, which machine, and which folder. When it ends with $ or >, it is your turn. (Pros call this line the “prompt.” Open the Symbol Index for $ and > anytime.)',
+          es: 'Antes de escribir, la computadora muestra una línea que espera. Suele decir quién eres, qué máquina y qué carpeta. Si termina en $ o >, es tu turno. (Los pros llaman a esto “prompt.” Abre el Índice de símbolos para $ y > cuando quieras.)',
+        },
+        syntax: {
+          en: 'whoami [options] [arguments]',
+          es: 'whoami [opciones] [argumentos]',
+        },
+        flags: { en: "Pieces: justi@justinlenovo, ~ or path, $ or >.", es: "Piezas: justi@justinlenovo, ~ or path, $ or >." },
+      },
+    ],
     expectedOutput: 'justi',
     mistakes: [
       {
@@ -134,7 +164,13 @@ export const TRACK1 = [
       },
       accept: [
         'whoami',
-        { cmd: 'echo %USERNAME%', note: { en: 'Windows cmd-style username.', es: 'Nombre de usuario estilo cmd de Windows.' } },
+        {
+          cmd: 'echo %USERNAME%',
+          note: {
+            en: 'cmd.exe only — use whoami in bash/PowerShell/WSL.',
+            es: 'Solo cmd.exe — usa whoami en bash/PowerShell/WSL.',
+          },
+        },
       ],
       output: 'justi',
       hint: { en: 'One word: whoami', es: 'Una palabra: whoami' },
@@ -145,11 +181,11 @@ export const TRACK1 = [
         es: '¿Qué significa normalmente $ al final de la línea que espera?',
       },
       choices: [
-        { en: 'The computer is waiting for your command', es: 'La computadora espera tu comando' },
         { en: 'The computer is offline', es: 'La computadora está sin red' },
+        { en: 'The computer is waiting for your command', es: 'La computadora espera tu comando' },
         { en: 'A file was deleted', es: 'Se borró un archivo' },
       ],
-      answer: 0,
+      answer: 1,
     },
   },
   {
@@ -190,6 +226,21 @@ export const TRACK1 = [
       { part: 'pwd', meaning: { en: 'print working directory', es: 'imprimir directorio de trabajo' } },
     ],
     example: 'pwd',
+    reference: [
+      {
+        name: 'pwd',
+        example: 'pwd',
+        purpose: {
+          en: 'pwd prints your current working directory — the folder your next relative commands use.',
+          es: 'pwd imprime tu directorio de trabajo actual — la carpeta que usan tus siguientes comandos relativos.',
+        },
+        syntax: {
+          en: 'pwd [options] [arguments]',
+          es: 'pwd [opciones] [argumentos]',
+        },
+        flags: { en: "Pieces: pwd.", es: "Piezas: pwd." },
+      },
+    ],
     expectedOutput: '/home/justi',
     mistakes: [
       {
@@ -216,11 +267,11 @@ export const TRACK1 = [
         es: 'pwd te dice…',
       },
       choices: [
-        { en: 'Your current folder path', es: 'La ruta de tu carpeta actual' },
         { en: 'Your Wi‑Fi password', es: 'Tu contraseña de Wi‑Fi' },
+        { en: 'Your current folder path', es: 'La ruta de tu carpeta actual' },
         { en: 'A list of all apps', es: 'Una lista de todas las apps' },
       ],
-      answer: 0,
+      answer: 1,
     },
   },
   {
@@ -262,6 +313,21 @@ export const TRACK1 = [
       { part: '--help', meaning: { en: 'ask for built-in help', es: 'pedir ayuda integrada' } },
     ],
     example: 'ls --help',
+    reference: [
+      {
+        name: 'ls',
+        example: 'ls --help',
+        purpose: {
+          en: 'Most commands document themselves. --help, man, or Get-Help shows syntax without changing your system.',
+          es: 'La mayoría de comandos se documentan solos. --help, man o Get-Help muestran la sintaxis sin cambiar el sistema.',
+        },
+        syntax: {
+          en: 'ls [options] [arguments]',
+          es: 'ls [opciones] [argumentos]',
+        },
+        flags: { en: "Pieces: ls, --help.", es: "Piezas: ls, --help." },
+      },
+    ],
     expectedOutput: 'Usage: ls [OPTION]... [FILE]...\nList information about files.',
     mistakes: [
       {
@@ -288,11 +354,11 @@ export const TRACK1 = [
         es: '¿Primer paso más seguro si olvidas una opción como -a?',
       },
       choices: [
-        { en: 'Read --help / Get-Help / man', es: 'Leer --help / Get-Help / man' },
         { en: 'Delete the folder and retry', es: 'Borrar la carpeta y reintentar' },
+        { en: 'Read --help / Get-Help / man', es: 'Leer --help / Get-Help / man' },
         { en: 'Disable antivirus', es: 'Desactivar el antivirus' },
       ],
-      answer: 0,
+      answer: 1,
     },
   },
   {
@@ -331,6 +397,21 @@ export const TRACK1 = [
     },
     breakdown: [{ part: 'clear', meaning: { en: 'clear visible terminal output', es: 'limpiar la salida visible' } }],
     example: 'clear',
+    reference: [
+      {
+        name: 'clear',
+        example: 'clear',
+        purpose: {
+          en: 'clear (or cls / Clear-Host) cleans the visible screen. Your command history usually remains.',
+          es: 'clear (o cls / Clear-Host) limpia la pantalla visible. El historial de comandos suele permanecer.',
+        },
+        syntax: {
+          en: 'clear [options] [arguments]',
+          es: 'clear [opciones] [argumentos]',
+        },
+        flags: { en: "Pieces: clear.", es: "Piezas: clear." },
+      },
+    ],
     expectedOutput: '(screen cleared)',
     mistakes: [
       {
@@ -354,11 +435,11 @@ export const TRACK1 = [
         es: '¿clear elimina tus archivos?',
       },
       choices: [
-        { en: 'No — it only clears the display', es: 'No — solo limpia la pantalla' },
         { en: 'Yes — everything in the folder', es: 'Sí — todo en la carpeta' },
+        { en: 'No — it only clears the display', es: 'No — solo limpia la pantalla' },
         { en: 'Yes — your entire disk', es: 'Sí — todo el disco' },
       ],
-      answer: 0,
+      answer: 1,
     },
   },
   {
@@ -397,6 +478,21 @@ export const TRACK1 = [
     },
     breakdown: [{ part: 'history', meaning: { en: 'list remembered commands', es: 'listar comandos recordados' } }],
     example: 'history',
+    reference: [
+      {
+        name: 'history',
+        example: 'history',
+        purpose: {
+          en: 'Shells keep recent commands. Arrow-up recalls them; history lists them.',
+          es: 'Los shells guardan comandos recientes. Flecha arriba los recupera; history los lista.',
+        },
+        syntax: {
+          en: 'history [options] [arguments]',
+          es: 'history [opciones] [argumentos]',
+        },
+        flags: { en: "Pieces: history.", es: "Piezas: history." },
+      },
+    ],
     expectedOutput: '1  pwd\n2  ls\n3  echo ready',
     mistakes: [
       {
@@ -419,11 +515,11 @@ export const TRACK1 = [
         es: 'Antes de reutilizar un comando del historial debes…',
       },
       choices: [
-        { en: 'Read it fully', es: 'Leerlo completo' },
         { en: 'Add sudo for luck', es: 'Añadir sudo por suerte' },
+        { en: 'Read it fully', es: 'Leerlo completo' },
         { en: 'Run it twice', es: 'Ejecutarlo dos veces' },
       ],
-      answer: 0,
+      answer: 1,
     },
   },
   {
@@ -464,6 +560,21 @@ export const TRACK1 = [
       { part: 'Ctrl+C', meaning: { en: 'interrupt the current foreground process', es: 'interrumpir el proceso en primer plano' } },
     ],
     example: 'sleep 999',
+    reference: [
+      {
+        name: 'sleep',
+        example: 'sleep 999',
+        purpose: {
+          en: 'Ctrl+C sends an interrupt to stop most foreground commands. It does not “undo” file changes already made.',
+          es: 'Ctrl+C envía una interrupción para detener la mayoría de comandos en primer plano. No “deshace” cambios de archivos ya hechos.',
+        },
+        syntax: {
+          en: 'sleep [options] [arguments]',
+          es: 'sleep [opciones] [argumentos]',
+        },
+        flags: { en: "Pieces: Ctrl+C.", es: "Piezas: Ctrl+C." },
+      },
+    ],
     expectedOutput: '^C\n(interrupted)',
     mistakes: [
       {
@@ -486,11 +597,11 @@ export const TRACK1 = [
         es: 'Ctrl+C principalmente…',
       },
       choices: [
+        { en: 'Closes the terminal app immediately', es: 'Cierra la app de terminal al instante' },
         { en: 'Stops the current foreground command', es: 'Detiene el comando en primer plano' },
-        { en: 'Formats the disk', es: 'Formatea el disco' },
-        { en: 'Installs updates', es: 'Instala actualizaciones' },
+        { en: 'Sends the command to the background', es: 'Manda el comando al segundo plano' },
       ],
-      answer: 0,
+      answer: 1,
     },
   },
   {
@@ -529,6 +640,21 @@ export const TRACK1 = [
     },
     breakdown: [{ part: 'exit', meaning: { en: 'end this shell session', es: 'terminar esta sesión de shell' } }],
     example: 'exit',
+    reference: [
+      {
+        name: 'exit',
+        example: 'exit',
+        purpose: {
+          en: 'exit (or logout) ends the shell session cleanly. Prefer it over force-closing when connected over SSH.',
+          es: 'exit (o logout) termina la sesión del shell limpiamente. Prefiérelo a forzar cierre en SSH.',
+        },
+        syntax: {
+          en: 'exit [options] [arguments]',
+          es: 'exit [opciones] [argumentos]',
+        },
+        flags: { en: "Pieces: exit.", es: "Piezas: exit." },
+      },
+    ],
     expectedOutput: '(session closed)',
     mistakes: [
       {
@@ -548,11 +674,11 @@ export const TRACK1 = [
         es: '¿Mejor forma de salir de un shell SSH?',
       },
       choices: [
-        { en: 'Type exit', es: 'Escribir exit' },
         { en: 'Unplug the router', es: 'Desconectar el router' },
+        { en: 'Type exit', es: 'Escribir exit' },
         { en: 'Delete ~/.ssh', es: 'Borrar ~/.ssh' },
       ],
-      answer: 0,
+      answer: 1,
     },
   },
 ];

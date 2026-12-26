@@ -36,7 +36,22 @@ export const TRACK3 = [
       { part: 'projects', meaning: { en: 'new folder name', es: 'nombre de la carpeta nueva' } },
     ],
     example: 'mkdir projects',
-    expectedOutput: 'Directory created: projects',
+    reference: [
+      {
+        name: 'mkdir',
+        example: 'mkdir projects',
+        purpose: {
+          en: 'mkdir creates a new directory. projects is the new folder name. It is created inside your current working directory unless you give an absolute path.',
+          es: 'mkdir crea un directorio nuevo. projects es el nombre. Se crea dentro del directorio actual salvo que des una ruta absoluta.',
+        },
+        syntax: {
+          en: 'mkdir [options] [arguments]',
+          es: 'mkdir [opciones] [argumentos]',
+        },
+        flags: { en: "Pieces: mkdir, projects.", es: "Piezas: mkdir, projects." },
+      },
+    ],
+    expectedOutput: '(no output on success)',
     mistakes: [
       {
         en: 'If the folder already exists, many shells error — that is normal, not a broken disk.',
@@ -49,8 +64,8 @@ export const TRACK3 = [
     ],
     practice: {
       prompt: {
-        en: 'Create a folder named projects.',
-        es: 'Crea una carpeta llamada projects.',
+        en: 'Create a folder named projects. (No output is normal — verify with ls.)',
+        es: 'Crea una carpeta llamada projects. (Sin salida es normal — verifica con ls.)',
       },
       accept: [
         'mkdir projects',
@@ -63,7 +78,7 @@ export const TRACK3 = [
           note: { en: 'Verbose PowerShell form.', es: 'Forma verbosa de PowerShell.' },
         },
       ],
-      output: 'Directory created: projects',
+      output: '(no output on success)',
       hint: { en: 'mkdir projects', es: 'mkdir projects' },
     },
     check: {
@@ -72,11 +87,11 @@ export const TRACK3 = [
         es: '¿Dónde se crea projects por defecto?',
       },
       choices: [
-        { en: 'Inside the current working directory', es: 'Dentro del directorio de trabajo actual' },
         { en: 'Always on another PC', es: 'Siempre en otra PC' },
-        { en: 'Inside the Recycle Bin', es: 'Dentro de la Papelera' },
+        { en: 'Inside the current working directory', es: 'Dentro del directorio de trabajo actual' },
+        { en: 'Inside ~/.cache only', es: 'Solo dentro de ~/.cache' },
       ],
-      answer: 0,
+      answer: 1,
     },
   },
   {
@@ -112,7 +127,22 @@ export const TRACK3 = [
       { part: 'notes.txt', meaning: { en: 'filename including extension', es: 'nombre de archivo con extensión' } },
     ],
     example: 'touch notes.txt',
-    expectedOutput: 'Created file: notes.txt',
+    reference: [
+      {
+        name: 'touch',
+        example: 'touch notes.txt',
+        purpose: {
+          en: 'touch creates an empty file (or updates timestamps). On Windows PowerShell you often use New-Item.',
+          es: 'touch crea un archivo vacío (o actualiza marcas de tiempo). En PowerShell de Windows suele usarse New-Item.',
+        },
+        syntax: {
+          en: 'touch [options] [arguments]',
+          es: 'touch [opciones] [argumentos]',
+        },
+        flags: { en: "Pieces: touch, notes.txt.", es: "Piezas: touch, notes.txt." },
+      },
+    ],
+    expectedOutput: '(no output on success)',
     mistakes: [
       {
         en: 'Overwriting content — touch on an existing file usually keeps content but updates time.',
@@ -120,7 +150,10 @@ export const TRACK3 = [
       },
     ],
     practice: {
-      prompt: { en: 'Create notes.txt.', es: 'Crea notes.txt.' },
+      prompt: {
+        en: 'Create notes.txt. (No output is normal — verify with ls.)',
+        es: 'Crea notes.txt. (Sin salida es normal — verifica con ls.)',
+      },
       accept: [
         'touch notes.txt',
         {
@@ -129,7 +162,7 @@ export const TRACK3 = [
         },
         { cmd: 'ni notes.txt', note: { en: 'Alias for New-Item.', es: 'Alias de New-Item.' } },
       ],
-      output: 'Created file: notes.txt',
+      output: '(no output on success)',
       hint: { en: 'touch notes.txt', es: 'touch notes.txt' },
     },
     check: {
@@ -138,11 +171,11 @@ export const TRACK3 = [
         es: 'touch notes.txt principalmente…',
       },
       choices: [
+        { en: 'mount /dev/sdb1', es: 'mount /dev/sdb1' },
         { en: 'Creates an empty notes.txt (or updates its time)', es: 'Crea notes.txt vacío (o actualiza su hora)' },
-        { en: 'Formats USB drives', es: 'Formatea unidades USB' },
-        { en: 'Sends email', es: 'Envía correo' },
+        { en: 'mail -s hi user@example.com', es: 'mail -s hi user@example.com' },
       ],
-      answer: 0,
+      answer: 1,
     },
   },
   {
@@ -179,7 +212,22 @@ export const TRACK3 = [
       { part: 'projects/', meaning: { en: 'destination folder', es: 'carpeta destino' } },
     ],
     example: 'cp notes.txt projects/',
-    expectedOutput: 'Copied notes.txt → projects/notes.txt',
+    reference: [
+      {
+        name: 'cp',
+        example: 'cp notes.txt projects/',
+        purpose: {
+          en: 'Copying duplicates a file to a new location while leaving the original.',
+          es: 'Copiar duplica un archivo en una nueva ubicación y deja el original.',
+        },
+        syntax: {
+          en: 'cp [options] [arguments]',
+          es: 'cp [opciones] [argumentos]',
+        },
+        flags: { en: "Pieces: cp, notes.txt, projects/.", es: "Piezas: cp, notes.txt, projects/." },
+      },
+    ],
+    expectedOutput: '(no output on success)',
     mistakes: [
       {
         en: 'Swapping source and destination.',
@@ -188,8 +236,8 @@ export const TRACK3 = [
     ],
     practice: {
       prompt: {
-        en: 'Copy notes.txt into the projects folder.',
-        es: 'Copia notes.txt dentro de la carpeta projects.',
+        en: 'Copy notes.txt into the projects folder. (Verify with ls projects/.)',
+        es: 'Copia notes.txt dentro de la carpeta projects. (Verifica con ls projects/.)',
       },
       accept: [
         'cp notes.txt projects/',
@@ -203,7 +251,7 @@ export const TRACK3 = [
           note: { en: 'PowerShell Copy-Item.', es: 'Copy-Item de PowerShell.' },
         },
       ],
-      output: 'Copied notes.txt → projects/notes.txt',
+      output: '(no output on success)',
       hint: { en: 'cp notes.txt projects/', es: 'cp notes.txt projects/' },
     },
     check: {
@@ -212,11 +260,11 @@ export const TRACK3 = [
         es: 'Tras una copia exitosa…',
       },
       choices: [
-        { en: 'The original still exists', es: 'El original sigue existiendo' },
         { en: 'The original is always deleted', es: 'El original siempre se borra' },
+        { en: 'The original still exists', es: 'El original sigue existiendo' },
         { en: 'The disk is reformatted', es: 'El disco se reformatea' },
       ],
-      answer: 0,
+      answer: 1,
     },
   },
   {
@@ -253,7 +301,22 @@ export const TRACK3 = [
       { part: 'final.txt', meaning: { en: 'new name', es: 'nombre nuevo' } },
     ],
     example: 'mv draft.txt final.txt',
-    expectedOutput: 'Renamed draft.txt → final.txt',
+    reference: [
+      {
+        name: 'mv',
+        example: 'mv draft.txt final.txt',
+        purpose: {
+          en: 'mv moves a file to another folder or renames it in place. Windows uses move / Rename-Item.',
+          es: 'mv mueve un archivo a otra carpeta o lo renombra. Windows usa move / Rename-Item.',
+        },
+        syntax: {
+          en: 'mv [options] [arguments]',
+          es: 'mv [opciones] [argumentos]',
+        },
+        flags: { en: "Pieces: mv, draft.txt, final.txt.", es: "Piezas: mv, draft.txt, final.txt." },
+      },
+    ],
+    expectedOutput: '(no output on success)',
     mistakes: [
       {
         en: 'Overwriting an existing destination without noticing.',
@@ -262,8 +325,8 @@ export const TRACK3 = [
     ],
     practice: {
       prompt: {
-        en: 'Rename draft.txt to final.txt.',
-        es: 'Renombra draft.txt a final.txt.',
+        en: 'Rename draft.txt to final.txt. (Verify with ls.)',
+        es: 'Renombra draft.txt a final.txt. (Verifica con ls.)',
       },
       accept: [
         'mv draft.txt final.txt',
@@ -276,7 +339,7 @@ export const TRACK3 = [
           note: { en: 'PowerShell rename.', es: 'Renombrar en PowerShell.' },
         },
       ],
-      output: 'Renamed draft.txt → final.txt',
+      output: '(no output on success)',
       hint: { en: 'mv draft.txt final.txt', es: 'mv draft.txt final.txt' },
     },
     check: {
@@ -285,11 +348,11 @@ export const TRACK3 = [
         es: 'mv puede…',
       },
       choices: [
-        { en: 'Rename or relocate a file', es: 'Renombrar o reubicar un archivo' },
         { en: 'Only print the weather', es: 'Solo imprimir el clima' },
-        { en: 'Only install games', es: 'Solo instalar juegos' },
+        { en: 'Rename or relocate a file', es: 'Renombrar o reubicar un archivo' },
+        { en: 'mv -R games/ /', es: 'mv -R games/ /' },
       ],
-      answer: 0,
+      answer: 1,
     },
   },
   {
@@ -331,7 +394,22 @@ export const TRACK3 = [
       { part: 'old.txt', meaning: { en: 'target name — double-check it', es: 'nombre objetivo — verifícalo dos veces' } },
     ],
     example: 'rm old.txt',
-    expectedOutput: 'Removed: old.txt',
+    reference: [
+      {
+        name: 'rm',
+        example: 'rm old.txt',
+        purpose: {
+          en: 'Deletion removes a file from the working tree. Many terminal deletes skip the Recycle Bin.',
+          es: 'Borrar quita un archivo del árbol de trabajo. Muchos borrados de terminal no pasan por la Papelera.',
+        },
+        syntax: {
+          en: 'rm [options] [arguments]',
+          es: 'rm [opciones] [argumentos]',
+        },
+        flags: { en: "Pieces: rm, old.txt.", es: "Piezas: rm, old.txt." },
+      },
+    ],
+    expectedOutput: '(no output on success)',
     mistakes: [
       {
         en: 'Using wildcards (* ) carelessly.',
@@ -344,8 +422,8 @@ export const TRACK3 = [
     ],
     practice: {
       prompt: {
-        en: 'Delete old.txt in the simulation (after you would have listed and confirmed in real life).',
-        es: 'Borra old.txt en la simulación (tras listar y confirmar en la vida real).',
+        en: 'Delete old.txt in the simulation (list first, then rm — verify with ls).',
+        es: 'Borra old.txt en la simulación (lista primero, luego rm — verifica con ls).',
       },
       accept: [
         'rm old.txt',
@@ -355,7 +433,7 @@ export const TRACK3 = [
           note: { en: 'PowerShell delete.', es: 'Borrado en PowerShell.' },
         },
       ],
-      output: 'Removed: old.txt',
+      output: '(no output on success)',
       hint: { en: 'rm old.txt', es: 'rm old.txt' },
     },
     check: {
@@ -364,11 +442,11 @@ export const TRACK3 = [
         es: 'Antes de rm/del debes…',
       },
       choices: [
-        { en: 'Confirm the exact name and location', es: 'Confirmar el nombre y la ubicación exactos' },
         { en: 'Add -rf to every command', es: 'Añadir -rf a cada comando' },
+        { en: 'Confirm the exact name and location', es: 'Confirmar el nombre y la ubicación exactos' },
         { en: 'Disable all backups forever', es: 'Desactivar todos los respaldos para siempre' },
       ],
-      answer: 0,
+      answer: 1,
     },
   },
   {
@@ -398,6 +476,21 @@ export const TRACK3 = [
     },
     breakdown: [{ part: 'ls', meaning: { en: 're-check what exists now', es: 'volver a comprobar qué existe' } }],
     example: 'ls',
+    reference: [
+      {
+        name: 'ls',
+        example: 'ls',
+        purpose: {
+          en: 'After mkdir/cp/mv/rm, list the directory again. Verification is part of the skill — not optional polish.',
+          es: 'Tras mkdir/cp/mv/rm, lista el directorio otra vez. Verificar es parte de la habilidad — no un adorno.',
+        },
+        syntax: {
+          en: 'ls [options] [arguments]',
+          es: 'ls [opciones] [argumentos]',
+        },
+        flags: { en: "Pieces: ls.", es: "Piezas: ls." },
+      },
+    ],
     expectedOutput: 'Documents  Downloads  Projects  notes.txt',
     mistakes: [
       {
@@ -420,11 +513,11 @@ export const TRACK3 = [
         es: '¿Mejor hábito tras cambios de archivos?',
       },
       choices: [
-        { en: 'List and confirm the result', es: 'Listar y confirmar el resultado' },
         { en: 'Reboot immediately', es: 'Reiniciar de inmediato' },
+        { en: 'List and confirm the result', es: 'Listar y confirmar el resultado' },
         { en: 'Ignore all errors', es: 'Ignorar todos los errores' },
       ],
-      answer: 0,
+      answer: 1,
     },
   },
 ];

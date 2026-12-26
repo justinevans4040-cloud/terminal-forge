@@ -30,6 +30,21 @@ export const TRACK16 = [
       { part: '--version', meaning: { en: 'print version and exit', es: 'imprimir versión y salir' } },
     ],
     example: 'python --version',
+    reference: [
+      {
+        name: 'python',
+        example: 'python --version',
+        purpose: {
+          en: 'Confirm which Python the terminal will run. On some systems it is python3.',
+          es: 'Confirma qué Python correrá la terminal. En algunos sistemas es python3.',
+        },
+        syntax: {
+          en: 'python [options] [arguments]',
+          es: 'python [opciones] [argumentos]',
+        },
+        flags: { en: "Pieces: python, --version.", es: "Piezas: python, --version." },
+      },
+    ],
     expectedOutput: 'Python 3.12.0',
     mistakes: [{ en: 'Installing packages for a different Python than the one you run.', es: 'Instalar paquetes para un Python distinto al que ejecutas.' }],
     practice: {
@@ -41,11 +56,11 @@ export const TRACK16 = [
     check: {
       question: { en: 'This track’s relationship to Python Pal…', es: 'Relación de este track con Python Pal…' },
       choices: [
-        { en: 'Complements it from the terminal side', es: 'Lo complementa desde el lado terminal' },
         { en: 'Replaces it entirely', es: 'Lo reemplaza por completo' },
+        { en: 'Complements it from the terminal side', es: 'Lo complementa desde el lado terminal' },
         { en: 'Is unrelated to coding', es: 'No tiene relación con código' },
       ],
-      answer: 0,
+      answer: 1,
     },
   },
   {
@@ -78,6 +93,21 @@ export const TRACK16 = [
       { part: 'print(2+2)', meaning: { en: 'tiny expression', es: 'expresión minúscula' } },
     ],
     example: 'python -c "print(2+2)"',
+    reference: [
+      {
+        name: 'python',
+        example: 'python -c "print(2+2)"',
+        purpose: {
+          en: 'python -c runs a short snippet without opening a file — great for sanity checks.',
+          es: 'python -c corre un snippet corto sin abrir archivo — ideal para comprobaciones.',
+        },
+        syntax: {
+          en: 'python [options] [arguments]',
+          es: 'python [opciones] [argumentos]',
+        },
+        flags: { en: "Pieces: -c, print(2+2).", es: "Piezas: -c, print(2+2)." },
+      },
+    ],
     expectedOutput: '4',
     mistakes: [{ en: 'Quoting hell across PowerShell vs bash — match your shell.', es: 'Infierno de comillas entre PowerShell y bash — adapta tu shell.' }],
     practice: {
@@ -94,11 +124,11 @@ export const TRACK16 = [
     check: {
       question: { en: 'python -c is best for…', es: 'python -c es mejor para…' },
       choices: [
-        { en: 'Short one-off checks', es: 'Comprobaciones cortas de un tiro' },
         { en: 'Editing wallpapers', es: 'Editar fondos' },
+        { en: 'Short one-off checks', es: 'Comprobaciones cortas de un tiro' },
         { en: 'Flashing BIOS', es: 'Flashear BIOS' },
       ],
-      answer: 0,
+      answer: 1,
     },
   },
   {
@@ -131,6 +161,21 @@ export const TRACK16 = [
       { part: 'hello.py', meaning: { en: 'script file', es: 'archivo script' } },
     ],
     example: 'python hello.py',
+    reference: [
+      {
+        name: 'python',
+        example: 'python hello.py',
+        purpose: {
+          en: 'Put code in a .py file and run it with the interpreter. Args come after the filename.',
+          es: 'Pon código en un .py y córrelo con el intérprete. Los args van después del nombre.',
+        },
+        syntax: {
+          en: 'python [options] [arguments]',
+          es: 'python [opciones] [argumentos]',
+        },
+        flags: { en: "Pieces: python, hello.py.", es: "Piezas: python, hello.py." },
+      },
+    ],
     expectedOutput: 'hello from Terminal Forge',
     mistakes: [{ en: 'Running from the wrong working directory so imports fail.', es: 'Correr desde el directorio equivocado y fallan imports.' }],
     practice: {
@@ -142,11 +187,11 @@ export const TRACK16 = [
     check: {
       question: { en: 'Arguments to a script usually go…', es: 'Los argumentos a un script suelen ir…' },
       choices: [
-        { en: 'After the script filename', es: 'Después del nombre del script' },
         { en: 'Inside the GPU', es: 'Dentro de la GPU' },
+        { en: 'After the script filename', es: 'Después del nombre del script' },
         { en: 'Only in wallpapers', es: 'Solo en fondos' },
       ],
-      answer: 0,
+      answer: 1,
     },
   },
   {
@@ -179,6 +224,21 @@ export const TRACK16 = [
       { part: 'pip install', meaning: { en: 'install packages into the active env', es: 'instalar paquetes en el env activo' } },
     ],
     example: 'python -m venv .venv',
+    reference: [
+      {
+        name: 'python',
+        example: 'python -m venv .venv',
+        purpose: {
+          en: 'venv isolates project packages. pip installs into the active environment.',
+          es: 'venv aísla paquetes del proyecto. pip instala en el entorno activo.',
+        },
+        syntax: {
+          en: 'python [options] [arguments]',
+          es: 'python [opciones] [argumentos]',
+        },
+        flags: { en: "Pieces: python -m venv .venv, pip install.", es: "Piezas: python -m venv .venv, pip install." },
+      },
+    ],
     expectedOutput: '(simulated) created .venv',
     mistakes: [{ en: 'pip installing with sudo into system Python casually.', es: 'pip install con sudo al Python del sistema a la ligera.' }],
     practice: {
@@ -190,11 +250,11 @@ export const TRACK16 = [
     check: {
       question: { en: 'venv exists to…', es: 'venv existe para…' },
       choices: [
-        { en: 'Isolate project dependencies', es: 'Aislar dependencias del proyecto' },
         { en: 'Change mouse color', es: 'Cambiar el color del ratón' },
+        { en: 'Isolate project dependencies', es: 'Aislar dependencias del proyecto' },
         { en: 'Delete SSH keys automatically', es: 'Borrar claves SSH automáticamente' },
       ],
-      answer: 0,
+      answer: 1,
     },
   },
   {
@@ -241,11 +301,11 @@ export const TRACK16 = [
     check: {
       question: { en: 'Before bulk file changes…', es: 'Antes de cambios masivos de archivos…' },
       choices: [
-        { en: 'Work on copies / have a backup plan', es: 'Trabaja en copias / ten plan de respaldo' },
         { en: 'Disable all logs forever', es: 'Desactiva todos los logs para siempre' },
+        { en: 'Work on copies / have a backup plan', es: 'Trabaja en copias / ten plan de respaldo' },
         { en: 'Share private keys', es: 'Comparte claves privadas' },
       ],
-      answer: 0,
+      answer: 1,
     },
   },
 ];

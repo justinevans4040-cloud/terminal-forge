@@ -6,7 +6,9 @@
 export function cloneTree(node) {
   if (node === null || typeof node !== 'object') return node;
   if (node.__file) {
-    return { __file: true, content: node.content, mtime: node.mtime };
+    const out = { __file: true, content: node.content, mtime: node.mtime };
+    if (node.mode != null) out.mode = node.mode;
+    return out;
   }
   const out = {};
   for (const key of Object.keys(node)) {
@@ -15,8 +17,10 @@ export function cloneTree(node) {
   return out;
 }
 
-export function file(content, mtime = 'Aug 5 21:14') {
-  return { __file: true, content: String(content), mtime };
+export function file(content, mtime = 'Aug 5 21:14', mode = null) {
+  const node = { __file: true, content: String(content), mtime };
+  if (mode != null) node.mode = String(mode);
+  return node;
 }
 
 export function isFile(node) {
@@ -88,27 +92,29 @@ export function listDir(node, { all = false } = {}) {
   if (!isDir(node)) return null;
   return Object.keys(node)
     .filter((k) => all || !k.startsWith('.'))
-    .sort((a, b) => {
-      const ad = isDir(node[a]);
-      const bd = isDir(node[b]);
-      if (ad !== bd) return ad ? -1 : 1;
-      return a.localeCompare(b);
-    });
+    .sort((a, b) => a.localeCompare(b));
 }
 
-export function findByName(root, startPath, namePattern) {
+export function findByName(root, startPath, namePattern, { ignoreCase = false } = {}) {
   const hits = [];
   const start = getNode(root, startPath);
   if (!start) return hits;
 
-  const needle = String(namePattern || '').replace(/^\*/, '').replace(/\*$/, '');
+  const raw = String(namePattern || '').replace(/^['"]|['"]$/g, '');
+  const needle = raw.replace(/^\*/, '').replace(/\*$/, '');
   const match = (name) => {
-    if (!namePattern || namePattern === '*') return true;
-    if (namePattern.includes('*')) {
-      const re = new RegExp('^' + namePattern.split('*').map(escapeRe).join('.*') + '$', 'i');
+    if (!raw || raw === '*') return true;
+    if (raw.includes('*') || raw.includes('?')) {
+      const reSrc = raw
+        .split('*')
+        .map(escapeRe)
+        .join('.*')
+        .replace(/\?/g, '.');
+      const re = new RegExp(`^${reSrc}$`, ignoreCase ? 'i' : '');
       return re.test(name);
     }
-    return name.toLowerCase() === needle.toLowerCase();
+    if (ignoreCase) return name.toLowerCase() === needle.toLowerCase();
+    return name === raw || name === needle;
   };
 
   function walk(node, path) {
@@ -158,7 +164,9 @@ export function moveNode(root, fromAbs, toAbs) {
     }
   }
 
-  if (destName in destParent) return { ok: false, error: 'File exists' };
+  const force = arguments[4]?.force;
+  if (destName in destParent && !force) return { ok: false, error: 'File exists' };
+  if (destName in destParent && force) delete destParent[destName];
 
   delete srcParent[srcName];
   destParent[destName] = moving;
@@ -175,4 +183,48 @@ export function formatListing(node, names, cwdLabel) {
       return name;
     })
     .join('\n');
+}
+
+export function mkdirPath(root, absPath, parents = false) {
+  const parts = splitPath(absPath);
+  if (!parts.length) return { ok: true };
+  let node = root;
+  for (let i = 0; i < parts.length; i += 1) {
+    const part = parts[i];
+    if (!(part in node)) {
+      if (!parents && i < parts.length - 1) return { ok: false, error: 'No such file or directory' };
+      node[part] = {};
+    } else if (isFile(node[part])) {
+      return { ok: false, error: 'File exists' };
+    }
+    node = node[part];
+  }
+  return { ok: true };
+}
+
+export function touchFile(root, absPath) {
+  const info = ensureParent(root, absPath);
+  if (!info?.parent) return { ok: false, error: 'No such file or directory' };
+  if (!(info.name in info.parent)) info.parent[info.name] = file('');
+  return { ok: true };
+}
+
+export function writeFileContent(root, absPath, content, append = false) {
+  const info = ensureParent(root, absPath);
+  if (!info?.parent) return { ok: false, error: 'No such file or directory' };
+  const existing = info.parent[info.name];
+  if (existing && isDir(existing)) return { ok: false, error: 'Is a directory' };
+  const prev = existing && isFile(existing) ? existing.content : '';
+  info.parent[info.name] = file(append ? prev + content : content);
+  return { ok: true };
+}
+
+export function removePath(root, absPath, recursive = false) {
+  const node = getNode(root, absPath);
+  if (!node) return { ok: false, error: 'No such file or directory' };
+  if (isDir(node) && !recursive) return { ok: false, error: 'Is a directory' };
+  const info = ensureParent(root, absPath);
+  if (!info?.parent) return { ok: false, error: 'No such file or directory' };
+  delete info.parent[info.name];
+  return { ok: true };
 }

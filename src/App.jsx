@@ -1,8 +1,14 @@
-﻿import { useEffect, useMemo, useRef, useState } from 'react';
+﻿import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { TOOL_SURFACE_MODES } from './utils/toolReturn.js';
 import { TRACKS, STR, LESSONS, lessonsForTrack, allLessons, LEARNING_MODES } from './data/curriculum.js';
-import { loadState, saveState } from './utils/storage.js';
+import { loadState, saveState, STATE_SCHEMA_VERSION } from './utils/storage.js';
+import { countDueReviews, dueLessonIds, scheduleCard, defaultCard } from './utils/spacedRepetition.js';
+import { PLACEMENT_QUESTIONS, PLACEMENT_PASS_PCT } from './data/placement.js';
 import { matchCommand } from './utils/commands.js';
+import { createLessonLabSession, runLessonLabCommand } from './lab/shell.js';
+import { getLessonLab } from './data/lessonLabs.js';
+import { gradeLessonPractice } from './utils/lessonLabGrade.js';
+import { shuffledCheck } from './utils/checkShuffle.js';
 import SymbolIndex from './SymbolIndex.jsx';
 import CommandReference from './CommandReference.jsx';
 import OperatorGym from './OperatorGym.jsx';
@@ -15,15 +21,16 @@ import { SYMBOLS, TERM_LINKS, LEVEL_LABELS } from './data/symbols.js';
 import { symbolIdForLesson, totalXpEarned } from './utils/lessonSymbol.js';
 import BootSequence from './effects/BootSequence.jsx';
 import ShutterTransition from './effects/ShutterTransition.jsx';
-import HubHeroDither from './effects/HubHeroDither.jsx';
 import PhosphorTrace from './effects/PhosphorTrace.jsx';
 import MagneticReticle from './effects/MagneticReticle.jsx';
 import ScanlineOverlay from './effects/ScanlineOverlay.jsx';
 import NavRail from './effects/NavRail.jsx';
 import TicketToast from './effects/TicketToast.jsx';
 import RubberStamp from './effects/RubberStamp.jsx';
-import ScrambleText from './effects/ScrambleText.jsx';
 import { bootSeenThisSession } from './effects/motion.js';
+import { isTrackUnlocked, unlockHint } from './utils/trackUnlock.js';
+import MissionBoard from './components/MissionBoard.jsx';
+import TrackCampaign from './components/TrackCampaign.jsx';
 
 const MODE_LABEL_KEY = {
   lessons: 'modeLessons',
@@ -50,6 +57,7 @@ const NAV_SHORT = {
     assessments: 'ASSESS',
     recovery: 'RECOVER',
     gym: 'GYM',
+    kit: 'KIT',
   },
   es: {
     hub: 'INICIO',
@@ -63,6 +71,7 @@ const NAV_SHORT = {
     assessments: 'EVAL',
     recovery: 'RECUP',
     gym: 'GYM',
+    kit: 'KIT',
   },
 };
 
@@ -74,27 +83,62 @@ const QUICK_PATH_IDS = ['t1-prompt', 't1-pwd', 't2-cd', 't2-ls'];
 
 export default function App() {
   const [ready, setReady] = useState(false);
-  const [lang, setLang] = useState('en');
+  const [bootSaved] = useState(() => (typeof window !== 'undefined' ? loadState() : null));
   const [completed, setCompleted] = useState(() => new Set());
   const [checks, setChecks] = useState(() => new Set());
   const [checkMisses, setCheckMisses] = useState(() => new Set());
   const [assessmentScores, setAssessmentScores] = useState({});
-  const [onboarded, setOnboarded] = useState(false);
-  const [userName, setUserName] = useState('');
-  const [mode, setMode] = useState('lessons');
-  /** @type {['hub'|'track'|'tool'|'gym', Function]} */
-  const [surface, setSurface] = useState('hub');
+  const [srCards, setSrCards] = useState({});
+  const [challengesUntimed, setChallengesUntimed] = useState(false);
+  const [banditLevel, setBanditLevel] = useState(1);
+  const [placementOpen, setPlacementOpen] = useState(false);
+  const [placementAnswers, setPlacementAnswers] = useState({});
+  const [placementDone, setPlacementDone] = useState(null);
+  const [capstoneStep, setCapstoneStep] = useState(0);
+  const [onboarded, setOnboarded] = useState(() => !!bootSaved?.onboarded);
+  const [userName, setUserName] = useState(() => bootSaved?.userName || '');
+  const [mode, setMode] = useState(() =>
+    bootSaved?.mode && MODE_LABEL_KEY[bootSaved.mode] ? bootSaved.mode : 'lessons',
+  );
+  /** @type {['hub'|'kit'|'track'|'tool'|'gym', Function]} */
+  const [surface, setSurface] = useState(() => {
+    const s = bootSaved;
+    if (
+      s?.surface === 'hub' ||
+      s?.surface === 'kit' ||
+      s?.surface === 'track' ||
+      s?.surface === 'tool' ||
+      s?.surface === 'gym'
+    ) {
+      return s.surface;
+    }
+    if (s?.mode === 'scenarios') return 'gym';
+    if (s?.mode && s.mode !== 'lessons') return 'tool';
+    if (s?.lessonId) return 'track';
+    return 'hub';
+  });
   const [toolReturn, setToolReturn] = useState('hub');
   const [definitionMode, setDefinitionMode] = useState('full');
   const [symbolFocus, setSymbolFocus] = useState(null);
-  const [trackId, setTrackId] = useState(1);
-  const [lessonId, setLessonId] = useState(LESSONS[0].id);
+  const [trackId, setTrackId] = useState(() => bootSaved?.trackId || 1);
+  const [lessonId, setLessonId] = useState(() => {
+    if (bootSaved?.lessonId && LESSONS.some((l) => l.id === bootSaved.lessonId)) return bootSaved.lessonId;
+    return null;
+  });
+  const [lang, setLang] = useState(() => bootSaved?.lang || 'en');
   const [command, setCommand] = useState('');
   const [output, setOutput] = useState('');
   const [status, setStatus] = useState('');
   const [hintOpen, setHintOpen] = useState(false);
-  const [showTarget, setShowTarget] = useState(false);
+  const [hintLevel, setHintLevel] = useState(0);
+  const [fadedStage, setFadedStage] = useState(0);
+  const [reviewSession, setReviewSession] = useState(null);
+  const [nanoOpen, setNanoOpen] = useState(false);
+  const [nanoDraft, setNanoDraft] = useState('');
+  const importRef = useRef(null);
   const [practiceOk, setPracticeOk] = useState(false);
+  const lessonLabRef = useRef(null);
+  const labSessionStamp = useRef('');
   const [nameInput, setNameInput] = useState('');
   const [onboardLang, setOnboardLang] = useState('en');
   const [checkChoice, setCheckChoice] = useState(null);
@@ -113,9 +157,13 @@ export default function App() {
   const trackLessons = useMemo(() => lessonsForTrack(trackId), [trackId]);
   const trackMeta = TRACKS.find((t) => t.id === trackId) || TRACKS[0];
   const lesson =
-    trackLessons.length > 0
-      ? LESSONS.find((l) => l.id === lessonId) || trackLessons[0]
+    lessonId && trackLessons.length > 0 && trackLessons.some((l) => l.id === lessonId)
+      ? trackLessons.find((l) => l.id === lessonId)
       : null;
+  const displayCheck = useMemo(
+    () => (lesson ? shuffledCheck(lesson.id, lesson.check) : null),
+    [lesson],
+  );
   const total = allLessons().length;
   const pct = total ? Math.round((completed.size / total) * 100) : 0;
   const xpEarned = useMemo(() => totalXpEarned([...completed], LESSONS), [completed]);
@@ -128,6 +176,29 @@ export default function App() {
   const nextQuickIndex = quickLessons.findIndex((x) => !completed.has(x.id));
   const nextQuickLesson = nextQuickIndex >= 0 ? quickLessons[nextQuickIndex] : null;
   const quickDone = nextQuickIndex === -1;
+  const reviewDue = useMemo(() => countDueReviews(srCards), [srCards]);
+  const reviewIds = useMemo(() => dueLessonIds(srCards), [srCards]);
+  const placementChecks = useMemo(
+    () =>
+      Object.fromEntries(
+        PLACEMENT_QUESTIONS.map((q) => [q.id, shuffledCheck(q.id, q)]),
+      ),
+    [],
+  );
+  const activeLessonLab = useMemo(
+    () => (lesson ? getLessonLab(lesson.id) : null),
+    [lesson?.id],
+  );
+  const fadedStageSpec = lesson?.practice?.fadedStages?.[fadedStage];
+  const practicePrompt =
+    activeLessonLab?.steps?.[capstoneStep]?.prompt ||
+    fadedStageSpec?.prompt ||
+    lesson?.practice?.prompt;
+  const practicePlaceholder =
+    fadedStageSpec?.scaffold && !activeLessonLab?.steps
+      ? `${fadedStageSpec.scaffold} …`
+      : lesson?.example?.split('\n')[0]?.trim() ||
+        (lang === 'en' ? 'Type the command from the briefing…' : 'Escribe el comando del briefing…');
   const trackDone = useMemo(() => {
     const out = new Map();
     TRACKS.forEach((t) => {
@@ -161,6 +232,10 @@ export default function App() {
       setChecks(new Set(saved.checks || []));
       setCheckMisses(new Set(saved.checkMisses || []));
       setAssessmentScores(saved.assessmentScores || {});
+      setSrCards(saved.srCards || {});
+      setChallengesUntimed(!!saved.challengesUntimed);
+      setBanditLevel(saved.banditLevel || 1);
+      setPlacementDone(saved.placementResult || null);
       setOnboarded(saved.onboarded);
       setUserName(saved.userName);
       if (saved.mode && MODE_LABEL_KEY[saved.mode]) setMode(saved.mode);
@@ -171,7 +246,13 @@ export default function App() {
       }
       if (saved.symbolFocus) setSymbolFocus(saved.symbolFocus);
       if (saved.toolReturn) setToolReturn(saved.toolReturn);
-      if (saved.surface === 'hub' || saved.surface === 'track' || saved.surface === 'tool' || saved.surface === 'gym') {
+      if (
+        saved.surface === 'hub' ||
+        saved.surface === 'kit' ||
+        saved.surface === 'track' ||
+        saved.surface === 'tool' ||
+        saved.surface === 'gym'
+      ) {
         setSurface(saved.surface);
       } else if (saved.mode === 'scenarios') {
         setSurface('gym');
@@ -242,7 +323,11 @@ export default function App() {
       completed: [...completed],
       checks: [...checks],
       checkMisses: [...checkMisses],
+      srCards,
       assessmentScores,
+      challengesUntimed,
+      banditLevel,
+      placementResult: placementDone,
       onboarded,
       userName,
       mode,
@@ -259,7 +344,11 @@ export default function App() {
     completed,
     checks,
     checkMisses,
+    srCards,
     assessmentScores,
+    challengesUntimed,
+    banditLevel,
+    placementDone,
     onboarded,
     userName,
     mode,
@@ -282,7 +371,6 @@ export default function App() {
     );
     setStatus(completed.has(lesson.id) ? X.completed : '');
     setHintOpen(false);
-    setShowTarget(false);
     setPracticeOk(completed.has(lesson.id));
     setCheckChoice(null);
     setCheckMsg(checks.has(lesson.id) ? (lang === 'en' ? 'Check passed.' : 'Comprobación superada.') : '');
@@ -370,6 +458,14 @@ export default function App() {
     setOpenTermKey(null);
     setMode('lessons');
     setSurface('hub');
+    setSymbolFocus(null);
+    setToolReturn('hub');
+  }
+
+  function goKit() {
+    setOpenTermKey(null);
+    setMode('lessons');
+    setSurface('kit');
     setSymbolFocus(null);
     setToolReturn('hub');
   }
@@ -517,41 +613,354 @@ export default function App() {
   }
 
   function selectTrack(id) {
+    if (!isTrackUnlocked(id, { assessmentScores, placementResult: placementDone })) {
+      pushTicket(
+        lang === 'en' ? 'Track locked' : 'Track bloqueado',
+        unlockHint(id, lang, { assessmentScores }),
+        'LOCK',
+      );
+      return;
+    }
     setTrackId(id);
     setMode('lessons');
     setSurface('track');
-    const first = lessonsForTrack(id)[0];
-    if (first) setLessonId(first.id);
+    setLessonId(null);
+  }
+
+  function openLesson(id) {
+    setLessonId(id);
+    setOpenTermKey(null);
+  }
+
+  function resumeMission({ track, lesson: target }) {
+    setTrackId(track.id);
+    setMode('lessons');
+    setSurface('track');
+    setLessonId(target.id);
+    setOpenTermKey(null);
+  }
+
+  function startReviewSession() {
+    if (!reviewIds.length) return;
+    setReviewSession({ ids: [...reviewIds], i: 0, phase: 'practice' });
+    const target = LESSONS.find((l) => l.id === reviewIds[0]);
+    if (target) {
+      if (isTrackUnlocked(target.track, { assessmentScores, placementResult: placementDone })) {
+        setTrackId(target.track);
+        setMode('lessons');
+        setSurface('track');
+        setLessonId(target.id);
+      }
+    }
+  }
+
+  function advanceReview() {
+    setReviewSession((sess) => {
+      if (!sess) return null;
+      const nextI = sess.i + 1;
+      if (nextI >= sess.ids.length) {
+        pushTicket(lang === 'en' ? 'Review complete' : 'Repaso completo', '', 'REVIEW');
+        return null;
+      }
+      const nextId = sess.ids[nextI];
+      const target = LESSONS.find((l) => l.id === nextId);
+      if (target) {
+        setTrackId(target.track);
+        setLessonId(nextId);
+      }
+      return { ids: sess.ids, i: nextI, phase: 'practice' };
+    });
+    setPracticeOk(false);
+    setCheckChoice(null);
+    setCheckMsg('');
+  }
+
+  function exportProgress() {
+    const payload = {
+      schemaVersion: STATE_SCHEMA_VERSION,
+      lang,
+      completed: [...completed],
+      checks: [...checks],
+      checkMisses: [...checkMisses],
+      srCards,
+      assessmentScores,
+      challengesUntimed,
+      banditLevel,
+      placementResult: placementDone,
+      onboarded,
+      userName,
+      trackId,
+      lessonId: lesson?.id || lessonId,
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `terminal-forge-progress-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    URL.revokeObjectURL(a.href);
+  }
+
+  function importProgress(file) {
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(String(reader.result || '{}'));
+        if (parsed.lang) setLang(parsed.lang);
+        if (Array.isArray(parsed.completed)) setCompleted(new Set(parsed.completed));
+        if (Array.isArray(parsed.checks)) setChecks(new Set(parsed.checks));
+        if (parsed.assessmentScores) setAssessmentScores(parsed.assessmentScores);
+        if (parsed.srCards) setSrCards(parsed.srCards);
+        if (parsed.banditLevel) setBanditLevel(parsed.banditLevel);
+        if (parsed.placementResult) setPlacementDone(parsed.placementResult);
+        saveState({
+          lang: parsed.lang || lang,
+          completed: parsed.completed || [...completed],
+          checks: parsed.checks || [...checks],
+          assessmentScores: parsed.assessmentScores || assessmentScores,
+          srCards: parsed.srCards || srCards,
+          banditLevel: parsed.banditLevel || banditLevel,
+          placementResult: parsed.placementResult || placementDone,
+          challengesUntimed: parsed.challengesUntimed ?? challengesUntimed,
+        });
+        pushTicket(lang === 'en' ? 'Progress imported' : 'Progreso importado', '', 'IMPORT');
+      } catch {
+        pushTicket(lang === 'en' ? 'Import failed' : 'Importación falló', '', 'ERR');
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  useEffect(() => {
+    if (!lesson) return;
+    setCommand('');
+    setOutput('');
+    setStatus('');
+    setPracticeOk(false);
+    setHintOpen(false);
+    setHintLevel(0);
+    setFadedStage(0);
+    setCheckChoice(null);
+    setCheckMsg('');
+    setCapstoneStep(0);
+    lessonLabRef.current = null;
+    labSessionStamp.current = '';
+    // Stamp is republished in the capstoneStep useLayoutEffect; do not clear __TF_SHELL_LAB_STAMP__
+    // here — that effect runs after useLayoutEffect on mount and would leave e2e without a stamp.
+  }, [lesson?.id]);
+
+  function publishShellLabStamp() {
+    if (typeof window !== 'undefined' && window.__TF_SMOKE__) {
+      window.__TF_SHELL_LAB_STAMP__ = labSessionStamp.current;
+    }
+  }
+
+  useLayoutEffect(() => {
+    if (!lesson) return;
+    setCommand('');
+    setOutput('');
+    const lab = getLessonLab(lesson.id);
+    const step = lab?.steps?.[capstoneStep];
+    if (lab?.mode === 'shell') {
+      lessonLabRef.current = createLessonLabSession({
+        fs: lab.fs,
+        cwd: step?.cwd ?? lab.cwd,
+        home: lab.home || '/home/justi',
+        env: lab.env,
+        gitSeed: step?.gitSeed ?? lab.gitSeed,
+      });
+      labSessionStamp.current = `${lesson.id}:${capstoneStep}`;
+      publishShellLabStamp();
+    } else {
+      lessonLabRef.current = null;
+      labSessionStamp.current = '';
+      publishShellLabStamp();
+    }
+  }, [lesson?.id, capstoneStep]);
+
+  function ensureLessonLabSession(lab, stepIndex) {
+    if (!lab || lab.mode !== 'shell') {
+      lessonLabRef.current = null;
+      labSessionStamp.current = '';
+      publishShellLabStamp();
+      return;
+    }
+    const stamp = `${lesson.id}:${stepIndex}`;
+    if (lessonLabRef.current && labSessionStamp.current === stamp) return;
+    const step = lab.steps?.[stepIndex];
+    lessonLabRef.current = createLessonLabSession({
+      fs: lab.fs,
+      cwd: step?.cwd ?? lab.cwd,
+      home: lab.home || '/home/justi',
+      env: lab.env,
+      gitSeed: step?.gitSeed ?? lab.gitSeed,
+    });
+    labSessionStamp.current = stamp;
+    publishShellLabStamp();
   }
 
   function runCommand() {
     if (!lesson) return;
-    const result = matchCommand(command, lesson.practice.accept, lang);
+    const lab = getLessonLab(lesson.id);
+    const stepGoal = lab?.steps?.[capstoneStep]?.goal;
+    const gradingLab = stepGoal ? { ...lab, goal: stepGoal } : lab;
+    ensureLessonLabSession(lab, capstoneStep);
+    let result;
+  if (gradingLab?.mode === 'shell' && lessonLabRef.current) {
+      const shellResult = runLessonLabCommand(lessonLabRef.current, command, lang);
+      if (shellResult.clear) setOutput('');
+      result = gradeLessonPractice(lessonLabRef.current, command, shellResult, lesson, gradingLab, lang);
+      const displayOut = result.output ?? [shellResult.stdout, shellResult.stderr].filter(Boolean).join('\n');
+      if (result.ok) {
+        setOutput(displayOut + (result.note ? `\n\n${result.note}` : ''));
+        if (lab?.steps && capstoneStep < lab.steps.length - 1) {
+          setCapstoneStep((s) => s + 1);
+          setPracticeOk(false);
+          setStatus(
+            lang === 'en'
+              ? `Step ${capstoneStep + 1} done — next step.`
+              : `Paso ${capstoneStep + 1} listo — siguiente paso.`,
+          );
+        } else {
+          setStatus(result.exact ? X.correct : X.altOk);
+          setPracticeOk(true);
+        }
+      } else {
+        let note = displayOut || result.note || X.try;
+        const diag = lesson.practice?.diagnostic;
+        if (Array.isArray(diag)) {
+          for (const d of diag) {
+            try {
+              if (new RegExp(d.wrongPattern, 'i').test(command)) {
+                note = d.feedback?.[lang] || d.feedback?.en || note;
+                break;
+              }
+            } catch {
+              /* bad pattern */
+            }
+          }
+        }
+        setOutput(note);
+        setStatus(X.try);
+        setPracticeOk(false);
+      }
+      return;
+    }
+    if (/^nano(\s|$)/i.test(command.trim())) {
+      const stages = lesson.practice?.fadedStages;
+      const stage = stages?.length ? stages[Math.min(fadedStage, stages.length - 1)] : null;
+      const accept = stage?.accept ?? lesson.practice.accept;
+      result = matchCommand(command, accept, lang, { lesson });
+      if (!result.ok) {
+        let note = result.note || X.try;
+        const diag = lesson.practice?.diagnostic;
+        if (Array.isArray(diag)) {
+          for (const d of diag) {
+            try {
+              if (new RegExp(d.wrongPattern, 'i').test(command)) {
+                note = d.feedback?.[lang] || d.feedback?.en || note;
+                break;
+              }
+            } catch {
+              /* invalid pattern */
+            }
+          }
+        }
+        setOutput(note);
+        setStatus(X.try);
+        setPracticeOk(false);
+        return;
+      }
+      const moreFaded = stages && fadedStage < stages.length - 1;
+      if (moreFaded) {
+        setFadedStage((s) => s + 1);
+        setPracticeOk(false);
+        setStatus(
+          lang === 'en' ? 'Good — now try without the scaffold.' : 'Bien — ahora sin la guía.',
+        );
+        return;
+      }
+      setNanoOpen(true);
+      setStatus(
+        lang === 'en'
+          ? 'Nano editor open — edit, then save (Ctrl+O) or exit (Ctrl+X).'
+          : 'Editor nano abierto — edita, guarda (Ctrl+O) o sal (Ctrl+X).',
+      );
+      return;
+    }
+    const stages = lesson.practice?.fadedStages;
+    const stage =
+      stages?.length ? stages[Math.min(fadedStage, stages.length - 1)] : null;
+    const accept = stage?.accept ?? lesson.practice.accept;
+    result = matchCommand(command, accept, lang, { lesson });
     if (result.ok) {
       setOutput(lesson.practice.output + (result.note ? `\n\n${result.note}` : ''));
-      setStatus(result.exact ? X.correct : X.altOk);
-      setPracticeOk(true);
+      const moreFaded = stages && fadedStage < stages.length - 1;
+      if (moreFaded) {
+        setFadedStage((s) => s + 1);
+        setPracticeOk(false);
+        setStatus(
+          lang === 'en' ? 'Good — now try without the scaffold.' : 'Bien — ahora sin la guía.',
+        );
+      } else {
+        setStatus(result.exact ? X.correct : X.altOk);
+        setPracticeOk(true);
+      }
     } else {
-      setOutput(result.note || X.try);
+      let note = result.note || X.try;
+      const diag = lesson.practice?.diagnostic;
+      if (Array.isArray(diag)) {
+        for (const d of diag) {
+          try {
+            if (new RegExp(d.wrongPattern, 'i').test(command)) {
+              note = d.feedback?.[lang] || d.feedback?.en || note;
+              break;
+            }
+          } catch {
+            /* */
+          }
+        }
+      }
+      setOutput(note);
       setStatus(X.try);
       setPracticeOk(false);
     }
   }
 
+  function touchReviewCard(lessonId, quality) {
+    setSrCards((prev) => {
+      const base = prev[lessonId] || defaultCard();
+      return { ...prev, [lessonId]: scheduleCard(base, quality) };
+    });
+  }
+
   function submitCheck(idx) {
-    if (!lesson) return;
+    if (!lesson || !displayCheck) return;
     setCheckChoice(idx);
-    if (idx === lesson.check.answer) {
+    const explain = lesson.check.explain?.[lang] || lesson.check.explain?.en;
+    if (idx === displayCheck.answer) {
+      touchReviewCard(lesson.id, 'good');
       setChecks((prev) => new Set(prev).add(lesson.id));
       setCheckMisses((prev) => {
         const next = new Set(prev);
         next.delete(lesson.id);
         return next;
       });
-      setCheckMsg(lang === 'en' ? 'Correct — knowledge check passed.' : 'Correcto — comprobación superada.');
+      setCheckMsg(
+        (lang === 'en' ? 'Check passed.' : 'Comprobación superada.')
+          + (explain ? ` ${explain}` : ''),
+      );
+      if (reviewSession?.phase === 'check' && reviewSession.ids[reviewSession.i] === lesson.id) {
+        advanceReview();
+      }
     } else {
+      touchReviewCard(lesson.id, 'miss');
       setCheckMisses((prev) => new Set(prev).add(lesson.id));
-      setCheckMsg(lang === 'en' ? 'Not yet — re-read the lesson and try again.' : 'Todavía no — relee la lección e inténtalo.');
+      const wrongExplain =
+        explain
+        || (lang === 'en'
+          ? 'That choice is a common mistake — re-read the breakdown and try again.'
+          : 'Esa opción es un error común — relee el desglose e inténtalo.');
+      setCheckMsg(wrongExplain);
     }
   }
 
@@ -569,14 +978,29 @@ export default function App() {
       setStatus(lang === 'en' ? 'Complete the practice lab first.' : 'Completa primero el laboratorio.');
       return;
     }
+    if (
+      reviewSession?.phase === 'practice'
+      && reviewSession.ids[reviewSession.i] === lesson.id
+    ) {
+      setReviewSession((s) => (s ? { ...s, phase: 'check' } : s));
+      setCheckChoice(null);
+      setCheckMsg(lang === 'en' ? 'Review: answer the knowledge check.' : 'Repaso: responde la comprobación.');
+      return;
+    }
     if (!checks.has(lesson.id)) {
       setStatus(lang === 'en' ? 'Pass the knowledge check first.' : 'Supera primero la comprobación.');
       return;
     }
     const wasDone = completed.has(lesson.id);
+    touchReviewCard(lesson.id, 'good');
     setCompleted((prev) => new Set(prev).add(lesson.id));
     setStatus(X.completed);
     if (!wasDone) {
+      setStamp({
+        show: true,
+        variant: 'mission',
+        text: lang === 'en' ? 'SEGMENT CLEAR' : 'TRAMO OK',
+      });
       pushTicket(
         lang === 'en' ? 'Lesson complete' : 'Lección completada',
         `+${lesson.xp} XP · ${lesson.title[lang]}`,
@@ -621,22 +1045,42 @@ export default function App() {
 
   const liveTools = LEARNING_MODES.filter((m) => m.id !== 'lessons' && m.status === 'live');
   const viewKey = `${surface}-${mode}-${trackId}-${lesson?.id || 'none'}`;
+  const trackDoneCount = trackLessons.filter((l) => completed.has(l.id)).length;
 
   const navItems = useMemo(() => {
+    const trackStat = trackLessons.length ? `${trackDoneCount}/${trackLessons.length}` : '—';
+    const assessPct = assessmentScores[trackId]?.pct;
+    const toolStat = (modeId) => {
+      if (modeId === 'recovery') return `${checkMisses.size} ${lang === 'en' ? 'miss' : 'fallo'}`;
+      if (modeId === 'assessments') return assessPct != null ? `${assessPct}%` : '--';
+      if (modeId === 'challenges') return `L${banditLevel}`;
+      return 'LIVE';
+    };
     const items = [
       {
         id: 'hub',
         num: '01',
         label: NAV_SHORT[lang].hub,
         fullLabel: lang === 'en' ? 'Hub' : 'Inicio',
+        stat: `${pct}%`,
         active: surface === 'hub',
         action: goHub,
+      },
+      {
+        id: 'kit',
+        num: 'K1',
+        label: NAV_SHORT[lang].kit,
+        fullLabel: X.hubTools,
+        stat: placementDone ? `T${placementDone.suggestedTrack}` : reviewDue.length ? `${reviewDue.length}↑` : 'OPS',
+        active: surface === 'kit',
+        action: goKit,
       },
       {
         id: 'track',
         num: '02',
         label: NAV_SHORT[lang].track,
         fullLabel: lang === 'en' ? 'Guided lessons' : 'Lecciones guiadas',
+        stat: trackStat,
         active: surface === 'track',
         disabled: false,
         action: () => {
@@ -650,6 +1094,7 @@ export default function App() {
         num: String(3 + idx).padStart(2, '0'),
         label: NAV_SHORT[lang][m.id] || X[MODE_LABEL_KEY[m.id]],
         fullLabel: X[MODE_LABEL_KEY[m.id]],
+        stat: toolStat(m.id),
         active: surface === 'tool' && mode === m.id,
         action: () => openTool(m.id, 'hub'),
       });
@@ -659,11 +1104,32 @@ export default function App() {
       num: String(3 + liveTools.length).padStart(2, '0'),
       label: NAV_SHORT[lang].gym,
       fullLabel: lang === 'en' ? 'Operator gym' : 'Gym del operador',
+      stat: 'SIM',
       active: surface === 'gym',
       action: enterGym,
     });
     return items;
-  }, [lang, liveTools, mode, surface, trackId, X]);
+  }, [
+    lang,
+    liveTools,
+    mode,
+    surface,
+    trackId,
+    X,
+    goHub,
+    goKit,
+    enterGym,
+    openTool,
+    selectTrack,
+    pct,
+    trackDoneCount,
+    trackLessons.length,
+    placementDone,
+    reviewDue.length,
+    checkMisses.size,
+    assessmentScores,
+    banditLevel,
+  ]);
 
   function onNavSelect(item) {
     item.action?.();
@@ -674,7 +1140,6 @@ export default function App() {
   }
 
   const lessonSymbolId = lesson ? symbolIdForLesson(lesson) : 'dollar-prompt';
-  const trackDoneCount = trackLessons.filter((l) => completed.has(l.id)).length;
 
   const chromeControls = (
     <div className="chrome-controls">
@@ -730,86 +1195,149 @@ export default function App() {
           {chromeControls}
         </header>
 
-        <main className="hub-main">
-          <section className="hub-hero">
-            <HubHeroDither />
-            <span className="eyebrow">{X.training}</span>
-            <h2>{X.hubTitle}</h2>
-            <p>{X.hubSub}</p>
-            {greeting && <p className="greeting">{greeting}</p>}
-          </section>
-
-          <section className="hub-status ff-plate reg-marks" aria-label={X.hubProgress}>
-            <div className="hub-status-row dim-line">
-              <span>{X.hubProgress}</span>
-              <strong>
-                {completed.size}/{total} · {pct}%
-              </strong>
-            </div>
-            <div className="hub-status-row dim-line" aria-label={X.hubXp}>
-              <span>{X.hubXp}</span>
-              <strong>
-                {xpEarned}/{xpTotal}
-              </strong>
-            </div>
-            <div className="bar" aria-hidden="true">
-              <i style={{ width: `${pct}%` }} />
-            </div>
-            <div className="hub-quick">
-              {!quickDone && nextQuickLesson ? (
-                <button type="button" className="btn primary liquid-cta snap-focus" onClick={jumpToQuickStep}>
+        <main className="hub-main hub-main--board">
+          {greeting ? <p className="greeting hub-greeting">{greeting}</p> : null}
+          <MissionBoard
+            lang={lang}
+            TRACKS={TRACKS}
+            completed={completed}
+            checks={checks}
+            assessmentScores={assessmentScores}
+            placementDone={placementDone}
+            onContinue={resumeMission}
+            onSelectTrack={selectTrack}
+            reviewDue={reviewDue}
+            onStartReview={startReviewSession}
+            hubProgressPct={pct}
+            hubXpLine={`${xpEarned}/${xpTotal} ${X.hubXp.toLowerCase()}`}
+            hubProgressLine={{
+              label: X.hubProgress,
+              value: `${completed.size}/${total} · ${pct}% · ${xpEarned}/${xpTotal} ${X.hubXp}`,
+            }}
+            banditLevel={banditLevel}
+            openTool={openTool}
+            xpEarned={xpEarned}
+            xpTotal={xpTotal}
+            secondaryCta={
+              !quickDone && nextQuickLesson ? (
+                <button type="button" className="btn secondary snap-focus" onClick={jumpToQuickStep}>
                   {nextQuickIndex === 0 ? X.quickStart : X.quickContinue} — {nextQuickLesson.title[lang]}
                 </button>
               ) : (
-                <p className="quick-path-step">{X.quickDone}</p>
-              )}
+                <span className="quick-path-step dim-line">{X.quickDone}</span>
+              )
+            }
+          />
+          {footer}
+        </main>
+      </div>
+    );
+  } else if (surface === 'kit') {
+    body = (
+      <div className="app surface-kit">
+        <header className="track-bar">
+          <button type="button" className="back-btn snap-focus" onClick={goHub}>
+            ← {X.hubHome}
+          </button>
+          <div className="track-identity">
+            <h1>{X.hubTools}</h1>
+            <small>{X.hubToolsSub}</small>
+          </div>
+          {chromeControls}
+        </header>
+        <main className="kit-main">
+          <section className="hub-tools mission-tool-deck" aria-label={X.hubTools}>
+            <div className="hub-placement-entry dim-line ff-plate reg-marks hub-progress-plate">
+              <button type="button" className="btn linkish snap-focus" onClick={() => setPlacementOpen((v) => !v)}>
+                {lang === 'en' ? 'Placement pretest (12 questions)' : 'Pretest de nivel (12 preguntas)'}
+              </button>
+              {placementDone ? (
+                <span>
+                  {' '}
+                  · {placementDone.pct}%{' '}
+                  {placementDone.pct >= PLACEMENT_PASS_PCT
+                    ? lang === 'en'
+                      ? 'suggested track'
+                      : 'track sugerido'
+                    : lang === 'en'
+                      ? 'fundamentals refresh'
+                      : 'repaso fundamentos'}{' '}
+                  {placementDone.suggestedTrack}
+                </span>
+              ) : null}
+            </div>
+            {placementOpen ? (
+              <section className="hub-placement ff-plate reg-marks" aria-label={lang === 'en' ? 'Placement' : 'Nivelación'}>
+                {PLACEMENT_QUESTIONS.map((q) => {
+                  const display = placementChecks[q.id];
+                  return (
+                    <article key={q.id} className="assessment-q">
+                      <p>{q.question[lang]}</p>
+                      <div className="choices">
+                        {display.choices.map((c, idx) => (
+                          <button
+                            key={c.en}
+                            type="button"
+                            className={`choice${placementAnswers[q.id] === idx ? ' picked' : ''}`}
+                            onClick={() => setPlacementAnswers((prev) => ({ ...prev, [q.id]: idx }))}
+                          >
+                            {c[lang]}
+                          </button>
+                        ))}
+                      </div>
+                    </article>
+                  );
+                })}
+                <button
+                  type="button"
+                  className="btn primary"
+                  disabled={PLACEMENT_QUESTIONS.some((q) => placementAnswers[q.id] === undefined)}
+                  onClick={() => {
+                    let right = 0;
+                    PLACEMENT_QUESTIONS.forEach((q) => {
+                      if (placementAnswers[q.id] === placementChecks[q.id].answer) right += 1;
+                    });
+                    const pctPlacement = Math.round((right / PLACEMENT_QUESTIONS.length) * 100);
+                    const suggestedTrack = pctPlacement >= PLACEMENT_PASS_PCT ? 4 : 1;
+                    setPlacementDone({
+                      right,
+                      total: PLACEMENT_QUESTIONS.length,
+                      pct: pctPlacement,
+                      suggestedTrack,
+                      at: Date.now(),
+                    });
+                    setPlacementOpen(false);
+                    if (pctPlacement >= PLACEMENT_PASS_PCT) selectTrack(suggestedTrack);
+                  }}
+                >
+                  {lang === 'en' ? 'Submit placement' : 'Enviar nivelación'}
+                </button>
+              </section>
+            ) : null}
+            <div className="hub-tool-row hub-progress-io ff-plate reg-marks hub-progress-plate">
+              <button type="button" className="btn snap-focus" onClick={exportProgress}>
+                {lang === 'en' ? 'Export progress' : 'Exportar progreso'}
+              </button>
+              <button type="button" className="btn snap-focus" onClick={() => importRef.current?.click()}>
+                {lang === 'en' ? 'Import progress' : 'Importar progreso'}
+              </button>
+              <input
+                ref={importRef}
+                type="file"
+                accept="application/json"
+                hidden
+                onChange={(e) => {
+                  const f = e.target.files?.[0];
+                  if (f) importProgress(f);
+                  e.target.value = '';
+                }}
+              />
+            </div>
+            <div className="hub-quick ff-plate reg-marks hub-progress-plate">
               <button type="button" className="btn gym-hub-cta snap-focus" onClick={enterGym}>
                 {X.gymEnter} →
               </button>
               <p className="hub-safe gym-hub-sub">{X.gymEnterSub}</p>
-              <p className="hub-safe">{X.safe}</p>
-            </div>
-          </section>
-
-          <section className="hub-disciplines" aria-label={X.paths}>
-            <div className="hub-section-head">
-              <h3>{X.paths}</h3>
-              <span>
-                <ScrambleText text={String(TRACKS.length).padStart(2, '0')} trigger="hover" />
-              </span>
-            </div>
-            <div className="hub-grid">
-              {TRACKS.map((t) => {
-                const tl = lessonsForTrack(t.id);
-                const done = tl.length > 0 && tl.every((l) => completed.has(l.id));
-                const doneCount = tl.filter((l) => completed.has(l.id)).length;
-                return (
-                  <button
-                    key={t.id}
-                    type="button"
-                    className={`hub-card ff-plate reg-marks pointer-glow snap-focus${done ? ' done' : ''}`}
-                    onClick={() => selectTrack(t.id)}
-                  >
-                    <span className="hub-card-num">{t.icon}</span>
-                    <span className="hub-card-body">
-                      <b>{t.title[lang]}</b>
-                      <small>{t.desc[lang]}</small>
-                      <em>
-                        {tl.length > 0 ? `${doneCount}/${tl.length} ${X.lessons}` : X.catalogLocked}
-                        {done ? ' · ✓' : ''}
-                      </em>
-                    </span>
-                    <span className="hub-card-go">{X.hubEnter} →</span>
-                  </button>
-                );
-              })}
-            </div>
-          </section>
-
-          <section className="hub-tools" aria-label={X.hubTools}>
-            <div className="hub-section-head">
-              <h3>{X.hubTools}</h3>
-              <span>{X.hubToolsSub}</span>
             </div>
             <div className="hub-tool-row">
               {liveTools.map((m) => (
@@ -828,7 +1356,6 @@ export default function App() {
               ))}
             </div>
           </section>
-
           {footer}
         </main>
       </div>
@@ -859,6 +1386,11 @@ export default function App() {
           ) : mode === 'challenges' ? (
             <ChallengesMode
               lang={lang}
+              untimed={challengesUntimed}
+              onUntimedChange={setChallengesUntimed}
+              banditLevel={banditLevel}
+              onBanditLevelChange={setBanditLevel}
+              reviewDueIds={reviewIds}
               onScored={({ score }) =>
                 pushTicket(
                   lang === 'en' ? 'Challenge scored' : 'Desafío anotado',
@@ -923,38 +1455,48 @@ export default function App() {
         </header>
 
         <main className="track-main">
-          <p className="track-desc">{trackMeta.desc[lang]}</p>
+          {reviewSession ? (
+            <p className="hub-review dim-line" aria-live="polite">
+              {lang === 'en'
+                ? `Review session ${reviewSession.i + 1}/${reviewSession.ids.length} · ${reviewSession.phase === 'check' ? 'knowledge check' : 'practice lab'}`
+                : `Repaso ${reviewSession.i + 1}/${reviewSession.ids.length} · ${reviewSession.phase === 'check' ? 'comprobación' : 'laboratorio'}`}
+            </p>
+          ) : null}
           {!lesson ? (
-            <div className="blueprint-card inline">
-              <h4>{X.blueprintTitle}</h4>
-              <p>{X.blueprintSub}</p>
-              <h5>{X.blueprintModules}</h5>
-              <ol className="blueprint-modules">
-                {(trackMeta.modules || []).map((m) => (
-                  <li key={m.en}>{m[lang]}</li>
-                ))}
-              </ol>
-            </div>
+            <TrackCampaign
+              lang={lang}
+              trackMeta={trackMeta}
+              trackLessons={trackLessons}
+              completed={completed}
+              checks={checks}
+              activeLessonId={lessonId}
+              onOpenLesson={openLesson}
+              X={X}
+              blueprintBlock={
+                <div className="blueprint-card inline ff-plate reg-marks">
+                  <h4>{X.blueprintTitle}</h4>
+                  <p>{X.blueprintSub}</p>
+                  <h5>{X.blueprintModules}</h5>
+                  <ol className="blueprint-modules">
+                    {(trackMeta.modules || []).map((m) => (
+                      <li key={m.en}>{m[lang]}</li>
+                    ))}
+                  </ol>
+                </div>
+              }
+            />
           ) : (
-            <div className="lesson-wrap track-lesson">
-              <div className="tabs" role="tablist" aria-label={X.trackLessons}>
-                {trackLessons.map((x) => (
-                  <button
-                    key={x.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={x.id === lesson.id}
-                    className={`tab${x.id === lesson.id ? ' active' : ''}${completed.has(x.id) ? ' done' : ''}`}
-                    onClick={() => setLessonId(x.id)}
-                  >
-                    {x.title[lang]}
-                  </button>
-                ))}
-              </div>
-              <article className="lesson">
-                <span className="eyebrow">{X.teach}</span>
-                <h3>{lesson.title[lang]}</h3>
-                <p className="subtitle">{lesson.subtitle[lang]}</p>
+            <>
+            <button type="button" className="btn linkish snap-focus campaign-back-btn" onClick={() => setLessonId(null)}>
+              ← {lang === 'en' ? 'Campaign map' : 'Mapa de campaña'}
+            </button>
+            <div className="lesson-deck lesson-deck--wide">
+              <header className="lesson-deck__head">
+                <div>
+                  <span className="eyebrow">{X.teach}</span>
+                  <h3>{lesson.title[lang]}</h3>
+                  <p className="subtitle">{lesson.subtitle[lang]}</p>
+                </div>
                 <div className="meta-pills dim-line">
                   <span>{lesson.minutes} min</span>
                   <span>
@@ -964,9 +1506,10 @@ export default function App() {
                     {li + 1}/{trackLessons.length}
                   </span>
                 </div>
+              </header>
 
-                <div className="lesson-layout">
-                  <div className="lesson-learn">
+              <div className="command-deck-grid">
+                <div className="briefing-plate ff-plate reg-marks lesson-learn">
                     <details open className="lesson-step card ff-plate">
                       <summary>{lang === 'en' ? '1 · Understand' : '1 · Entender'}</summary>
                       <section>
@@ -1035,20 +1578,23 @@ export default function App() {
                         </ul>
                       </section>
                     </details>
-                  </div>
+                </div>
 
-                  <div className="lesson-apply">
+                <div className="terminal-column lesson-apply">
                 <section className="card practice-card ff-plate reg-marks">
                   <h4>{X.practice}</h4>
-                  <p>{renderLinkedText(lesson.practice.prompt[lang], `${lesson.id}-practice-prompt`)}</p>
-                  <p className="target-line">
-                    <strong>{X.target}:</strong>{' '}
-                    {showTarget ? <code>{lesson.example}</code> : <em>•••••</em>}
-                    <button type="button" className="linkish" onClick={() => setShowTarget((v) => !v)}>
-                      {showTarget ? X.hide : X.reveal}
-                    </button>
+                  <p>
+                    {practicePrompt
+                      ? renderLinkedText(practicePrompt[lang], `${lesson.id}-practice-prompt`)
+                      : null}
                   </p>
-
+                  {activeLessonLab?.steps ? (
+                    <p className="dim-line" data-capstone-step={capstoneStep}>
+                      {lang === 'en'
+                        ? `Capstone step ${capstoneStep + 1}/${activeLessonLab.steps.length}`
+                        : `Paso capstone ${capstoneStep + 1}/${activeLessonLab.steps.length}`}
+                    </p>
+                  ) : null}
                   <PhosphorTrace>
                     <div className="terminal">
                       <div className="termbar">
@@ -1066,12 +1612,23 @@ export default function App() {
                             onKeyDown={(e) => {
                               if (e.key === 'Enter') runCommand();
                             }}
+                            placeholder={practicePlaceholder}
                             spellCheck={false}
                             autoComplete="off"
                             aria-label={lang === 'en' ? 'Type command in practice lab' : 'Escribe el comando en el laboratorio'}
                           />
                         </div>
-                        <pre>{output}</pre>
+                        {!output && lesson.example ? (
+                          <p className="terminal-ghost-hint">
+                            {lang === 'en' ? 'Example target output' : 'Salida objetivo de ejemplo'}
+                          </p>
+                        ) : null}
+                        <pre className={output ? '' : 'terminal-ghost-output'} aria-live="polite">
+                          {output ||
+                            (lesson.example
+                              ? `${lang === 'en' ? '# try' : '# prueba'} ${lesson.example}\n${lesson.expectedOutput || ''}`
+                              : '')}
+                        </pre>
                       </div>
                     </div>
                   </PhosphorTrace>
@@ -1098,16 +1655,73 @@ export default function App() {
                     <button type="button" className="btn primary" onClick={markDone}>
                       {X.done}
                     </button>
-                    <span className="status">{status}</span>
+                    <span className="status" aria-live="polite">
+                      {status}
+                    </span>
                   </div>
-                  {hintOpen && <p className="hint-text">{renderLinkedText(lesson.practice.hint[lang], `${lesson.id}-practice-hint`)}</p>}
+                  {hintOpen ? (
+                    <div className="hint-text">
+                      {lesson.practice.hintLevels?.length ? (
+                        <>
+                          <p>{renderLinkedText(
+                            lesson.practice.hintLevels[Math.min(hintLevel, lesson.practice.hintLevels.length - 1)][lang],
+                            `${lesson.id}-practice-hint-${hintLevel}`,
+                          )}</p>
+                          {hintLevel < lesson.practice.hintLevels.length - 1 ? (
+                            <button
+                              type="button"
+                              className="btn linkish"
+                              onClick={() => setHintLevel((h) => h + 1)}
+                            >
+                              {lang === 'en' ? 'More hint' : 'Más pista'}
+                            </button>
+                          ) : null}
+                        </>
+                      ) : (
+                        <p>{renderLinkedText(lesson.practice.hint[lang], `${lesson.id}-practice-hint`)}</p>
+                      )}
+                    </div>
+                  ) : null}
                 </section>
+                </div>
 
-                <section className="card ff-plate">
+                <aside className="objectives-plate ff-plate reg-marks">
+                  {(() => {
+                    const objDone = [practiceOk, checks.has(lesson.id), completed.has(lesson.id)].filter(
+                      Boolean,
+                    ).length;
+                    const objPct = Math.round((objDone / 3) * 100);
+                    return (
+                      <>
+                  <p className="dim-line">
+                    <span>{lang === 'en' ? 'Objectives' : 'Objetivos'}</span>
+                    <strong>
+                      {objDone}/3
+                    </strong>
+                  </p>
+                  <div className="objectives-bar bar" aria-hidden="true">
+                    <i style={{ width: `${objPct}%` }} />
+                  </div>
+                      </>
+                    );
+                  })()}
+                  <ol>
+                    <li className={practiceOk ? 'done' : ''}>
+                      {lang === 'en' ? 'Practice lab passed' : 'Laboratorio aprobado'}
+                    </li>
+                    <li className={checks.has(lesson.id) ? 'done' : ''}>
+                      {lang === 'en' ? 'Knowledge check passed' : 'Comprobación aprobada'}
+                    </li>
+                    <li className={completed.has(lesson.id) ? 'done' : ''}>
+                      {lang === 'en' ? 'Lesson marked complete' : 'Lección marcada completa'}
+                    </li>
+                  </ol>
+
+                <section className="card check-card">
                   <h4>{X.check}</h4>
                   <p>{renderLinkedText(lesson.check.question[lang], `${lesson.id}-check-question`)}</p>
                   <div className="choices">
-                    {lesson.check.choices.map((c, idx) => (
+                    {(displayCheck?.choices || lesson.check.choices).map((c, idx) => (
                       <button
                         key={c.en}
                         type="button"
@@ -1118,18 +1732,29 @@ export default function App() {
                       </button>
                     ))}
                   </div>
-                  {checkMsg && <p className="check-msg">{checkMsg}</p>}
+                  {checkMsg && (
+                    <p className="check-msg" aria-live="polite">
+                      {checkMsg}
+                    </p>
+                  )}
                 </section>
+
+                {completed.has(lesson.id) ? (
+                  <div className="lesson-complete-frame" role="status">
+                    <h4>{lang === 'en' ? 'Mission segment clear' : 'Tramo completado'}</h4>
+                    <p>{X.completed}</p>
+                  </div>
+                ) : null}
 
                 <div className="actions bottom">
                   <button type="button" className="btn primary snap-focus" onClick={goNext}>
                     {X.next} →
                   </button>
                 </div>
-                  </div>
-                </div>
-              </article>
+                </aside>
+              </div>
             </div>
+            </>
           )}
           {footer}
         </main>
@@ -1207,6 +1832,39 @@ export default function App() {
           </div>
         </div>
       )}
+      {nanoOpen ? (
+        <div className="nano-overlay ff-plate" role="dialog" aria-modal="true" aria-label={lang === 'en' ? 'Nano editor' : 'Editor nano'}>
+          <header>
+            <b>{lang === 'en' ? 'GNU nano (simulated)' : 'GNU nano (simulado)'}</b>
+            <button type="button" className="btn" onClick={() => setNanoOpen(false)}>
+              {lang === 'en' ? 'Close' : 'Cerrar'}
+            </button>
+          </header>
+          <textarea
+            className="nano-area"
+            value={nanoDraft}
+            onChange={(e) => setNanoDraft(e.target.value)}
+            spellCheck={false}
+          />
+          <footer className="actions">
+            <button
+              type="button"
+              className="btn primary"
+              onClick={() => {
+                setNanoOpen(false);
+                setOutput(
+                  (lesson?.practice?.output || nanoDraft) +
+                    (lang === 'en' ? '\n\n(file saved in lab)' : '\n\n(archivo guardado en el lab)'),
+                );
+                setPracticeOk(true);
+                setStatus(X.correct);
+              }}
+            >
+              {lang === 'en' ? 'Save (Ctrl+O)' : 'Guardar (Ctrl+O)'}
+            </button>
+          </footer>
+        </div>
+      ) : null}
     </>
   );
 }

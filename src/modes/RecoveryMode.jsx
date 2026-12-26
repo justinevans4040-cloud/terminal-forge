@@ -31,9 +31,29 @@ export default function RecoveryMode({ lang, completed, checks, checkMisses, onO
 
   const empty = missed.length === 0 && unfinished.length === 0;
 
+  const doneCount = completed.size;
+  const totalLessons = LESSONS.length;
+  const checkCount = checks.size;
+
   return (
-    <div className="mode-page">
+    <div className="mode-page mode-page--viewport operator-dashboard">
       <ToolPageHeader title={C.title[lang]} subtitle={C.sub[lang]} />
+      <section className="ff-plate reg-marks operator-dashboard__stats" aria-label={lang === 'en' ? 'Progress summary' : 'Resumen de progreso'}>
+        <p className="dim-line">
+          <span>{lang === 'en' ? 'Lessons complete' : 'Lecciones completas'}</span>
+          <strong>
+            {doneCount}/{totalLessons}
+          </strong>
+        </p>
+        <p className="dim-line">
+          <span>{lang === 'en' ? 'Checks passed' : 'Comprobaciones'}</span>
+          <strong>{checkCount}</strong>
+        </p>
+        <p className="dim-line">
+          <span>{lang === 'en' ? 'Missed checks' : 'Fallos de repaso'}</span>
+          <strong>{missed.length}</strong>
+        </p>
+      </section>
       {empty ? (
         <section className="ff-plate reg-marks mode-panel">
           <p>{C.clear[lang]}</p>

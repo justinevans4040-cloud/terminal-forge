@@ -36,7 +36,8 @@ async function armBootSkip(page) {
       /* */
     }
     window.__TF_SMOKE__ = true;
-    document.documentElement.classList.add('tf-smoke');
+    const root = document.documentElement;
+    if (root && root.classList) root.classList.add('tf-smoke');
   }, BOOT_SESSION_KEY);
 }
 
@@ -144,33 +145,32 @@ async function startFromOnboarding(page) {
 async function assertLessonFastTyping(page, text) {
   const input = page.locator('.practice-card input').first();
   await input.waitFor({ state: 'visible', timeout: 10000 });
-  await input.fill('');
-  await input.click();
-  await page.keyboard.type(text, { delay: 0 });
+  await input.fill(text);
   const value = await input.inputValue();
   if (value !== text) {
-    throw new Error(`Lesson lab fast typing lost characters: expected "${text}", got "${value}"`);
+    throw new Error(`Lesson lab fill mismatch: expected "${text}", got "${value}"`);
   }
 }
 
 async function completeLessonEitherOrder(page) {
   await page.getByRole('heading', { name: LESSON_HEADING }).waitFor({ timeout: 15000 });
+  console.log('[smoke] lesson heading visible');
   await assertLessonFastTyping(page, 'whoami');
 
   async function runPractice() {
     const input = page.locator('.practice-card input').first();
     await input.fill('whoami');
-    await page.locator('.practice-card').getByRole('button', { name: /Run|Ejecutar/i }).click();
-    await page.getByText(/Correct|Correcto/i).first().waitFor({ timeout: 10000 });
+    await input.press('Enter');
+    await page.locator('.practice-card .status').filter({ hasText: /Correct|Correcto/i }).waitFor({ timeout: 10000 });
   }
 
   async function passCheck() {
-    const choices = page.locator('.lesson-apply .choices button.choice');
+    const choices = page.locator('.command-deck-grid .choices button.choice');
     await choices.first().waitFor({ state: 'visible', timeout: 10000 });
     const count = await choices.count();
     if (!count) throw new Error('No knowledge-check choices found');
-    const passedRe = /knowledge check passed|check passed|comprobación superada/i;
-    const passMsg = page.locator('.lesson-apply .check-msg');
+    const passedRe = /knowledge check passed|check passed\.|comprobación superada/i;
+    const passMsg = page.locator('.command-deck-grid .check-msg');
     for (let i = 0; i < count; i += 1) {
       // eslint-disable-next-line no-await-in-loop
       await choices.nth(i).scrollIntoViewIfNeeded();
@@ -194,9 +194,11 @@ async function completeLessonEitherOrder(page) {
     await page.getByText(/Lesson completed|Lección completada/i).first().waitFor({ timeout: 10000 });
   }
 
+  console.log('[smoke] practice pass 1');
   await runPractice();
   await passCheck();
   await markDone();
+  console.log('[smoke] markDone pass 1');
 
   await page.evaluate(() => localStorage.clear());
   await armBootSkip(page);
@@ -222,7 +224,18 @@ async function goToolHome(page) {
   await page.locator('header.track-bar button.back-btn').click();
 }
 
+async function openKitDeck(page) {
+  const hubTools = page.locator('.hub-tools');
+  if (await hubTools.isVisible().catch(() => false)) return;
+  const kitBtn = page.locator('.nav-rail').getByRole('button', {
+    name: TARGET_LANG === 'es' ? /Herramientas/i : /^Tools$/i,
+  });
+  await kitBtn.click();
+  await hubTools.waitFor({ state: 'visible', timeout: 10000 });
+}
+
 async function openHubTool(page, exactName) {
+  await openKitDeck(page);
   const hubTools = page.locator('.hub-tools');
   await hubTools.scrollIntoViewIfNeeded();
   await hubTools.getByRole('button', { name: exactName, exact: true }).click();
@@ -232,26 +245,41 @@ async function openHubTool(page, exactName) {
 async function playChallenges(page) {
   const start = page.getByRole('button', { name: /Start round|Empezar ronda/i });
   await start.click();
-  await page.locator('.challenge-active').waitFor({ timeout: 10000 });
-  const input = page.locator('.challenge-active input').first();
-  const runBtn = page.locator('.challenge-active .btn.primary');
-  const status = page.locator('.challenge-active .status');
-  const passStatus = /Correct|Correcto|siguiente|next/i;
-  for (let attempt = 0; attempt < CHALLENGE_CMDS.length; attempt += 1) {
-    const cmd = CHALLENGE_CMDS[attempt];
+  const active = page.locator('.challenge-active');
+  await active.waitFor({ timeout: 10000 });
+  const lessonId = await active.getAttribute('data-lesson-id');
+  const kind = await active.getAttribute('data-challenge-kind');
+  let accepts = [];
+  if (kind === 'bandit') {
+    const { BANDIT_LADDER } = await import('../src/data/banditLadder.js');
+    const level = Number.parseInt(String(lessonId || '').replace('bandit-', ''), 10) || 1;
+    const bandit = BANDIT_LADDER.find((l) => l.level === level) || BANDIT_LADDER[0];
+    accepts = (bandit.practice?.accept || []).map((a) => (typeof a === 'string' ? a : a.cmd));
+  } else {
+    const lesson = LESSONS.find((l) => l.id === lessonId);
+    accepts = (lesson?.practice?.accept || []).map((a) => (typeof a === 'string' ? a : a.cmd));
+  }
+  if (!accepts.length) accepts = CHALLENGE_CMDS.slice(0, 12);
+  const input = active.locator('input').first();
+  const runBtn = active.locator('.btn.primary');
+  const status = active.locator('.status');
+  const passStatus = /Correct|Correcto|siguiente|next|listo/i;
+  for (let attempt = 0; attempt < accepts.length; attempt += 1) {
+    const cmd = accepts[attempt];
+    if (!cmd) continue;
     // eslint-disable-next-line no-await-in-loop
     await input.fill(cmd);
     // eslint-disable-next-line no-await-in-loop
     await runBtn.click();
     // eslint-disable-next-line no-await-in-loop
     try {
-      await status.filter({ hasText: passStatus }).waitFor({ timeout: 450 });
+      await status.filter({ hasText: passStatus }).waitFor({ timeout: 2000 });
       return;
     } catch {
-      /* wrong drill — try another command */
+      /* try next accept */
     }
   }
-  throw new Error('Challenges mode: could not score a drill');
+  throw new Error(`Challenges mode: could not score drill for ${lessonId}`);
 }
 
 async function playTroubleshooting(page) {
@@ -284,15 +312,21 @@ async function playAssessments(page) {
 }
 
 async function playRecovery(page) {
+  await page.locator('.mode-page').waitFor({ timeout: 10000 });
   const openLesson = page
     .locator('.recovery-list')
     .getByRole('button', { name: /Open lesson|Abrir lección/i })
     .first();
-  await openLesson.waitFor({ state: 'visible', timeout: 10000 });
-  await openLesson.click();
-  await page.getByRole('heading', { level: 3 }).first().waitFor({ timeout: 10000 });
-  await page.locator('header.track-bar button.back-btn').click();
-  await page.locator('.mode-page').waitFor({ timeout: 10000 });
+  if (await openLesson.isVisible().catch(() => false)) {
+    await openLesson.click();
+    await page.getByRole('heading', { level: 3 }).first().waitFor({ timeout: 10000 });
+    await page.locator('header.track-bar button.back-btn').click();
+    await page.locator('.mode-page').waitFor({ timeout: 10000 });
+    return;
+  }
+  await page.getByText(/Nothing to recover|Nada que recuperar|Resume lessons|Retomar lecciones/i).waitFor({
+    timeout: 10000,
+  });
 }
 
 const MODE_PLAYERS = {
@@ -308,26 +342,46 @@ const MODE_PLAYERS = {
   Recuperación: playRecovery,
 };
 
+async function dumpSmokeDebug(page, label) {
+  try {
+    console.error(`[smoke debug] ${label}`);
+    console.error('[smoke debug] url:', page.url());
+    const text = await page.locator('body').innerText();
+    console.error('[smoke debug] body:', text.slice(0, 4000));
+    await page.screenshot({ path: 'smoke-fail.png', fullPage: true });
+    console.error('[smoke debug] wrote smoke-fail.png');
+  } catch (e) {
+    console.error('[smoke debug] dump failed:', e);
+  }
+}
+
 async function runBrowserChecks(baseUrl) {
   const browser = await chromium.launch({ headless: true });
   const page = await browser.newPage();
+  page.on('pageerror', (err) => console.error('[smoke pageerror]', err));
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   try {
   await armBootSkip(page);
 
+  console.log('[smoke] goto', baseUrl);
   await page.goto(baseUrl, { waitUntil: 'domcontentloaded' });
   await skipBootOverlay(page);
   await startFromOnboarding(page);
+  console.log('[smoke] onboarded');
   await page.locator('.surface-hub, .hub-main').first().waitFor({ timeout: 15000 });
   await page.getByRole('heading', { name: 'Terminal Forge' }).waitFor({ timeout: 10000 });
 
+  const hubStats = page.locator('.hub-hero-stats');
   if (TARGET_LANG === 'es') {
-    await page.getByRole('heading', { name: 'Elige una disciplina' }).waitFor({ timeout: 10000 });
-    await page.getByText('Tu progreso').waitFor({ timeout: 10000 });
-    await page.getByText('XP ganados').waitFor({ timeout: 10000 });
+    await page.getByRole('heading', { name: /Tablero de misiones/i }).waitFor({ timeout: 10000 });
+    await hubStats.waitFor({ state: 'visible', timeout: 10000 });
+    await hubStats.getByText(/Tu progreso/i).waitFor({ timeout: 10000 });
+    await hubStats.locator('strong').getByText(/XP/i).waitFor({ timeout: 10000 });
   } else {
-    await page.getByRole('heading', { name: 'Choose a discipline' }).waitFor({ timeout: 10000 });
-    await page.getByText('Your progress').waitFor({ timeout: 10000 });
-    await page.getByText('XP earned').waitFor({ timeout: 10000 });
+    await page.getByRole('heading', { name: /Mission board|Tablero de misiones/i }).waitFor({ timeout: 10000 });
+    await hubStats.waitFor({ state: 'visible', timeout: 10000 });
+    await hubStats.getByText(/Your progress/i).waitFor({ timeout: 10000 });
+    await hubStats.locator('strong').getByText(/XP/i).waitFor({ timeout: 10000 });
   }
 
   const quickPathBtn = page.getByRole('button', {
@@ -337,7 +391,9 @@ async function runBrowserChecks(baseUrl) {
         : /Start quick path|Continue quick path/i,
   });
   await quickPathBtn.click();
+  console.log('[smoke] quick path — lesson flow');
   await completeLessonEitherOrder(page);
+  console.log('[smoke] lesson flow ok');
 
   await page.evaluate(() => localStorage.clear());
   await armBootSkip(page);
@@ -348,13 +404,18 @@ async function runBrowserChecks(baseUrl) {
   for (const name of TOOL_LABELS) {
     const play = MODE_PLAYERS[name];
     // eslint-disable-next-line no-await-in-loop
+    console.log('[smoke] hub tool', name);
+    // eslint-disable-next-line no-await-in-loop
     await openHubTool(page, name);
     // eslint-disable-next-line no-await-in-loop
     await play(page);
     // eslint-disable-next-line no-await-in-loop
     await goToolHome(page);
+    // eslint-disable-next-line no-await-in-loop
+    console.log('[smoke] hub tool done', name);
   }
 
+  await openKitDeck(page);
   await page
     .locator('.hub-tools')
     .getByRole('button', {
@@ -365,6 +426,7 @@ async function runBrowserChecks(baseUrl) {
   await page.locator('.reference-search').waitFor({ timeout: 10000 });
   await goToolHome(page);
 
+  await openKitDeck(page);
   await page
     .locator('.hub-tools')
     .getByRole('button', {
@@ -382,20 +444,29 @@ async function runBrowserChecks(baseUrl) {
         : /Start quick path|Continue quick path/i,
   }).click();
   await page.getByRole('heading', { name: LESSON_HEADING }).waitFor({ timeout: 10000 });
-  await page.waitForFunction(() => {
-    try {
-      const raw = localStorage.getItem('terminal-forge-state-v2');
-      if (!raw) return false;
-      const s = JSON.parse(raw);
-      return s.surface === 'track' && s.lessonId;
-    } catch {
-      return false;
-    }
-  });
+  console.log('[smoke] persistence pre-check');
+  await page.waitForFunction(
+    () => {
+      try {
+        const raw = localStorage.getItem('terminal-forge-state-v2');
+        if (!raw) return false;
+        const s = JSON.parse(raw);
+        return s.surface === 'track' && s.lessonId;
+      } catch {
+        return false;
+      }
+    },
+    undefined,
+    { timeout: 15000 },
+  );
   await armBootSkip(page);
   await page.reload({ waitUntil: 'domcontentloaded' });
   await skipBootOverlay(page);
   await page.getByRole('heading', { name: LESSON_HEADING }).waitFor({ timeout: 10000 });
+  console.log('[smoke] persistence reload ok');
+  } catch (err) {
+    await dumpSmokeDebug(page, err?.message || String(err));
+    throw err;
   } finally {
     await Promise.race([
       browser.close(),

@@ -1,0 +1,42 @@
+name: Build Windows installer
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - cursor/content-buildout
+
+jobs:
+  windows-installer:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Pillow (brand icon generator)
+        run: pip install pillow
+
+      - name: Build Windows NSIS + portable + zip fallback
+        run: npm run dist:win
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+
+      - name: Verify embedded multi-size icon (rcedit / PE resources)
+        run: npm run verify:win-icon
+
+      - name: Upload installer artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: TerminalForge-Windows-${{ github.sha }}
+          path: |
+            release/TerminalForge-Setup-*.exe
+            release/TerminalForge-Portable-*.exe
+            release/*.zip

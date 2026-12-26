@@ -30,6 +30,21 @@ export const TRACK18 = [
       { part: 'cwd', meaning: { en: 'starting folder discipline', es: 'disciplina de carpeta de inicio' } },
     ],
     example: 'Get-Host',
+    reference: [
+      {
+        name: 'Get-Host',
+        example: 'Get-Host',
+        purpose: {
+          en: 'Assemble a usable Windows Terminal setup: PowerShell + WSL profiles, clear starting directories, and a habit of checking the tab before you type.',
+          es: 'Arma un Windows Terminal usable: perfiles PowerShell + WSL, directorios de inicio claros y el hábito de mirar la pestaña antes de escribir.',
+        },
+        syntax: {
+          en: 'Get-Host [options] [arguments]',
+          es: 'Get-Host [opciones] [argumentos]',
+        },
+        flags: { en: "Pieces: profile, cwd.", es: "Piezas: profile, cwd." },
+      },
+    ],
     expectedOutput: 'Name             : ConsoleHost',
     mistakes: [{ en: 'One messy profile for everything forever.', es: 'Un perfil caótico para todo para siempre.' }],
     practice: {
@@ -41,11 +56,11 @@ export const TRACK18 = [
     check: {
       question: { en: 'A good workspace starts with…', es: 'Un buen workspace empieza con…' },
       choices: [
-        { en: 'Clear profiles and knowing which shell you are in', es: 'Perfiles claros y saber en qué shell estás' },
         { en: 'Deleting PATH', es: 'Borrar PATH' },
+        { en: 'Clear profiles and knowing which shell you are in', es: 'Perfiles claros y saber en qué shell estás' },
         { en: 'Sharing private keys', es: 'Compartir claves privadas' },
       ],
-      answer: 0,
+      answer: 1,
     },
   },
   {
@@ -78,6 +93,21 @@ export const TRACK18 = [
       { part: 'git remote -v', meaning: { en: 'confirm where push goes', es: 'confirmar a dónde va el push' } },
     ],
     example: 'git remote -v',
+    reference: [
+      {
+        name: 'git',
+        example: 'git remote -v',
+        purpose: {
+          en: 'Practice the skeleton of shipping a static site: status clean, commit message clear, remote visible — Pages comes after the Git hygiene is real.',
+          es: 'Practica el esqueleto de publicar un sitio estático: status limpio, mensaje claro, remoto visible — Pages viene después de higiene Git real.',
+        },
+        syntax: {
+          en: 'git [options] [arguments]',
+          es: 'git [opciones] [argumentos]',
+        },
+        flags: { en: "Pieces: git status, git remote -v.", es: "Piezas: git status, git remote -v." },
+      },
+    ],
     expectedOutput: 'origin  https://github.com/you/site.git (fetch)',
     mistakes: [{ en: 'Force-pushing over teammates to “make Pages work.”', es: 'Force-push sobre compañeros para “hacer que Pages funcione.”' }],
     practice: {
@@ -89,11 +119,11 @@ export const TRACK18 = [
     check: {
       question: { en: 'Before enabling Pages you need…', es: 'Antes de activar Pages necesitas…' },
       choices: [
-        { en: 'Solid Git commits and a correct remote', es: 'Commits Git sólidos y un remoto correcto' },
         { en: 'A broken local history on purpose', es: 'Un historial local roto a propósito' },
+        { en: 'Solid Git commits and a correct remote', es: 'Commits Git sólidos y un remoto correcto' },
         { en: 'Private keys in the repo', es: 'Claves privadas en el repo' },
       ],
-      answer: 0,
+      answer: 1,
     },
   },
   {
@@ -126,6 +156,21 @@ export const TRACK18 = [
       { part: 'verify', meaning: { en: 'confirm the copy', es: 'confirmar la copia' } },
     ],
     example: 'ls backup/project',
+    reference: [
+      {
+        name: 'ls',
+        example: 'ls backup/project',
+        purpose: {
+          en: 'A backup is not a feeling — it is a copy you can restore. List destination, copy, then verify the files exist.',
+          es: 'Un respaldo no es un sentimiento — es una copia que puedes restaurar. Lista destino, copia, verifica que existan.',
+        },
+        syntax: {
+          en: 'ls [options] [arguments]',
+          es: 'ls [opciones] [argumentos]',
+        },
+        flags: { en: "Pieces: copy, verify.", es: "Piezas: copy, verify." },
+      },
+    ],
     expectedOutput: 'README.md\nsrc',
     mistakes: [{ en: 'Only backup when something already broke.', es: 'Solo respaldar cuando algo ya se rompió.' }],
     practice: {
@@ -142,11 +187,11 @@ export const TRACK18 = [
     check: {
       question: { en: 'A backup is complete when…', es: 'Un respaldo está completo cuando…' },
       choices: [
-        { en: 'You can restore from a verified copy', es: 'Puedes restaurar desde una copia verificada' },
         { en: 'You intended to copy someday', es: 'Tenías la intención de copiar algún día' },
+        { en: 'You can restore from a verified copy', es: 'Puedes restaurar desde una copia verificada' },
         { en: 'You deleted the original first', es: 'Borraste el original primero' },
       ],
-      answer: 0,
+      answer: 1,
     },
   },
   {
@@ -180,6 +225,21 @@ export const TRACK18 = [
       { part: 'ping / Test-Connection', meaning: { en: 'network pulse', es: 'pulso de red' } },
     ],
     example: 'whoami',
+    reference: [
+      {
+        name: 'whoami',
+        example: 'whoami',
+        purpose: {
+          en: 'Collect a minimal operator report: who you are, disk pressure, and a connectivity check — then save it.',
+          es: 'Reúne un informe mínimo de operador: quién eres, presión de disco y conectividad — luego guárdalo.',
+        },
+        syntax: {
+          en: 'whoami [options] [arguments]',
+          es: 'whoami [opciones] [argumentos]',
+        },
+        flags: { en: "Pieces: whoami, df / Get-PSDrive, ping / Test-Connection.", es: "Piezas: whoami, df / Get-PSDrive, ping / Test-Connection." },
+      },
+    ],
     expectedOutput: 'justi',
     mistakes: [{ en: 'Reports with screenshots of secrets.', es: 'Informes con capturas de secretos.' }],
     practice: {
@@ -191,11 +251,11 @@ export const TRACK18 = [
     check: {
       question: { en: 'A diagnostic report should include…', es: 'Un informe de diagnóstico debería incluir…' },
       choices: [
-        { en: 'Evidence: identity, resources, connectivity', es: 'Evidencia: identidad, recursos, conectividad' },
         { en: 'Only vibes', es: 'Solo vibes' },
+        { en: 'Evidence: identity, resources, connectivity', es: 'Evidencia: identidad, recursos, conectividad' },
         { en: 'Private keys in plaintext', es: 'Claves privadas en texto plano' },
       ],
-      answer: 0,
+      answer: 1,
     },
   },
   {
@@ -219,7 +279,10 @@ export const TRACK18 = [
       es: 'Lab simulado aquí; máquinas reales con los mismos hábitos.',
     },
     platforms: {
-      windows: { en: 'pwd / Get-Location ; Get-ChildItem ; exit when done', es: 'pwd / Get-Location ; Get-ChildItem ; exit al terminar' },
+      windows: {
+        en: 'Get-Location (PowerShell) / pwd (WSL). echo %cd% is cmd-only — not PowerShell.',
+        es: 'Get-Location (PowerShell) / pwd (WSL). echo %cd% es solo cmd — no PowerShell.',
+      },
       linux: { en: 'pwd ; ls ; exit', es: 'pwd ; ls ; exit' },
       termux: { en: 'pwd ; ls ; exit', es: 'pwd ; ls ; exit' },
     },
@@ -229,22 +292,143 @@ export const TRACK18 = [
       { part: 'exit', meaning: { en: 'leave clean', es: 'salir limpio' } },
     ],
     example: 'pwd',
+    reference: [
+      {
+        name: 'pwd',
+        example: 'pwd',
+        purpose: {
+          en: 'Operate like a pro: know where you are, list before you change, prefer safe tools, exit clean. This is the Terminal Forge operator standard.',
+          es: 'Opera como pro: sabe dónde estás, lista antes de cambiar, prefiere herramientas seguras, sal limpio. Este es el estándar de operador de Terminal Forge.',
+        },
+        syntax: {
+          en: 'pwd [options] [arguments]',
+          es: 'pwd [opciones] [argumentos]',
+        },
+        flags: { en: "Pieces: pwd, ls, exit.", es: "Piezas: pwd, ls, exit." },
+      },
+    ],
     expectedOutput: '/home/justi',
-    mistakes: [{ en: 'Calling yourself done after watching videos without practice.', es: 'Decirte listo tras ver videos sin práctica.' }],
+    mistakes: [
+      { en: 'Calling yourself done after watching videos without practice.', es: 'Decirte listo tras ver videos sin práctica.' },
+      {
+        en: 'echo %cd% works in cmd.exe only — use Get-Location or pwd elsewhere.',
+        es: 'echo %cd% funciona solo en cmd.exe — usa Get-Location o pwd en el resto.',
+      },
+    ],
     practice: {
       prompt: { en: 'Prove location awareness with pwd', es: 'Prueba conciencia de ubicación con pwd' },
-      accept: ['pwd', 'Get-Location', 'echo %cd%'],
+      accept: ['pwd', 'Get-Location'],
       output: '/home/justi',
       hint: { en: 'pwd', es: 'pwd' },
     },
     check: {
       question: { en: 'Terminal Forge operator standard…', es: 'Estándar de operador Terminal Forge…' },
       choices: [
-        { en: 'Know where you are, list first, change carefully, exit clean', es: 'Saber dónde estás, listar primero, cambiar con cuidado, salir limpio' },
         { en: 'Paste anything from the internet', es: 'Pegar cualquier cosa de internet' },
+        { en: 'Know where you are, list first, change carefully, exit clean', es: 'Saber dónde estás, listar primero, cambiar con cuidado, salir limpio' },
         { en: 'Disable all safety checks', es: 'Desactivar todas las comprobaciones de seguridad' },
       ],
-      answer: 0,
+      answer: 1,
     },
   },
+  {
+    id: 't18-termux-env',
+  "track": 18,
+  "icon": "06",
+  "minutes": 12,
+  "xp": 70,
+  "title": {
+    "en": "Capstone: Termux dev pocket",
+    "es": "Capstone: bolsillo dev Termux"
+  },
+  "subtitle": {
+    "en": "pkg + storage + git habit",
+    "es": "hábito pkg + storage + git"
+  },
+  "what": {
+    "en": "On Android Termux: update packages, grant storage sensibly, clone a repo, and verify with git status — a phone-sized dev loop.",
+    "es": "En Termux Android: actualiza paquetes, concede storage con sensatez, clona repo y verifica con git status — ciclo dev tamaño bolsillo."
+  },
+  "why": {
+    "en": "Inventory flagship includes mobile operators who ship from anywhere.",
+    "es": "La insignia incluye operadores móviles que publican desde cualquier sitio."
+  },
+  "where": {
+    "en": "Termux from F-Droid / official builds.",
+    "es": "Termux desde F-Droid / builds oficiales."
+  },
+  "platforms": {
+    "windows": {
+      "en": "Analog: WSL dev loop on laptop",
+      "es": "Análogo: ciclo dev WSL en portátil"
+    },
+    "linux": {
+      "en": "Same git loop on desktop",
+      "es": "Mismo ciclo git en escritorio"
+    },
+    "termux": {
+      "en": "pkg update && pkg install git && termux-setup-storage",
+      "es": "pkg update && pkg install git && termux-setup-storage"
+    }
+  },
+  "breakdown": [
+    {
+      "part": "termux-setup-storage",
+      "meaning": {
+        "en": "link shared storage safely",
+        "es": "enlazar almacenamiento compartido con seguridad"
+      }
+    },
+    {
+      "part": "git status",
+      "meaning": {
+        "en": "confirm repo state on phone",
+        "es": "confirmar estado del repo en el teléfono"
+      }
+    }
+  ],
+  "example": "git status",
+  "expectedOutput": "On branch main\nnothing to commit, working tree clean",
+  "mistakes": [
+    {
+      "en": "Cloning huge monorepos on metered data without noticing",
+      "es": "Clonar monorepos enormes con datos medidos sin notar"
+    }
+  ],
+  "practice": {
+    "prompt": {
+      "en": "Verify repo cleanliness with git status",
+      "es": "Verifica limpieza del repo con git status"
+    },
+    "accept": [
+      "git status"
+    ],
+    "output": "On branch main\nnothing to commit, working tree clean",
+    "hint": {
+      "en": "git status",
+      "es": "git status"
+    }
+  },
+  "check": {
+    "question": {
+      "en": "Termux capstone focuses on…",
+      "es": "El capstone Termux se centra en…"
+    },
+    "choices": [
+      {
+        "en": "Overclocking the GPU",
+        "es": "Overclock de la GPU"
+      },
+      {
+        "en": "Safe mobile package + Git workflow",
+        "es": "Flujo seguro de paquetes móvil + Git"
+      },
+      {
+        "en": "Deleting system apps",
+        "es": "Borrar apps del sistema"
+      }
+    ],
+    "answer": 1
+  }
+}
 ];

@@ -10,11 +10,17 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "smoketest": "node scripts/verify-term-links.mjs && node scripts/smoke.mjs",
+    "test": "node --test test/shell.test.js test/git.test.js test/spacedRepetition.test.js test/bash-parity.test.js test/lesson-outcomes.test.js",
+    "test:content": "node scripts/lint-content.mjs && node scripts/lint-reference.mjs",
+    "smoketest": "node scripts/verify-term-links.mjs && node scripts/lint-content.mjs && node scripts/smoke-lab.mjs && node scripts/smoke.mjs",
     "smoketest:es": "node scripts/verify-term-links.mjs && node scripts/smoke.mjs --lang=es",
+    "audit:hostile": "node scripts/hostile-audit.mjs",
+    "audit:visual": "node scripts/capture-visual-audit.mjs",
     "verify:links": "node scripts/verify-term-links.mjs",
     "electron:dev": "concurrently \"vite\" \"wait-on http://127.0.0.1:5174 && electron .\"",
     "dist:appx": "vite build --base ./ && electron-builder --win appx",
+    "dist:win": "python store-submission/_generate_store_assets.py && vite build --base ./ && electron-builder --win nsis portable zip -p never",
+    "verify:win-icon": "node scripts/verify-windows-icon.mjs",
     "assets:store": "python store-submission/_generate_store_assets.py"
   },
   "dependencies": {
@@ -31,6 +37,7 @@
     "wait-on": "^8.0.5"
   },
   "build": {
+    "publish": null,
     "appId": "ForgeFrontSystems.TerminalForge",
     "productName": "Terminal Forge",
     "copyright": "Copyright © 2026 ForgeFront Systems",
@@ -44,11 +51,32 @@
       "package.json",
       "!node_modules/**"
     ],
+    "extraResources": [
+      {
+        "from": "electron/buildResources/icon.ico",
+        "to": "icon.ico"
+      }
+    ],
     "win": {
       "target": [
+        "nsis",
+        "portable",
+        "zip",
         "appx"
       ],
-      "icon": "public/icon.ico"
+      "icon": "electron/buildResources/icon.ico",
+      "signAndEditExecutable": true
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "artifactName": "TerminalForge-Setup-${version}.${ext}",
+      "installerIcon": "electron/buildResources/icon.ico",
+      "uninstallerIcon": "electron/buildResources/icon.ico",
+      "installerHeaderIcon": "electron/buildResources/icon.ico"
+    },
+    "portable": {
+      "artifactName": "TerminalForge-Portable-${version}.${ext}"
     },
     "appx": {
       "identityName": "ForgeFrontSystems.TerminalForge",

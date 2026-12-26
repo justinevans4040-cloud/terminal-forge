@@ -48,6 +48,7 @@ button {
 }
 
 .app.surface-hub,
+.app.surface-kit,
 .app.surface-track,
 .app.surface-tool,
 .app.surface-gym {
@@ -1687,6 +1688,19 @@ pre {
   background: linear-gradient(135deg, var(--green2), var(--green));
   color: var(--on-accent-ink);
   border-color: transparent;
+}
+
+.btn.secondary {
+  background: rgba(26, 30, 34, 0.85);
+  border-color: var(--green-dim);
+  color: #efebe3;
+  font-weight: 700;
+}
+
+.btn.secondary:hover,
+.btn.secondary:focus-visible {
+  border-color: var(--green2);
+  background: var(--surface-active);
 }
 
 .status {

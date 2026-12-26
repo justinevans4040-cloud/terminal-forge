@@ -30,6 +30,21 @@ export const TRACK15 = [
       { part: '.ps1', meaning: { en: 'PowerShell script extension', es: 'extensión de script PowerShell' } },
     ],
     example: 'Get-ExecutionPolicy',
+    reference: [
+      {
+        name: 'Get-ExecutionPolicy',
+        example: 'Get-ExecutionPolicy',
+        purpose: {
+          en: '.ps1 files hold PowerShell automation. Execution policy may block unsigned scripts until you understand the trust model.',
+          es: 'Los .ps1 guardan automatización PowerShell. La execution policy puede bloquear scripts sin firmar hasta que entiendas la confianza.',
+        },
+        syntax: {
+          en: 'Get-ExecutionPolicy [options] [arguments]',
+          es: 'Get-ExecutionPolicy [opciones] [argumentos]',
+        },
+        flags: { en: "Pieces: Get-ExecutionPolicy, .ps1.", es: "Piezas: Get-ExecutionPolicy, .ps1." },
+      },
+    ],
     expectedOutput: 'RemoteSigned',
     mistakes: [{ en: 'Set-ExecutionPolicy Unrestricted globally without understanding risk.', es: 'Set-ExecutionPolicy Unrestricted global sin entender el riesgo.' }],
     practice: {
@@ -41,11 +56,11 @@ export const TRACK15 = [
     check: {
       question: { en: 'Execution policy mainly affects…', es: 'La execution policy afecta sobre todo…' },
       choices: [
-        { en: 'Whether scripts are allowed to run', es: 'Si se permite ejecutar scripts' },
         { en: 'Wallpaper brightness only', es: 'Solo brillo del fondo' },
+        { en: 'Whether scripts are allowed to run', es: 'Si se permite ejecutar scripts' },
         { en: 'GPU fan curves', es: 'Curvas del ventilador GPU' },
       ],
-      answer: 0,
+      answer: 1,
     },
   },
   {
@@ -92,11 +107,11 @@ export const TRACK15 = [
     check: {
       question: { en: 'Parameters help scripts…', es: 'Los parámetros ayudan a que los scripts…' },
       choices: [
-        { en: 'Accept inputs without rewriting code', es: 'Acepten entradas sin reescribir código' },
         { en: 'Change BIOS color', es: 'Cambien el color del BIOS' },
+        { en: 'Accept inputs without rewriting code', es: 'Acepten entradas sin reescribir código' },
         { en: 'Delete Git history automatically always', es: 'Boren historial Git siempre automáticamente' },
       ],
-      answer: 0,
+      answer: 1,
     },
   },
   {
@@ -129,6 +144,21 @@ export const TRACK15 = [
       { part: 'catch', meaning: { en: 'handle failure', es: 'manejar el fallo' } },
     ],
     example: 'try { Get-Item nofile -ErrorAction Stop } catch { "missing" }',
+    reference: [
+      {
+        name: 'try',
+        example: 'try { Get-Item nofile -ErrorAction Stop } catch { "missing" }',
+        purpose: {
+          en: 'try/catch traps failures. -ErrorAction Stop turns many non-terminating errors into catchable ones.',
+          es: 'try/catch atrapa fallos. -ErrorAction Stop vuelve muchos errores no terminantes en atrapables.',
+        },
+        syntax: {
+          en: 'try [options] [arguments]',
+          es: 'try [opciones] [argumentos]',
+        },
+        flags: { en: "Pieces: try, catch.", es: "Piezas: try, catch." },
+      },
+    ],
     expectedOutput: 'missing',
     mistakes: [{ en: 'Empty catch blocks that swallow errors forever.', es: 'catch vacíos que tragan errores para siempre.' }],
     practice: {
@@ -143,11 +173,11 @@ export const TRACK15 = [
     check: {
       question: { en: 'try/catch is for…', es: 'try/catch sirve para…' },
       choices: [
-        { en: 'Handling failures without crashing blindly', es: 'Manejar fallos sin crashear a ciegas' },
         { en: 'Choosing wallpapers', es: 'Elegir fondos' },
+        { en: 'Handling failures without crashing blindly', es: 'Manejar fallos sin crashear a ciegas' },
         { en: 'Renaming the kernel only', es: 'Solo renombrar el kernel' },
       ],
-      answer: 0,
+      answer: 1,
     },
   },
   {
@@ -180,6 +210,21 @@ export const TRACK15 = [
       { part: '-NoTypeInformation', meaning: { en: 'skip #TYPE header noise', es: 'omitir ruido de cabecera #TYPE' } },
     ],
     example: 'Get-Process | Select-Object Name,Id | Export-Csv procs.csv -NoTypeInformation',
+    reference: [
+      {
+        name: 'Get-Process',
+        example: 'Get-Process | Select-Object Name,Id | Export-Csv procs.csv -NoTypeInformation',
+        purpose: {
+          en: 'Inventory scripts often export selected properties to CSV for humans and tickets.',
+          es: 'Los scripts de inventario suelen exportar propiedades seleccionadas a CSV para humanos y tickets.',
+        },
+        syntax: {
+          en: 'Get-Process [options] [arguments]',
+          es: 'Get-Process [opciones] [argumentos]',
+        },
+        flags: { en: "Pieces: Export-Csv, -NoTypeInformation.", es: "Piezas: Export-Csv, -NoTypeInformation." },
+      },
+    ],
     expectedOutput: '(simulated) procs.csv written',
     mistakes: [{ en: 'Exporting Format-Table strings instead of objects.', es: 'Exportar strings de Format-Table en vez de objetos.' }],
     practice: {
@@ -194,11 +239,11 @@ export const TRACK15 = [
     check: {
       question: { en: 'Export-Csv should receive…', es: 'Export-Csv debería recibir…' },
       choices: [
-        { en: 'Objects with properties', es: 'Objetos con propiedades' },
         { en: 'Random wallpapers', es: 'Fondos al azar' },
+        { en: 'Objects with properties', es: 'Objetos con propiedades' },
         { en: 'BIOS dumps only', es: 'Solo dumps de BIOS' },
       ],
-      answer: 0,
+      answer: 1,
     },
   },
   {
@@ -224,13 +269,28 @@ export const TRACK15 = [
     platforms: {
       windows: { en: 'Get-ScheduledTask | Select-Object TaskName,State', es: 'Get-ScheduledTask | Select-Object TaskName,State' },
       linux: { en: 'crontab -l', es: 'crontab -l' },
-      termux: { en: 'termux-job-scheduler / cron depending on setup', es: 'termux-job-scheduler / cron según setup' },
+      termux: { en: 'termux-job-scheduler / cron depending on setup', es: 'termux-job-scheduler / cron según tu configuración' },
     },
     breakdown: [
       { part: 'Get-ScheduledTask', meaning: { en: 'list Windows scheduled tasks', es: 'listar tareas programadas de Windows' } },
       { part: 'cron', meaning: { en: 'Linux time-based scheduler', es: 'programador por tiempo en Linux' } },
     ],
     example: 'Get-ScheduledTask',
+    reference: [
+      {
+        name: 'Get-ScheduledTask',
+        example: 'Get-ScheduledTask',
+        purpose: {
+          en: 'Scheduled tasks run scripts on a clock — backups, inventories, cleanup — without you watching.',
+          es: 'Las tareas programadas corren scripts con reloj — respaldos, inventarios, limpieza — sin que mires.',
+        },
+        syntax: {
+          en: 'Get-ScheduledTask [options] [arguments]',
+          es: 'Get-ScheduledTask [opciones] [argumentos]',
+        },
+        flags: { en: "Pieces: Get-ScheduledTask, cron.", es: "Piezas: Get-ScheduledTask, cron." },
+      },
+    ],
     expectedOutput: '(simulated) TaskName State',
     mistakes: [{ en: 'Scheduling destructive scripts without logs or dry-run flags.', es: 'Programar scripts destructivos sin logs ni banderas dry-run.' }],
     practice: {
@@ -242,11 +302,11 @@ export const TRACK15 = [
     check: {
       question: { en: 'Schedulers exist to…', es: 'Los programadores existen para…' },
       choices: [
-        { en: 'Run work on a timetable without babysitting', es: 'Correr trabajo en horario sin cuidarlo' },
         { en: 'Change only mouse DPI', es: 'Cambiar solo DPI del ratón' },
+        { en: 'Run work on a timetable without babysitting', es: 'Correr trabajo en horario sin cuidarlo' },
         { en: 'Delete SSH forever', es: 'Borrar SSH para siempre' },
       ],
-      answer: 0,
+      answer: 1,
     },
   },
 ];

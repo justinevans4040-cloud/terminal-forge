@@ -1,6 +1,6 @@
 /**
  * Full curriculum catalog — source of truth aligns with
- * store-submission/copy/PRODUCT_DESCRIPTION.md (18 tracks).
+ * store-submission/copy/PRODUCT_DESCRIPTION.md (18+ tier-1 tracks).
  *
  * status:
  *   live      — lessons exist and are playable
@@ -109,7 +109,8 @@ export const TRACKS = [
       { en: 'chmod / chown / sudo', es: 'chmod / chown / sudo' },
       { en: 'Windows ACL / icacls / Get-Acl', es: 'ACL de Windows / icacls / Get-Acl' },
       { en: 'Termux storage permissions', es: 'Permisos de almacenamiento Termux' },
-      { en: 'Repairing accidents safely', es: 'Reparar accidentes con seguridad' },
+      { en: 'Octal chmod and directory x bit', es: 'chmod octal y bit x en directorios' },
+      { en: 'chown, chgrp, umask', es: 'chown, chgrp, umask' },
     ],
     commands: ['chmod', 'chown', 'sudo', 'Get-Acl', 'Set-Acl', 'icacls'],
   },
@@ -324,6 +325,167 @@ export const TRACKS = [
       { en: 'Automated backup system', es: 'Sistema de respaldo automatizado' },
       { en: 'Final operator mission', es: 'Misión final de operador' },
     ],
+  },
+  {
+    id: 19,
+    icon: '19',
+    status: 'live',
+    title: { en: 'Redirection and Pipes', es: 'Redirección y pipes' },
+    desc: {
+      en: 'stdout/stderr redirects, /dev/null, pipe chains, tee, xargs, and conditional && || ;',
+      es: 'Redirección stdout/stderr, /dev/null, cadenas de pipes, tee, xargs y && || ; condicionales.',
+    },
+    modules: [
+      { en: '> and >> to files', es: '> y >> a archivos' },
+      { en: '< stdin from files', es: '< stdin desde archivos' },
+      { en: '2> and 2>&1 stderr', es: '2> y 2>&1 stderr' },
+      { en: '/dev/null discard', es: 'Descartar con /dev/null' },
+      { en: 'Multi-stage pipes', es: 'Pipes de varias etapas' },
+      { en: 'tee dual output', es: 'Salida doble con tee' },
+      { en: '&& || ; and xargs', es: '&& || ; y xargs' },
+    ],
+    commands: ['>', '>>', '<', '2>', '|', 'tee', 'xargs', '&&', '||'],
+  },
+  {
+    id: 20,
+    icon: '20',
+    status: 'live',
+    title: { en: 'Text Processing', es: 'Procesamiento de texto' },
+    desc: {
+      en: 'grep flags and regex, cut, sort/uniq, tr, sed, awk, and log pipelines.',
+      es: 'Flags y regex de grep, cut, sort/uniq, tr, sed, awk y pipelines de logs.',
+    },
+    modules: [
+      { en: 'grep flags', es: 'Flags de grep' },
+      { en: 'grep -E regex', es: 'grep -E regex' },
+      { en: 'cut columns', es: 'Columnas con cut' },
+      { en: 'sort and uniq -c', es: 'sort y uniq -c' },
+      { en: 'tr transforms', es: 'Transformaciones con tr' },
+      { en: 'sed substitutions', es: 'Sustituciones con sed' },
+      { en: 'awk fields', es: 'Campos con awk' },
+      { en: 'Log analysis pipes', es: 'Pipes de análisis de logs' },
+    ],
+    commands: ['grep', 'cut', 'sort', 'uniq', 'tr', 'sed', 'awk', 'wc'],
+  },
+  {
+    id: 21,
+    icon: '21',
+    status: 'live',
+    title: { en: 'Environment and Shell Config', es: 'Entorno y configuración del shell' },
+    desc: {
+      en: 'env, PATH, which, profiles, aliases, PS1, and PowerShell $PROFILE.',
+      es: 'env, PATH, which, perfiles, alias, PS1 y $PROFILE de PowerShell.',
+    },
+    modules: [
+      { en: 'Environment variables', es: 'Variables de entorno' },
+      { en: 'PATH search order', es: 'Orden de búsqueda PATH' },
+      { en: 'which / command -v', es: 'which / command -v' },
+      { en: '.bashrc / .profile', es: '.bashrc / .profile' },
+      { en: 'Aliases', es: 'Alias' },
+      { en: 'PS1 prompt', es: 'Prompt PS1' },
+      { en: 'PowerShell $PROFILE', es: '$PROFILE de PowerShell' },
+    ],
+    commands: ['env', 'export', 'echo $PATH', 'which', 'alias', 'umask'],
+  },
+  {
+    id: 22,
+    icon: '22',
+    status: 'live',
+    title: { en: 'Archives and Compression', es: 'Archivos y compresión' },
+    desc: {
+      en: 'tar, gzip, zip, and Compress-Archive for backups and handoffs.',
+      es: 'tar, gzip, zip y Compress-Archive para respaldos y entregas.',
+    },
+    modules: [
+      { en: 'tar create/extract', es: 'tar crear/extraer' },
+      { en: 'gzip and tar.gz', es: 'gzip y tar.gz' },
+      { en: 'zip / unzip', es: 'zip / unzip' },
+      { en: 'Compress-Archive', es: 'Compress-Archive' },
+    ],
+    commands: ['tar', 'gzip', 'zip', 'Compress-Archive', 'Expand-Archive'],
+  },
+  {
+    id: 23,
+    icon: '23',
+    status: 'live',
+    title: { en: 'Terminal Editors', es: 'Editores en terminal' },
+    desc: {
+      en: 'nano, vim survival, and PowerShell Set-Content for quick file edits.',
+      es: 'nano, supervivencia en vim y Set-Content en PowerShell para edits rápidos.',
+    },
+    modules: [
+      { en: 'nano basics', es: 'Bases de nano' },
+      { en: 'vim modes and :wq', es: 'Modos vim y :wq' },
+      { en: 'Set-Content on Windows', es: 'Set-Content en Windows' },
+    ],
+    commands: ['nano', 'vim', 'Set-Content'],
+  },
+  {
+    id: 24,
+    icon: '24',
+    status: 'live',
+    title: { en: 'Disks and Mounts', es: 'Discos y montajes' },
+    desc: {
+      en: 'df, du, mount points, and block devices — know before the disk is full.',
+      es: 'df, du, puntos de montaje y dispositivos de bloque — antes de que el disco se llene.',
+    },
+    modules: [
+      { en: 'df free space', es: 'Espacio libre con df' },
+      { en: 'du folder usage', es: 'Uso por carpeta con du' },
+      { en: 'mount / umount', es: 'mount / umount' },
+      { en: 'lsblk and volumes', es: 'lsblk y volúmenes' },
+    ],
+    commands: ['df', 'du', 'mount', 'lsblk', 'Get-Volume'],
+  },
+  {
+    id: 25,
+    icon: '25',
+    status: 'live',
+    title: { en: 'Users and Groups', es: 'Usuarios y grupos' },
+    desc: {
+      en: 'Identity, accounts, groups, and sudo — who is allowed to do what.',
+      es: 'Identidad, cuentas, grupos y sudo — quién puede hacer qué.',
+    },
+    modules: [
+      { en: 'whoami / id', es: 'whoami / id' },
+      { en: 'User accounts', es: 'Cuentas de usuario' },
+      { en: 'Groups and membership', es: 'Grupos y membresía' },
+      { en: 'sudo elevation', es: 'Elevación con sudo' },
+    ],
+    commands: ['whoami', 'id', 'groups', 'sudo'],
+  },
+  {
+    id: 26,
+    icon: '26',
+    status: 'live',
+    title: { en: 'WSL Integration', es: 'Integración WSL' },
+    desc: {
+      en: 'List distros, run Linux from Windows, and survive mixed paths.',
+      es: 'Lista distros, corre Linux desde Windows y sobrevive rutas mezcladas.',
+    },
+    modules: [
+      { en: 'wsl -l -v', es: 'wsl -l -v' },
+      { en: 'One-shot wsl commands', es: 'Comandos wsl de un tiro' },
+      { en: '/mnt/c path interop', es: 'Interop de rutas /mnt/c' },
+    ],
+    commands: ['wsl', 'wsl -l -v', 'wsl -e'],
+  },
+  {
+    id: 27,
+    icon: '27',
+    status: 'live',
+    title: { en: 'Multiplexers & shortcuts', es: 'Multiplexores y atajos' },
+    desc: {
+      en: 'tmux, screen, Ctrl+L/C/R/Z, and job control — work fast without losing sessions.',
+      es: 'tmux, screen, Ctrl+L/C/R/Z y control de trabajos — trabaja rápido sin perder sesiones.',
+    },
+    modules: [
+      { en: 'tmux sessions and panes', es: 'Sesiones y paneles tmux' },
+      { en: 'GNU screen basics', es: 'Bases de GNU screen' },
+      { en: 'Clear and interrupt keys', es: 'Teclas limpiar e interrumpir' },
+      { en: 'History search', es: 'Búsqueda en historial' },
+    ],
+    commands: ['tmux', 'screen', 'clear', 'jobs', 'history'],
   },
 ];
 

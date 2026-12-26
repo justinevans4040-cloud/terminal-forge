@@ -208,23 +208,39 @@ async function runCapture() {
     await page.locator('header.track-bar button.back-btn').waitFor({ timeout: 10000 });
     if (label === 'Assessments') {
       const bank = bankQuestionsForTrack(1);
-      const qs = page.locator('.assessment-q');
+      const qs = page.locator('.assessment-panel .assessment-q');
       const n = await qs.count();
       for (let q = 0; q < n; q += 1) {
-        const item = bank[q];
+        const article = qs.nth(q);
+        const qid = (await article.locator('h4').textContent())?.trim() || '';
+        const item = bank.find((b) => (b.certId || b.id) === qid) || bank[q];
         const display = item
-          ? shuffledCheck(item.id, {
+          ? shuffledCheck(item.certId || item.id, {
               question: item.question,
               choices: item.choices,
               answer: item.answer,
               explain: item.explain,
             })
           : { answer: 0 };
+        const choice = article.locator('.choice').nth(display.answer);
         // eslint-disable-next-line no-await-in-loop
-        await qs.nth(q).locator('.choice').nth(display.answer).click({ force: true });
+        await choice.scrollIntoViewIfNeeded();
+        // eslint-disable-next-line no-await-in-loop
+        await choice.evaluate((el) => el.click());
       }
-      await page.getByRole('button', { name: /Submit answers/i }).click();
-      await page.locator('.assessment-results .rubber-stamp').waitFor({ timeout: 15000 });
+      const submit = page.getByRole('button', { name: /Submit answers|Enviar respuestas/i });
+      await submit.waitFor({ state: 'visible', timeout: 10000 });
+      await page.waitForFunction(
+        () => {
+          const btn = [...document.querySelectorAll('button')].find((b) =>
+            /Submit answers|Enviar respuestas/i.test(b.textContent || ''),
+          );
+          return btn && !btn.disabled;
+        },
+        { timeout: 15000 },
+      );
+      await submit.click();
+      await page.locator('.assessment-results .rubber-stamp, .assessment-results h3').first().waitFor({ timeout: 15000 });
       await page.locator('.assessment-panel').screenshot({ path: path.join(OUT, `${i}-tool-assessments-stamp.png`) });
       console.log('saved', path.join(OUT, `${i}-tool-assessments-stamp.png`));
     }

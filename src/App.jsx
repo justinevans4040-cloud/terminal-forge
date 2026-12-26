@@ -709,9 +709,8 @@ export default function App() {
     setCapstoneStep(0);
     lessonLabRef.current = null;
     labSessionStamp.current = '';
-    if (typeof window !== 'undefined' && window.__TF_SMOKE__) {
-      window.__TF_SHELL_LAB_STAMP__ = '';
-    }
+    // Stamp is republished in the capstoneStep useLayoutEffect; do not clear __TF_SHELL_LAB_STAMP__
+    // here — that effect runs after useLayoutEffect on mount and would leave e2e without a stamp.
   }, [lesson?.id]);
 
   function publishShellLabStamp() {

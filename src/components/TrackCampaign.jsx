@@ -51,7 +51,7 @@ export default function TrackCampaign({
     const bossX = last.x + STEP_X * 0.85;
     const bossY = last.y;
     const rows = Math.max(1, Math.ceil(n / ROUTE_COLS));
-    return { bossX, bossY, width: bossX + 220, height: PAD_Y + rows * STEP_Y + 100 };
+    return { bossX, bossY, width: bossX + 220, height: PAD_Y + rows * STEP_Y + 52 };
   }, [regularLessons.length]);
 
   if (!trackLessons.length) {

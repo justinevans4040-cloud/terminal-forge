@@ -15,6 +15,10 @@
   color: var(--muted);
 }
 
+.hub-main--board .hub-greeting {
+  display: none;
+}
+
 .surface-hub .ff-footer {
   display: none;
 }
@@ -31,11 +35,11 @@
   max-width: none;
   width: 100%;
   margin: 0;
-  padding: 0 4px 8px;
-  gap: 10px;
+  padding: 0 4px 4px;
+  gap: 8px;
   grid-template-rows: auto auto auto minmax(0, 1fr);
-  height: calc(100vh - 92px);
-  max-height: 1080px;
+  height: calc(100vh - 96px);
+  max-height: 984px;
   overflow: hidden;
 }
 
@@ -68,10 +72,11 @@
 }
 
 .mission-continue--compact {
-  max-height: 200px;
+  max-height: 188px;
   min-height: 0;
-  padding: 14px 18px 14px 20px;
+  padding: 12px 16px 12px 18px;
   box-sizing: border-box;
+  overflow: hidden;
 }
 
 .mission-continue--hero .toolpath-sparks,
@@ -93,8 +98,8 @@
 }
 
 .mission-continue__title {
-  margin: 4px 0 6px;
-  font-size: clamp(1.35rem, 2vw, 1.75rem);
+  margin: 2px 0 4px;
+  font-size: clamp(1.15rem, 1.8vw, 1.55rem);
   line-height: 1.12;
   color: #efebe3;
 }
@@ -234,16 +239,16 @@
 .mission-tier-strip {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 12px;
+  gap: 8px;
 }
 
 .tier-plate {
   display: grid;
   grid-template-columns: auto 1fr;
   grid-template-rows: auto auto;
-  gap: 2px 12px;
+  gap: 2px 10px;
   align-items: center;
-  padding: 14px 16px;
+  padding: 10px 14px;
   text-align: left;
   color: inherit;
   cursor: pointer;
@@ -286,8 +291,8 @@
 .mission-track-rail {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  grid-auto-rows: 160px;
-  gap: 10px;
+  grid-auto-rows: 142px;
+  gap: 8px;
   min-height: 0;
   overflow: hidden;
   align-content: start;
@@ -297,9 +302,9 @@
   position: relative;
   display: block;
   box-sizing: border-box;
-  height: 156px;
-  max-height: 156px;
-  padding: 12px 48px 10px 12px;
+  height: 142px;
+  max-height: 142px;
+  padding: 10px 44px 8px 12px;
   text-align: left;
   overflow: hidden;
 }

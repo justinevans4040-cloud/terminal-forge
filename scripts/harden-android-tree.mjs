@@ -11,6 +11,9 @@ const manifestPath = path.join(main, 'AndroidManifest.xml');
 const buildGradlePath = path.join(app, 'build.gradle');
 const overlay = path.resolve('android-hardening');
 
+const HARDEN_MARKER = '// terminal-forge-release-hardening';
+const LEGACY_SIGNING = /    signingConfigs \{\s*release \{[\s\S]*?    \}\s*\}\s*\n/;
+
 function die(msg) {
   console.error(`harden-android: ${msg}`);
   process.exit(1);
@@ -24,6 +27,7 @@ fs.copyFileSync(
   path.join(main, 'res', 'xml', 'network_security_config.xml'),
 );
 fs.copyFileSync(path.join(overlay, 'app', 'proguard-rules.pro'), path.join(app, 'proguard-rules.pro'));
+fs.copyFileSync(path.join(overlay, 'app', 'release-hardening.gradle'), path.join(app, 'release-hardening.gradle'));
 
 const mainJavaDir = path.join(main, 'java', 'com', 'forgefront', 'terminalforge');
 fs.mkdirSync(mainJavaDir, { recursive: true });
@@ -62,37 +66,15 @@ fs.writeFileSync(manifestPath, manifest);
 
 let gradle = fs.readFileSync(buildGradlePath, 'utf8');
 
-if (!gradle.includes('terminal-forge-release-hardening')) {
-  const signingInsert = `
-    signingConfigs {
-        release {
-            def releaseKeystorePropsFile = rootProject.file("keystore.properties")
-            def releaseKeystoreProps = new Properties()
-            if (releaseKeystorePropsFile.exists()) {
-                releaseKeystoreProps.load(new FileInputStream(releaseKeystorePropsFile))
-                storeFile file(releaseKeystoreProps['storeFile'])
-                storePassword releaseKeystoreProps['storePassword']
-                keyAlias releaseKeystoreProps['keyAlias']
-                keyPassword releaseKeystoreProps['keyPassword']
-            }
-        }
-    }
-`;
-  gradle = gradle.replace(/(\n\s*)buildTypes\s*\{/, `${signingInsert}$1buildTypes {`);
+// Remove broken legacy regex patch (duplicate signingConfigs / mangled release blocks).
+gradle = gradle.replace(LEGACY_SIGNING, '');
+gradle = gradle.replace(/\n\/\/ terminal-forge-release-hardening\n?/g, '\n');
+gradle = gradle.replace(/\napply from: 'release-hardening\.gradle'\n?/g, '\n');
 
-  gradle = gradle.replace(
-    /release\s*\{[^}]*\}/,
-    `release {
-            minifyEnabled true
-            shrinkResources true
-            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
-            debuggable false
-            signingConfig signingConfigs.release
-        }`,
-  );
-  gradle += '\n// terminal-forge-release-hardening\n';
+if (!gradle.includes(HARDEN_MARKER)) {
+  gradle = `${gradle.trimEnd()}\napply from: 'release-hardening.gradle'\n${HARDEN_MARKER}\n`;
 }
 
 fs.writeFileSync(buildGradlePath, gradle);
 
-console.log('harden-android: applied network config, manifest, MainActivity, release R8 + signing hooks');
+console.log('harden-android: manifest, MainActivity, release-hardening.gradle apply');

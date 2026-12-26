@@ -79,6 +79,9 @@ jobs:
       - name: Apply Android release hardening
         run: node scripts/harden-android-tree.mjs
 
+      - name: Validate Gradle project parses
+        run: node scripts/validate-android-gradle.mjs
+
       - name: Install release keystore (ephemeral)
         env:
           KEYSTORE_B64: ${{ secrets.ANDROID_RELEASE_KEYSTORE_BASE64 }}

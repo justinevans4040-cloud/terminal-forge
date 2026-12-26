@@ -149,13 +149,11 @@ async function captureViews(page, base, lang, viewport, dirs) {
   const vp = `${viewport.width}x${viewport.height}`;
   const name = (n) => `${tag}-${vp}-${n}`;
 
-  await page.goto('about:blank');
-  await page.evaluate(() => {
-    localStorage.clear();
-    sessionStorage.clear();
-  });
-  await page.addInitScript(
+  await page.goto(base, { waitUntil: 'domcontentloaded' });
+  await page.evaluate(
     ({ STATE_KEY, BOOT_KEY, lang: l }) => {
+      localStorage.clear();
+      sessionStorage.clear();
       sessionStorage.setItem(BOOT_KEY, '1');
       window.__TF_SMOKE__ = true;
       document.documentElement?.classList?.add('tf-smoke');
@@ -163,7 +161,7 @@ async function captureViews(page, base, lang, viewport, dirs) {
     },
     { STATE_KEY, BOOT_KEY, lang },
   );
-  await page.goto(base, { waitUntil: 'domcontentloaded' });
+  await page.reload({ waitUntil: 'domcontentloaded' });
   await onboard(page, lang);
 
   await shot(page, dirs, name('01-mission-board'), viewport);

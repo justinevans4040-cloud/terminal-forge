@@ -74,9 +74,20 @@ jobs:
       - name: E2E all lessons (Spanish)
         run: node scripts/e2e-all-lessons.mjs --es-only
 
+      - name: Hostile visual audit (1280/1920 EN+ES)
+        timeout-minutes: 8
+        run: npm run audit:visual
+
       - name: Capture after screenshots
         timeout-minutes: 3
         run: node scripts/capture-after-screens.mjs
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: visual-audit-screenshots
+          path: redesign/terminal-forge/visual-audit/
+          if-no-files-found: ignore
 
       - uses: actions/upload-artifact@v4
         if: always()

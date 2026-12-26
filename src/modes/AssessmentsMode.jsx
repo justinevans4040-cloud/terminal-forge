@@ -72,9 +72,20 @@ export default function AssessmentsMode({ lang, scores, onSaveScore, onOpenLesso
     : [];
 
   return (
-    <div className="mode-page">
+    <div className="mode-page certification-deck">
       <ToolPageHeader title={C.title[lang]} subtitle={C.sub[lang]} />
-      <div className="project-picker">
+      <section className="ff-plate reg-marks certification-hero">
+        <p className="k">
+          <span className="pn">CERT</span> {lang === 'en' ? 'Operator certification' : 'Certificación operador'}
+        </p>
+        <h2>{lang === 'en' ? 'Prove the track, earn the stamp' : 'Demuestra el track, gana el sello'}</h2>
+        <p className="certification-hero__sub">
+          {lang === 'en'
+            ? `Pass at ${CERTIFICATION_PASS_PCT}% on the full exam, or drill one track at a time.`
+            : `Aprueba con ${CERTIFICATION_PASS_PCT}% el examen completo o practica track a track.`}
+        </p>
+      </section>
+      <div className="project-picker certification-picker">
         <button
           type="button"
           className={`btn${certMode ? ' primary' : ''}`}

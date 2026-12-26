@@ -17,7 +17,11 @@
     "smoketest": "node scripts/verify-term-links.mjs && node scripts/lint-content.mjs && node scripts/smoke-lab.mjs && node scripts/smoke.mjs",
     "smoketest:es": "node scripts/verify-term-links.mjs && node scripts/smoke.mjs --lang=es",
     "audit:hostile": "node scripts/hostile-audit.mjs",
+<<<<<<< HEAD
     "audit:android-release": "node scripts/audit-android-release.mjs",
+=======
+    "audit:visual": "node scripts/capture-visual-audit.mjs",
+>>>>>>> origin/cursor/content-buildout
     "verify:links": "node scripts/verify-term-links.mjs",
     "electron:dev": "concurrently \"vite\" \"wait-on http://127.0.0.1:5174 && electron .\"",
     "dist:appx": "vite build --base ./ && electron-builder --win appx",

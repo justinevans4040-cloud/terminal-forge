@@ -377,10 +377,10 @@ async function runBrowserChecks(baseUrl) {
       : /Command Center|Mission board/i;
   await page.getByRole('heading', { name: hubHeading }).waitFor({ timeout: 10000 });
 
-  const hubStats = page.locator('.hub-hero-stats');
+  const hubStats = page.locator('.hub-hero-stats, .command-stat-pills');
   await hubStats.waitFor({ state: 'visible', timeout: 10000 });
-  await hubStats.locator('strong').first().waitFor({ timeout: 10000 });
-  await hubStats.getByText(/XP/i).waitFor({ timeout: 10000 });
+  await hubStats.getByText(/%/).first().waitFor({ timeout: 10000 });
+  await hubStats.getByText(/XP/i).first().waitFor({ timeout: 10000 });
 
   const quickPathBtn = page.getByRole('button', {
     name:

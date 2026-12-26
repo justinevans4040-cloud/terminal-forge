@@ -1,11 +1,12 @@
 import { useMemo } from 'react';
-import { lessonNodeState } from '../utils/missionProgress.js';
+import { lessonNodeState, trackProgress } from '../utils/missionProgress.js';
 import { getLessonLab } from '../data/lessonLabs.js';
 import { campaignRouteLayout } from '../utils/campaignRouteLayout.js';
+import ProgressRing from './ProgressRing.jsx';
 
 function LockGlyph() {
   return (
-    <svg className="route-lock-glyph" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
+    <svg className="route-lock-glyph" width="14" height="14" viewBox="0 0 12 12" aria-hidden="true">
       <path
         fill="currentColor"
         d="M3 5V4a3 3 0 1 1 6 0v1h1v5H2V5h1Zm1 0h4V4a2 2 0 1 0-4 0v1Z"
@@ -35,6 +36,18 @@ export default function TrackCampaign({
     [regularLessons.length, bossLesson],
   );
 
+  const prog = useMemo(() => trackProgress(trackLessons, completed), [trackLessons, completed]);
+
+  const continueLesson = useMemo(
+    () => trackLessons.find((l) => !completed.has(l.id)) || trackLessons[0],
+    [trackLessons, completed],
+  );
+
+  const xpLeft = useMemo(
+    () => trackLessons.filter((l) => !completed.has(l.id)).reduce((s, l) => s + (l.xp || 0), 0),
+    [trackLessons, completed],
+  );
+
   if (!trackLessons.length) {
     return blueprintBlock;
   }
@@ -43,12 +56,34 @@ export default function TrackCampaign({
 
   return (
     <div className="campaign-path campaign-path--route campaign-map--flagship" data-track={trackMeta.id}>
-      <header className="campaign-path__head flagship-surface compact">
-        <p className="k">
-          <span className="pn">{trackMeta.icon}</span> {lang === 'en' ? 'Campaign map' : 'Mapa de campaña'}
-        </p>
-        <h2>{trackMeta.title[lang]}</h2>
-        <p className="campaign-path__desc">{trackMeta.desc[lang]}</p>
+      <header className="campaign-map-hero flagship-surface">
+        <div className="campaign-map-hero__ring">
+          <ProgressRing pct={prog.pct} size={72} stroke={6} />
+          <span className="campaign-map-hero__pct">{prog.pct}%</span>
+        </div>
+        <div className="campaign-map-hero__copy">
+          <p className="k">
+            <span className="pn">{trackMeta.icon}</span> {lang === 'en' ? 'Campaign map' : 'Mapa de campaña'}
+          </p>
+          <h2>{trackMeta.title[lang]}</h2>
+          <div className="campaign-map-hero__stats">
+            <span className="flagship-chip">
+              {prog.done}/{prog.total} {lang === 'en' ? 'cleared' : 'listas'}
+            </span>
+            <span className="flagship-chip">
+              {xpLeft} {lang === 'en' ? 'XP left' : 'XP restante'}
+            </span>
+          </div>
+          {continueLesson ? (
+            <button
+              type="button"
+              className="btn flagship-pill flagship-pill--accent snap-focus campaign-map-hero__continue"
+              onClick={() => onOpenLesson(continueLesson.id)}
+            >
+              {lang === 'en' ? 'Continue' : 'Continuar'}: {continueLesson.title[lang]} →
+            </button>
+          ) : null}
+        </div>
       </header>
 
       <div
@@ -57,19 +92,54 @@ export default function TrackCampaign({
         aria-label={lang === 'en' ? 'Lesson path' : 'Ruta de lecciones'}
         style={{ '--route-h': `${layout.height}px` }}
       >
+        {layout.zones?.map((z, zi) => (
+          <div
+            key={zi}
+            className={`campaign-zone-tint campaign-zone-tint--${z.zone}`}
+            style={{
+              top: `${(z.y / layout.height) * 100}%`,
+              height: `${(z.height / layout.height) * 100}%`,
+            }}
+            aria-hidden="true"
+          />
+        ))}
+
         <svg
           className="campaign-route-svg"
           viewBox={`0 0 ${layout.width} ${layout.height}`}
           preserveAspectRatio="xMidYMid meet"
           aria-hidden="true"
         >
-          <rect width="100%" height="100%" fill="rgba(14, 16, 20, 0.35)" />
           {layout.pathD ? (
             <>
-              <path className="campaign-route-glow" d={layout.pathD} fill="none" stroke="rgba(255, 91, 31, 0.25)" strokeWidth="12" />
-              <path className="campaign-route-line" id="campaign-route-main" d={layout.pathD} fill="none" stroke="rgba(255, 91, 31, 0.85)" strokeWidth="4" strokeLinecap="round" />
-              <circle className="campaign-route-packet" r="5" fill="#ff8a4c">
-                <animateMotion dur="10s" repeatCount="indefinite" path={layout.pathD} />
+              <path
+                className="campaign-route-glow"
+                d={layout.pathD}
+                fill="none"
+                stroke="rgba(255, 91, 31, 0.22)"
+                strokeWidth="14"
+              />
+              <path
+                className="campaign-route-line"
+                id="campaign-route-main"
+                d={layout.pathD}
+                fill="none"
+                stroke="rgba(255, 91, 31, 0.9)"
+                strokeWidth="5"
+                strokeLinecap="round"
+              />
+              {layout.pathEnd ? (
+                <path
+                  className="campaign-route-end-cap"
+                  d={layout.pathEnd}
+                  fill="none"
+                  stroke="rgba(255, 91, 31, 0.35)"
+                  strokeWidth="3"
+                  strokeLinecap="round"
+                />
+              ) : null}
+              <circle className="campaign-route-packet" r="6" fill="#ff8a4c">
+                <animateMotion dur="12s" repeatCount="indefinite" path={layout.pathD} />
               </circle>
             </>
           ) : null}
@@ -103,23 +173,30 @@ export default function TrackCampaign({
                 ) : (
                   <span className="route-marker__num">{idx + 1}</span>
                 )}
-                {state === 'mastered' ? <span className="route-marker__mark">✓</span> : null}
+                {(state === 'mastered' || state === 'done') && state !== 'locked' ? (
+                  <span className="route-marker__mark">✓</span>
+                ) : null}
               </button>
               <span className={`route-node__label-pill state-${state}`}>{l.title[lang]}</span>
             </div>
           );
         })}
 
-        {bossLesson ? (
+        {bossLesson && layout.boss ? (
           <div
-            className="route-boss-wrap"
+            className="route-boss-wrap route-boss-wrap--end"
             style={{
               left: `${(layout.boss.x / layout.width) * 100}%`,
               top: `${(layout.boss.y / layout.height) * 100}%`,
             }}
             role="listitem"
           >
-            <article className={`route-boss-plate route-boss-medallion state-${bossState} campaign-node--boss campaign-node--capstone`}>
+            <article
+              className={`route-boss-plate route-boss-medallion state-${bossState} campaign-node--boss campaign-node--capstone`}
+            >
+              <span className="route-boss-emblem" aria-hidden="true">
+                ★
+              </span>
               <p className="k">{lang === 'en' ? 'Boss capstone' : 'Capstone jefe'}</p>
               <h3>{bossLesson.title[lang]}</h3>
               <p className="route-boss-plate__req">
@@ -128,8 +205,8 @@ export default function TrackCampaign({
                     ? `${bossLab.steps.length} capstone steps`
                     : `${bossLab.steps.length} pasos capstone`
                   : lang === 'en'
-                    ? 'Clear prior nodes'
-                    : 'Completa nodos previos'}
+                    ? 'Clear the path above first'
+                    : 'Completa el camino arriba'}
               </p>
               <button
                 type="button"

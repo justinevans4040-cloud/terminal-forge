@@ -73,6 +73,10 @@ jobs:
         timeout-minutes: 8
         run: npm run audit:visual
 
+      - name: Motion audit video (1280/1920)
+        timeout-minutes: 12
+        run: npm run audit:motion
+
       - name: Capture after screenshots
         timeout-minutes: 3
         run: node scripts/capture-after-screens.mjs
@@ -89,6 +93,13 @@ jobs:
         with:
           name: after-screenshots
           path: redesign/terminal-forge/after/
+          if-no-files-found: ignore
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: motion-audit-videos
+          path: redesign/terminal-forge/motion-audit/
           if-no-files-found: ignore
 
       - uses: actions/upload-artifact@v4

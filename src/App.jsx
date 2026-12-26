@@ -33,6 +33,8 @@ import MissionBoard from './components/MissionBoard.jsx';
 import TrackCampaign from './components/TrackCampaign.jsx';
 import FlagshipChrome from './components/FlagshipChrome.jsx';
 import XpBurst from './components/XpBurst.jsx';
+import DefsPillControl from './components/DefsPillControl.jsx';
+import LessonBriefingPanel from './components/LessonBriefingPanel.jsx';
 
 const MODE_LABEL_KEY = {
   lessons: 'modeLessons',
@@ -1148,22 +1150,19 @@ export default function App() {
       <button type="button" className="lang compact" onClick={() => setLang((l) => (l === 'en' ? 'es' : 'en'))}>
         {lang === 'en' ? 'Español' : 'English'}
       </button>
-      <label className="defs-label compact">
-        <span className="sr-only">{X.defsLabel}</span>
-        <select
-          className="defs"
-          value={definitionMode}
-          onChange={(e) => {
-            setDefinitionMode(e.target.value);
-            setOpenTermKey(null);
-          }}
-          aria-label={X.defsLabel}
-        >
-          <option value="full">{X.defsFull}</option>
-          <option value="light">{X.defsLight}</option>
-          <option value="off">{X.defsOff}</option>
-        </select>
-      </label>
+      <DefsPillControl
+        ariaLabel={X.defsLabel}
+        value={definitionMode}
+        onChange={(v) => {
+          setDefinitionMode(v);
+          setOpenTermKey(null);
+        }}
+        options={[
+          { value: 'full', label: X.defsFull },
+          { value: 'light', label: X.defsLight },
+          { value: 'off', label: X.defsOff },
+        ]}
+      />
     </div>
   );
 
@@ -1211,11 +1210,9 @@ export default function App() {
             reviewDue={reviewDue}
             onStartReview={startReviewSession}
             hubProgressPct={pct}
-            hubXpLine={`${xpEarned}/${xpTotal} ${X.hubXp.toLowerCase()}`}
-            hubProgressLine={{
-              label: X.hubProgress,
-              value: `${completed.size}/${total} · ${pct}% · ${xpEarned}/${xpTotal} ${X.hubXp}`,
-            }}
+            hubProgressLine={{ label: X.hubProgress }}
+            reviewIds={reviewIds}
+            totalLessons={total}
             banditLevel={banditLevel}
             openTool={openTool}
             xpEarned={xpEarned}
@@ -1223,7 +1220,7 @@ export default function App() {
             srCards={srCards}
             secondaryCta={
               !quickDone && nextQuickLesson ? (
-                <button type="button" className="btn secondary snap-focus" onClick={jumpToQuickStep}>
+                <button type="button" className="btn flagship-pill snap-focus" onClick={jumpToQuickStep}>
                   {nextQuickIndex === 0 ? X.quickStart : X.quickContinue} — {nextQuickLesson.title[lang]}
                 </button>
               ) : (
@@ -1500,11 +1497,9 @@ export default function App() {
                   <h3>{lesson.title[lang]}</h3>
                   <p className="subtitle">{lesson.subtitle[lang]}</p>
                 </div>
-                <div className="meta-pills dim-line">
+                <div className="meta-pills flagship-meta dim-line">
                   <span>{lesson.minutes} min</span>
-                  <span>
-                    +{lesson.xp} XP · {xpEarned} {X.hubXp.toLowerCase()}
-                  </span>
+                  <span>+{lesson.xp} XP</span>
                   <span>
                     {li + 1}/{trackLessons.length}
                   </span>
@@ -1512,76 +1507,14 @@ export default function App() {
               </header>
 
               <div className="command-deck-grid">
-                <div className="briefing-plate flagship-surface lesson-learn lesson-briefing-cards">
-                    <details open className="lesson-step card flagship-surface">
-                      <summary>{lang === 'en' ? '1 · Understand' : '1 · Entender'}</summary>
-                      <section>
-                        <h4>{X.what}</h4>
-                        <p>{renderLinkedText(lesson.what[lang], `${lesson.id}-what`)}</p>
-                      </section>
-                      <section>
-                        <h4>{X.why}</h4>
-                        <p>{renderLinkedText(lesson.why[lang], `${lesson.id}-why`)}</p>
-                      </section>
-                      <section>
-                        <h4>{X.where}</h4>
-                        <p>{renderLinkedText(lesson.where[lang], `${lesson.id}-where`)}</p>
-                      </section>
-                      <section>
-                        <h4>{X.platforms}</h4>
-                        <ul className="platform-list">
-                          <li>
-                            <strong>{X.windows}:</strong>{' '}
-                            {renderLinkedText(lesson.platforms.windows[lang], `${lesson.id}-windows`)}
-                          </li>
-                          <li>
-                            <strong>{X.linux}:</strong> {renderLinkedText(lesson.platforms.linux[lang], `${lesson.id}-linux`)}
-                          </li>
-                          <li>
-                            <strong>{X.termux}:</strong>{' '}
-                            {renderLinkedText(lesson.platforms.termux[lang], `${lesson.id}-termux`)}
-                          </li>
-                        </ul>
-                      </section>
-                    </details>
-
-                    <details className="lesson-step card flagship-surface">
-                      <summary>{lang === 'en' ? '2 · Study examples' : '2 · Estudiar ejemplos'}</summary>
-                      <section>
-                        <h4>{X.breakdown}</h4>
-                        <div className="breakdown">
-                          {lesson.breakdown.map((b) => (
-                            <div key={b.part} className="break-row">
-                              <code>{b.part}</code>
-                              <span>{renderLinkedText(b.meaning[lang], `${lesson.id}-break-${b.part}`)}</span>
-                            </div>
-                          ))}
-                        </div>
-                        <button type="button" className="btn symbols-jump snap-focus" onClick={() => openSymbol(lessonSymbolId)}>
-                          {X.openSymbols}
-                        </button>
-                        <p className="symbols-jump-hint">{X.openSymbolsHint}</p>
-                      </section>
-                      <section className="twin">
-                        <div>
-                          <h4>{X.example}</h4>
-                          <pre className="code">{lesson.example}</pre>
-                        </div>
-                        <div>
-                          <h4>{X.expected}</h4>
-                          <pre className="code">{lesson.expectedOutput}</pre>
-                        </div>
-                      </section>
-                      <section>
-                        <h4>{X.mistakes}</h4>
-                        <ul>
-                          {lesson.mistakes.map((m) => (
-                            <li key={m.en}>{renderLinkedText(m[lang], `${lesson.id}-mistake-${m.en}`)}</li>
-                          ))}
-                        </ul>
-                      </section>
-                    </details>
-                </div>
+                <LessonBriefingPanel
+                  lang={lang}
+                  lesson={lesson}
+                  X={X}
+                  renderLinkedText={renderLinkedText}
+                  lessonSymbolId={lessonSymbolId}
+                  openSymbol={openSymbol}
+                />
 
                 <div className={`terminal-column lesson-apply flagship-lesson-side${practiceOk ? ' is-success' : ''}`}>
                 <XpBurst show={practiceOk} amount={lesson.xp} />
@@ -1724,12 +1657,18 @@ export default function App() {
                 <section className="card check-card">
                   <h4>{X.check}</h4>
                   <p>{renderLinkedText(lesson.check.question[lang], `${lesson.id}-check-question`)}</p>
-                  <div className="choices">
+                  <div className="choices flagship-choices">
                     {(displayCheck?.choices || lesson.check.choices).map((c, idx) => (
                       <button
                         key={c.en}
                         type="button"
-                        className={`choice snap-focus${checkChoice === idx ? ' picked' : ''}`}
+                        className={`choice flagship-choice snap-focus${checkChoice === idx ? ' picked' : ''}${
+                          checkChoice === idx && idx !== displayCheck?.answer ? ' wrong' : ''
+                        }${
+                          idx === displayCheck?.answer && (checks.has(lesson.id) || checkChoice === idx)
+                            ? ' correct'
+                            : ''
+                        }`}
                         onClick={() => submitCheck(idx)}
                       >
                         {renderLinkedText(c[lang], `${lesson.id}-choice-${idx}`, false)}

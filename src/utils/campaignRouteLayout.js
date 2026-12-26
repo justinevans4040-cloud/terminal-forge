@@ -1,20 +1,22 @@
-/** Winding campaign path layout — fills panel height, separates node cells for labels. */
+/** Winding campaign path — full-panel serpentine; boss off the path at the end. */
 
 export function campaignRouteLayout(regularCount, { hasBoss = true } = {}) {
   const n = Math.max(0, regularCount);
   let cols = 3;
-  if (n <= 4) cols = 2;
+  if (n <= 3) cols = 2;
   else if (n <= 6) cols = 3;
   else if (n <= 9) cols = 3;
   else cols = 4;
 
   const rows = Math.max(1, Math.ceil(n / cols));
   const vbW = 1000;
-  const rowStep = n <= 6 ? 130 : n <= 9 ? 118 : 108;
-  const bossBand = hasBoss ? 150 : 48;
-  const vbH = 56 + rows * rowStep + bossBand;
-  const marginX = 72;
-  const marginTop = 56;
+  const marginX = 56;
+  const marginTop = 48;
+  const rowStep = n <= 6 ? 118 : n <= 9 ? 108 : 98;
+  const pathBottom = marginTop + rows * rowStep - rowStep / 2;
+  const bossBand = hasBoss ? 130 : 24;
+  const vbH = pathBottom + rowStep / 2 + bossBand + 40;
+
   const usableW = vbW - marginX * 2;
   const cellW = usableW / cols;
 
@@ -26,24 +28,38 @@ export function campaignRouteLayout(regularCount, { hasBoss = true } = {}) {
     const col = rtl ? cols - 1 - posInRow : posInRow;
     points.push({
       i,
+      zone: row % 3,
       x: marginX + col * cellW + cellW / 2,
       y: marginTop + row * rowStep + rowStep / 2,
     });
   }
 
-  const boss = {
-    x: vbW / 2,
-    y: marginTop + rows * rowStep + bossBand / 2 - 16,
-  };
-
-  const centerLine = [];
-  for (const p of points) centerLine.push(`${p.x},${p.y}`);
-  if (hasBoss && points.length) centerLine.push(`${boss.x},${boss.y}`);
+  const last = points[points.length - 1];
+  const boss = hasBoss
+    ? {
+        x: vbW / 2,
+        y: pathBottom + bossBand * 0.72,
+      }
+    : null;
 
   const pathD =
     points.length > 0
-      ? points.map((p, i) => `${i === 0 ? 'M' : 'L'}${p.x} ${p.y}`).join(' ') + ` L${boss.x} ${boss.y}`
+      ? points.map((p, i) => `${i === 0 ? 'M' : 'L'}${p.x} ${p.y}`).join(' ')
       : '';
+
+  const pathEnd =
+    last && boss
+      ? `M ${last.x} ${last.y} L ${last.x} ${last.y + 28}`
+      : '';
+
+  const zones = [];
+  for (let r = 0; r < rows; r += 1) {
+    zones.push({
+      y: marginTop + r * rowStep - 8,
+      height: rowStep,
+      zone: r % 3,
+    });
+  }
 
   return {
     cols,
@@ -52,7 +68,9 @@ export function campaignRouteLayout(regularCount, { hasBoss = true } = {}) {
     height: vbH,
     points,
     boss,
-    polyline: centerLine.join(' '),
+    zones,
+    polyline: points.map((p) => `${p.x},${p.y}`).join(' '),
     pathD,
+    pathEnd,
   };
 }

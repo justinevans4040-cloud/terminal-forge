@@ -16,6 +16,7 @@
     "smoketest:es": "node scripts/verify-term-links.mjs && node scripts/smoke.mjs --lang=es",
     "audit:hostile": "node scripts/hostile-audit.mjs",
     "audit:visual": "node scripts/capture-visual-audit.mjs",
+    "audit:motion": "node scripts/capture-motion-audit.mjs",
     "verify:links": "node scripts/verify-term-links.mjs",
     "electron:dev": "concurrently \"vite\" \"wait-on http://127.0.0.1:5174 && electron .\"",
     "dist:appx": "vite build --base ./ && electron-builder --win appx",

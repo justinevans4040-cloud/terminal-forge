@@ -18,7 +18,8 @@
     "verify:links": "node scripts/verify-term-links.mjs",
     "electron:dev": "concurrently \"vite\" \"wait-on http://127.0.0.1:5174 && electron .\"",
     "dist:appx": "vite build --base ./ && electron-builder --win appx",
-    "dist:win": "vite build --base ./ && electron-builder --win nsis portable zip -p never",
+    "dist:win": "python store-submission/_generate_store_assets.py && vite build --base ./ && electron-builder --win nsis portable zip -p never",
+    "verify:win-icon": "node scripts/verify-windows-icon.mjs",
     "assets:store": "python store-submission/_generate_store_assets.py"
   },
   "dependencies": {
@@ -49,17 +50,29 @@
       "package.json",
       "!node_modules/**"
     ],
+    "extraResources": [
+      {
+        "from": "electron/buildResources/icon.ico",
+        "to": "icon.ico"
+      }
+    ],
     "win": {
       "target": [
+        "nsis",
+        "portable",
+        "zip",
         "appx"
       ],
-      "icon": "public/icon.ico",
-      "signAndEditExecutable": false
+      "icon": "electron/buildResources/icon.ico",
+      "signAndEditExecutable": true
     },
     "nsis": {
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
-      "artifactName": "TerminalForge-Setup-${version}.${ext}"
+      "artifactName": "TerminalForge-Setup-${version}.${ext}",
+      "installerIcon": "electron/buildResources/icon.ico",
+      "uninstallerIcon": "electron/buildResources/icon.ico",
+      "installerHeaderIcon": "electron/buildResources/icon.ico"
     },
     "portable": {
       "artifactName": "TerminalForge-Portable-${version}.${ext}"

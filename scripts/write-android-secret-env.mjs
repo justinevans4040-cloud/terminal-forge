@@ -17,7 +17,10 @@ if (!plain && process.env.REQUIRE_PRODUCTION_SECRET === '1') {
   process.exit(1);
 }
 
-const lines = ['VITE_ANDROID_LOCKED=true'];
+const lines = [
+  'VITE_ANDROID_LOCKED=true',
+  'VITE_TF_ANDROID_BUILD_TAG=__TF_ANDROID_LOCKED_RELEASE__',
+];
 
 if (plain) {
   const salt = crypto.randomBytes(24);

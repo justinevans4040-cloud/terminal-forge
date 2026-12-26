@@ -10,9 +10,8 @@ import { clearActivation, getStableDeviceId, loadActivation, saveActivation } fr
 import { productSecretFromEnv } from './buildSecret.js';
 
 const LOCKED = import.meta.env.VITE_ANDROID_LOCKED === 'true';
-if (LOCKED) {
-  void '__TF_ANDROID_LOCKED_RELEASE__';
-}
+/** Present in Payhip-locked Android bundles for release APK audit. */
+const ANDROID_BUILD_TAG = import.meta.env.VITE_TF_ANDROID_BUILD_TAG || '';
 const PRODUCT_SECRET = productSecretFromEnv();
 
 export function isAndroidLicenseLockEnabled() {
@@ -129,7 +128,7 @@ function AndroidLicenseGate({ children }) {
   const err = errorKey ? copy.errors[errorKey] || copy.errors.invalid : '';
 
   return (
-    <div className="license-gate">
+    <div className="license-gate" data-tf-build={ANDROID_BUILD_TAG || undefined}>
       <div className="license-gate__card">
         <div className="license-gate__lang">
           <button type="button" className={lang === 'en' ? 'active' : ''} onClick={() => setLang('en')}>

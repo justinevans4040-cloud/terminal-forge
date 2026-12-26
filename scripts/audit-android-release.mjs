@@ -91,6 +91,7 @@ if (apktool.status !== 0) {
 
   if (
     !bundleText.includes('__TF_ANDROID_LOCKED_RELEASE__')
+    && !bundleText.includes('VITE_TF_ANDROID_BUILD_TAG')
     && !bundleText.includes('VITE_ANDROID_LOCKED')
     && !/android.?locked/i.test(bundleText)
   ) {

@@ -7,9 +7,10 @@ import {
   registerPayhipUsage,
 } from './payhipLicense.js';
 import { clearActivation, getStableDeviceId, loadActivation, saveActivation } from './licenseStorage.js';
+import { productSecretFromEnv } from './buildSecret.js';
 
 const LOCKED = import.meta.env.VITE_ANDROID_LOCKED === 'true';
-const PRODUCT_SECRET = import.meta.env.VITE_PAYHIP_PRODUCT_SECRET || '';
+const PRODUCT_SECRET = productSecretFromEnv();
 
 export function isAndroidLicenseLockEnabled() {
   return LOCKED;

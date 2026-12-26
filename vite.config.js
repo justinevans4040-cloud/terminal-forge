@@ -8,6 +8,18 @@ export default defineConfig({
   envDir: androidLock ? 'android-secrets' : process.cwd(),
   envPrefix: ['VITE_'],
   define: androidLock ? { 'import.meta.env.VITE_ANDROID_LOCKED': JSON.stringify('true') } : {},
+  build: androidLock
+    ? {
+        sourcemap: false,
+        minify: 'esbuild',
+        target: 'es2020',
+        rollupOptions: {
+          output: {
+            compact: true,
+          },
+        },
+      }
+    : {},
   base: './',
   server: {
     host: '127.0.0.1',

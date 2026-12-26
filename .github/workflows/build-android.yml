@@ -9,7 +9,7 @@ on:
 jobs:
   android-release:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 55
     steps:
       - uses: actions/checkout@v4
 
@@ -23,6 +23,22 @@ jobs:
           distribution: temurin
           java-version: 17
 
+      - name: Require release signing secrets
+        env:
+          KS: ${{ secrets.ANDROID_RELEASE_KEYSTORE_BASE64 }}
+          KSP: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KA: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KP: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          PAYHIP: ${{ secrets.VITE_PAYHIP_PRODUCT_SECRET }}
+        run: |
+          set -e
+          for name in KS KSP KA KP PAYHIP; do
+            if [ -z "${!name}" ]; then
+              echo "Missing required secret for release build (see android-secrets/README.md)."
+              exit 1
+            fi
+          done
+
       - name: Setup Android SDK (GitHub runner image)
         run: |
           export ANDROID_HOME=/usr/local/lib/android/sdk
@@ -32,26 +48,25 @@ jobs:
           echo "ANDROID_HOME=$ANDROID_HOME" >> "$GITHUB_ENV"
           echo "$ANDROID_HOME/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
           echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+          echo "$ANDROID_HOME/build-tools/34.0.0" >> "$GITHUB_PATH"
 
-      - name: Install dependencies
+      - name: Install Node dependencies
         run: npm install
 
-      - name: Unit tests + hostile audit
+      - name: Unit tests + hostile content audit
         run: npm test && npm run test:content && npm run audit:hostile
 
-      - name: Write android secrets env
-        env:
-          PAYHIP_SECRET: ${{ secrets.VITE_PAYHIP_PRODUCT_SECRET }}
-        run: |
-          mkdir -p android-secrets
-          if [ -z "$PAYHIP_SECRET" ]; then
-            echo "VITE_PAYHIP_PRODUCT_SECRET=ci-placeholder-not-for-store" >> android-secrets/.env
-          else
-            echo "VITE_PAYHIP_PRODUCT_SECRET=$PAYHIP_SECRET" >> android-secrets/.env
-          fi
-          echo "VITE_ANDROID_LOCKED=true" >> android-secrets/.env
+      - name: Install APK audit tools
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq apktool
 
-      - name: Build web bundle (Android lock)
+      - name: Write encoded Payhip env (no plaintext in bundle)
+        env:
+          VITE_PAYHIP_PRODUCT_SECRET: ${{ secrets.VITE_PAYHIP_PRODUCT_SECRET }}
+          TF_ANDROID_LOCK: '1'
+          REQUIRE_PRODUCTION_SECRET: '1'
+        run: node scripts/write-android-secret-env.mjs --locked
+
+      - name: Build web bundle (Android lock, no source maps)
         run: npm run build:android
         env:
           TF_ANDROID_LOCK: '1'
@@ -61,17 +76,48 @@ jobs:
           if [ ! -d android ]; then npx cap add android; fi
           npx cap sync android
 
-      - name: Build signed-capable APK and AAB (debug keystore on CI)
+      - name: Apply Android release hardening
+        run: node scripts/harden-android-tree.mjs
+
+      - name: Install release keystore (ephemeral)
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_RELEASE_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          mkdir -p android/keystore
+          echo "$KEYSTORE_B64" | base64 -d > android/keystore/release.jks
+          cat > android/keystore.properties <<EOF
+storeFile=keystore/release.jks
+storePassword=${KEYSTORE_PASSWORD}
+keyAlias=${KEY_ALIAS}
+keyPassword=${KEY_PASSWORD}
+EOF
+
+      - name: Assemble signed release APK and AAB
         working-directory: android
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug bundleDebug
+          ./gradlew assembleRelease bundleRelease --no-daemon
 
-      - name: Upload Android artifacts
+      - name: Verify APK signature (apksigner)
+        run: |
+          APK=$(ls android/app/build/outputs/apk/release/*-release.apk | head -1)
+          apksigner verify --verbose "$APK"
+          echo "TF_RELEASE_APK=$APK" >> "$GITHUB_ENV"
+
+      - name: Hostile audit on release APK
+        env:
+          AUDIT_PAYHIP_SECRET: ${{ secrets.VITE_PAYHIP_PRODUCT_SECRET }}
+          REQUIRE_PRODUCTION_SECRET: '1'
+        run: node scripts/audit-android-release.mjs "$TF_RELEASE_APK"
+
+      - name: Upload signed release artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: TerminalForge-Android-${{ github.sha }}
+          name: TerminalForge-Android-Release-${{ github.sha }}
           path: |
-            android/app/build/outputs/apk/debug/*.apk
-            android/app/build/outputs/bundle/debug/*.aab
+            android/app/build/outputs/apk/release/*-release.apk
+            android/app/build/outputs/bundle/release/*-release.aab
           if-no-files-found: error

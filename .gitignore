@@ -10,6 +10,7 @@ release-*
 android-secrets/.env
 android-secrets/*.pem
 android/keystore/
+android/keystore.properties
 .vite
 playwright-report
 test-results

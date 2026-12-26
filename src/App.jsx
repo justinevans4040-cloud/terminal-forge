@@ -28,9 +28,10 @@ import ScanlineOverlay from './effects/ScanlineOverlay.jsx';
 import NavRail from './effects/NavRail.jsx';
 import TicketToast from './effects/TicketToast.jsx';
 import RubberStamp from './effects/RubberStamp.jsx';
-import ScrambleText from './effects/ScrambleText.jsx';
 import { bootSeenThisSession } from './effects/motion.js';
 import { isTrackUnlocked, unlockHint } from './utils/trackUnlock.js';
+import MissionBoard from './components/MissionBoard.jsx';
+import TrackCampaign from './components/TrackCampaign.jsx';
 
 const MODE_LABEL_KEY = {
   lessons: 'modeLessons',
@@ -115,7 +116,7 @@ export default function App() {
   const [trackId, setTrackId] = useState(() => bootSaved?.trackId || 1);
   const [lessonId, setLessonId] = useState(() => {
     if (bootSaved?.lessonId && LESSONS.some((l) => l.id === bootSaved.lessonId)) return bootSaved.lessonId;
-    return LESSONS[0].id;
+    return null;
   });
   const [lang, setLang] = useState(() => bootSaved?.lang || 'en');
   const [command, setCommand] = useState('');
@@ -149,8 +150,8 @@ export default function App() {
   const trackLessons = useMemo(() => lessonsForTrack(trackId), [trackId]);
   const trackMeta = TRACKS.find((t) => t.id === trackId) || TRACKS[0];
   const lesson =
-    trackLessons.length > 0
-      ? LESSONS.find((l) => l.id === lessonId) || trackLessons[0]
+    lessonId && trackLessons.length > 0 && trackLessons.some((l) => l.id === lessonId)
+      ? trackLessons.find((l) => l.id === lessonId)
       : null;
   const displayCheck = useMemo(
     () => (lesson ? shuffledCheck(lesson.id, lesson.check) : null),
@@ -601,8 +602,20 @@ export default function App() {
     setTrackId(id);
     setMode('lessons');
     setSurface('track');
-    const first = lessonsForTrack(id)[0];
-    if (first) setLessonId(first.id);
+    setLessonId(null);
+  }
+
+  function openLesson(id) {
+    setLessonId(id);
+    setOpenTermKey(null);
+  }
+
+  function resumeMission({ track, lesson: target }) {
+    setTrackId(track.id);
+    setMode('lessons');
+    setSurface('track');
+    setLessonId(target.id);
+    setOpenTermKey(null);
   }
 
   function startReviewSession() {
@@ -1118,157 +1131,122 @@ export default function App() {
           <section className="hub-hero">
             <HubHeroDither />
             <span className="eyebrow">{X.training}</span>
-            <h2>{X.hubTitle}</h2>
+            <h2>{lang === 'en' ? 'Mission board' : 'Tablero de misiones'}</h2>
             <p>{X.hubSub}</p>
             {greeting && <p className="greeting">{greeting}</p>}
-          </section>
-
-          <section className="hub-status ff-plate reg-marks" aria-label={X.hubProgress}>
-            <div className="hub-status-row dim-line">
+            <p className="dim-line hub-hero-stats" aria-label={X.hubProgress}>
               <span>{X.hubProgress}</span>
               <strong>
-                {completed.size}/{total} · {pct}%
+                {completed.size}/{total} · {pct}% · {xpEarned}/{xpTotal} {X.hubXp}
               </strong>
-            </div>
-            <div className="hub-status-row dim-line" aria-label={X.hubXp}>
-              <span>{X.hubXp}</span>
-              <strong>
-                {xpEarned}/{xpTotal}
-              </strong>
-            </div>
-            <div className="bar" aria-hidden="true">
-              <i style={{ width: `${pct}%` }} />
-            </div>
-            {reviewDue > 0 ? (
-              <div className="hub-review ff-plate reg-marks" aria-live="polite">
-                <p className="dim-line">
-                  {lang === 'en'
-                    ? `Review due: ${reviewDue} lesson check${reviewDue === 1 ? '' : 's'}`
-                    : `Repaso pendiente: ${reviewDue} comprobación${reviewDue === 1 ? '' : 'es'}`}
-                </p>
-                <button
-                  type="button"
-                  className="btn primary snap-focus"
-                  onClick={startReviewSession}
-                >
-                  {lang === 'en' ? 'Start review' : 'Empezar repaso'} →
-                </button>
-              </div>
-            ) : null}
-            <div className="hub-placement-entry dim-line">
-              <button type="button" className="btn linkish snap-focus" onClick={() => setPlacementOpen((v) => !v)}>
-                {lang === 'en' ? 'Placement pretest (12 questions)' : 'Pretest de nivel (12 preguntas)'}
-              </button>
-              {placementDone ? (
-                <span>
-                  {' '}
-                  · {placementDone.pct}%{' '}
-                  {placementDone.pct >= PLACEMENT_PASS_PCT
-                    ? lang === 'en'
-                      ? 'suggested track'
-                      : 'track sugerido'
-                    : lang === 'en'
-                      ? 'fundamentals refresh'
-                      : 'repaso fundamentos'}{' '}
-                  {placementDone.suggestedTrack}
-                </span>
-              ) : null}
-            </div>
-            {placementOpen ? (
-              <section className="hub-placement ff-plate reg-marks" aria-label={lang === 'en' ? 'Placement' : 'Nivelación'}>
-                {PLACEMENT_QUESTIONS.map((q) => {
-                  const display = placementChecks[q.id];
-                  return (
-                    <article key={q.id} className="assessment-q">
-                      <p>{q.question[lang]}</p>
-                      <div className="choices">
-                        {display.choices.map((c, idx) => (
-                          <button
-                            key={c.en}
-                            type="button"
-                            className={`choice${placementAnswers[q.id] === idx ? ' picked' : ''}`}
-                            onClick={() => setPlacementAnswers((prev) => ({ ...prev, [q.id]: idx }))}
-                          >
-                            {c[lang]}
-                          </button>
-                        ))}
-                      </div>
-                    </article>
-                  );
-                })}
-                <button
-                  type="button"
-                  className="btn primary"
-                  disabled={PLACEMENT_QUESTIONS.some((q) => placementAnswers[q.id] === undefined)}
-                  onClick={() => {
-                    let right = 0;
-                    PLACEMENT_QUESTIONS.forEach((q) => {
-                      if (placementAnswers[q.id] === placementChecks[q.id].answer) right += 1;
-                    });
-                    const pct = Math.round((right / PLACEMENT_QUESTIONS.length) * 100);
-                    const suggestedTrack = pct >= PLACEMENT_PASS_PCT ? 4 : 1;
-                    const result = { right, total: PLACEMENT_QUESTIONS.length, pct, suggestedTrack, at: Date.now() };
-                    setPlacementDone(result);
-                    setPlacementOpen(false);
-                    if (pct >= PLACEMENT_PASS_PCT) selectTrack(suggestedTrack);
-                  }}
-                >
-                  {lang === 'en' ? 'Submit placement' : 'Enviar nivelación'}
-                </button>
-              </section>
-            ) : null}
-            <div className="hub-quick">
-              {!quickDone && nextQuickLesson ? (
-                <button type="button" className="btn primary liquid-cta snap-focus" onClick={jumpToQuickStep}>
-                  {nextQuickIndex === 0 ? X.quickStart : X.quickContinue} — {nextQuickLesson.title[lang]}
-                </button>
-              ) : (
-                <p className="quick-path-step">{X.quickDone}</p>
-              )}
-              <button type="button" className="btn gym-hub-cta snap-focus" onClick={enterGym}>
-                {X.gymEnter} →
-              </button>
-              <p className="hub-safe gym-hub-sub">{X.gymEnterSub}</p>
-              <p className="hub-safe">{X.safe}</p>
-            </div>
+            </p>
           </section>
 
-          <section className="hub-disciplines" aria-label={X.paths}>
-            <div className="hub-section-head">
-              <h3>{X.paths}</h3>
-              <span>
-                <ScrambleText text={String(TRACKS.length).padStart(2, '0')} trigger="hover" />
-              </span>
-            </div>
-            <div className="hub-grid">
-              {TRACKS.map((t) => {
-                const tl = lessonsForTrack(t.id);
-                const done = tl.length > 0 && tl.every((l) => completed.has(l.id));
-                const doneCount = tl.filter((l) => completed.has(l.id)).length;
-                const unlocked = isTrackUnlocked(t.id, { assessmentScores, placementResult: placementDone });
-                return (
-                  <button
-                    key={t.id}
-                    type="button"
-                    className={`hub-card ff-plate reg-marks pointer-glow snap-focus${done ? ' done' : ''}${!unlocked ? ' locked' : ''}`}
-                    onClick={() => selectTrack(t.id)}
-                    aria-disabled={!unlocked}
-                  >
-                    <span className="hub-card-num">{t.icon}</span>
-                    <span className="hub-card-body">
-                      <b>{t.title[lang]}</b>
-                      <small>{t.desc[lang]}</small>
-                      <em>
-                        {tl.length > 0 ? `${doneCount}/${tl.length} ${X.lessons}` : X.catalogLocked}
-                        {done ? ' · ✓' : ''}
-                      </em>
-                    </span>
-                    <span className="hub-card-go">{X.hubEnter} →</span>
+          <MissionBoard
+            lang={lang}
+            TRACKS={TRACKS}
+            completed={completed}
+            assessmentScores={assessmentScores}
+            placementDone={placementDone}
+            onContinue={resumeMission}
+            onSelectTrack={selectTrack}
+            reviewDue={reviewDue}
+            onStartReview={startReviewSession}
+            hubProgressPct={pct}
+            hubXpLine={`${xpEarned}/${xpTotal} ${X.hubXp.toLowerCase()}`}
+            placementBlock={
+              <>
+                <div className="hub-placement-entry dim-line">
+                  <button type="button" className="btn linkish snap-focus" onClick={() => setPlacementOpen((v) => !v)}>
+                    {lang === 'en' ? 'Placement pretest (12 questions)' : 'Pretest de nivel (12 preguntas)'}
                   </button>
-                );
-              })}
-            </div>
-          </section>
+                  {placementDone ? (
+                    <span>
+                      {' '}
+                      · {placementDone.pct}%{' '}
+                      {placementDone.pct >= PLACEMENT_PASS_PCT
+                        ? lang === 'en'
+                          ? 'suggested track'
+                          : 'track sugerido'
+                        : lang === 'en'
+                          ? 'fundamentals refresh'
+                          : 'repaso fundamentos'}{' '}
+                      {placementDone.suggestedTrack}
+                    </span>
+                  ) : null}
+                </div>
+                {placementOpen ? (
+                  <section className="hub-placement ff-plate reg-marks" aria-label={lang === 'en' ? 'Placement' : 'Nivelación'}>
+                    {PLACEMENT_QUESTIONS.map((q) => {
+                      const display = placementChecks[q.id];
+                      return (
+                        <article key={q.id} className="assessment-q">
+                          <p>{q.question[lang]}</p>
+                          <div className="choices">
+                            {display.choices.map((c, idx) => (
+                              <button
+                                key={c.en}
+                                type="button"
+                                className={`choice${placementAnswers[q.id] === idx ? ' picked' : ''}`}
+                                onClick={() => setPlacementAnswers((prev) => ({ ...prev, [q.id]: idx }))}
+                              >
+                                {c[lang]}
+                              </button>
+                            ))}
+                          </div>
+                        </article>
+                      );
+                    })}
+                    <button
+                      type="button"
+                      className="btn primary"
+                      disabled={PLACEMENT_QUESTIONS.some((q) => placementAnswers[q.id] === undefined)}
+                      onClick={() => {
+                        let right = 0;
+                        PLACEMENT_QUESTIONS.forEach((q) => {
+                          if (placementAnswers[q.id] === placementChecks[q.id].answer) right += 1;
+                        });
+                        const pctPlacement = Math.round((right / PLACEMENT_QUESTIONS.length) * 100);
+                        const suggestedTrack = pctPlacement >= PLACEMENT_PASS_PCT ? 4 : 1;
+                        setPlacementDone({
+                          right,
+                          total: PLACEMENT_QUESTIONS.length,
+                          pct: pctPlacement,
+                          suggestedTrack,
+                          at: Date.now(),
+                        });
+                        setPlacementOpen(false);
+                        if (pctPlacement >= PLACEMENT_PASS_PCT) selectTrack(suggestedTrack);
+                      }}
+                    >
+                      {lang === 'en' ? 'Submit placement' : 'Enviar nivelación'}
+                    </button>
+                  </section>
+                ) : null}
+              </>
+            }
+            quickBlock={
+              <div className="hub-quick">
+                {!quickDone && nextQuickLesson ? (
+                  <button type="button" className="btn primary liquid-cta snap-focus" onClick={jumpToQuickStep}>
+                    {nextQuickIndex === 0 ? X.quickStart : X.quickContinue} — {nextQuickLesson.title[lang]}
+                  </button>
+                ) : (
+                  <p className="quick-path-step">{X.quickDone}</p>
+                )}
+                <p className="hub-safe">{X.safe}</p>
+              </div>
+            }
+            gymBlock={
+              <div className="hub-quick">
+                <button type="button" className="btn gym-hub-cta snap-focus" onClick={enterGym}>
+                  {X.gymEnter} →
+                </button>
+                <p className="hub-safe gym-hub-sub">{X.gymEnterSub}</p>
+              </div>
+            }
+          />
+
 
           <section className="hub-tools" aria-label={X.hubTools}>
             <div className="hub-section-head">
@@ -1415,7 +1393,6 @@ export default function App() {
         </header>
 
         <main className="track-main">
-          <p className="track-desc">{trackMeta.desc[lang]}</p>
           {reviewSession ? (
             <p className="hub-review dim-line" aria-live="polite">
               {lang === 'en'
@@ -1424,36 +1401,40 @@ export default function App() {
             </p>
           ) : null}
           {!lesson ? (
-            <div className="blueprint-card inline">
-              <h4>{X.blueprintTitle}</h4>
-              <p>{X.blueprintSub}</p>
-              <h5>{X.blueprintModules}</h5>
-              <ol className="blueprint-modules">
-                {(trackMeta.modules || []).map((m) => (
-                  <li key={m.en}>{m[lang]}</li>
-                ))}
-              </ol>
-            </div>
+            <TrackCampaign
+              lang={lang}
+              trackMeta={trackMeta}
+              trackLessons={trackLessons}
+              completed={completed}
+              checks={checks}
+              activeLessonId={lessonId}
+              onOpenLesson={openLesson}
+              X={X}
+              blueprintBlock={
+                <div className="blueprint-card inline ff-plate reg-marks">
+                  <h4>{X.blueprintTitle}</h4>
+                  <p>{X.blueprintSub}</p>
+                  <h5>{X.blueprintModules}</h5>
+                  <ol className="blueprint-modules">
+                    {(trackMeta.modules || []).map((m) => (
+                      <li key={m.en}>{m[lang]}</li>
+                    ))}
+                  </ol>
+                </div>
+              }
+            />
           ) : (
-            <div className="lesson-wrap track-lesson">
-              <div className="tabs" role="tablist" aria-label={X.trackLessons}>
-                {trackLessons.map((x) => (
-                  <button
-                    key={x.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={x.id === lesson.id}
-                    className={`tab${x.id === lesson.id ? ' active' : ''}${completed.has(x.id) ? ' done' : ''}`}
-                    onClick={() => setLessonId(x.id)}
-                  >
-                    {x.title[lang]}
-                  </button>
-                ))}
-              </div>
-              <article className="lesson">
-                <span className="eyebrow">{X.teach}</span>
-                <h3>{lesson.title[lang]}</h3>
-                <p className="subtitle">{lesson.subtitle[lang]}</p>
+            <>
+            <button type="button" className="btn linkish snap-focus campaign-back-btn" onClick={() => setLessonId(null)}>
+              ← {lang === 'en' ? 'Campaign map' : 'Mapa de campaña'}
+            </button>
+            <div className="lesson-deck">
+              <header className="lesson-deck__head">
+                <div>
+                  <span className="eyebrow">{X.teach}</span>
+                  <h3>{lesson.title[lang]}</h3>
+                  <p className="subtitle">{lesson.subtitle[lang]}</p>
+                </div>
                 <div className="meta-pills dim-line">
                   <span>{lesson.minutes} min</span>
                   <span>
@@ -1463,9 +1444,10 @@ export default function App() {
                     {li + 1}/{trackLessons.length}
                   </span>
                 </div>
+              </header>
 
-                <div className="lesson-layout">
-                  <div className="lesson-learn">
+              <div className="command-deck-grid">
+                <div className="briefing-plate ff-plate reg-marks lesson-learn">
                     <details open className="lesson-step card ff-plate">
                       <summary>{lang === 'en' ? '1 · Understand' : '1 · Entender'}</summary>
                       <section>
@@ -1534,9 +1516,9 @@ export default function App() {
                         </ul>
                       </section>
                     </details>
-                  </div>
+                </div>
 
-                  <div className="lesson-apply">
+                <div className="terminal-column lesson-apply">
                 <section className="card practice-card ff-plate reg-marks">
                   <h4>{X.practice}</h4>
                   <p>
@@ -1629,8 +1611,28 @@ export default function App() {
                     </div>
                   ) : null}
                 </section>
+                </div>
 
-                <section className="card ff-plate">
+                <aside className="objectives-plate ff-plate reg-marks">
+                  <p className="dim-line">
+                    <span>{lang === 'en' ? 'Objectives' : 'Objetivos'}</span>
+                    <strong>
+                      {[practiceOk, checks.has(lesson.id), completed.has(lesson.id)].filter(Boolean).length}/3
+                    </strong>
+                  </p>
+                  <ol>
+                    <li className={practiceOk ? 'done' : ''}>
+                      {lang === 'en' ? 'Practice lab passed' : 'Laboratorio aprobado'}
+                    </li>
+                    <li className={checks.has(lesson.id) ? 'done' : ''}>
+                      {lang === 'en' ? 'Knowledge check passed' : 'Comprobación aprobada'}
+                    </li>
+                    <li className={completed.has(lesson.id) ? 'done' : ''}>
+                      {lang === 'en' ? 'Lesson marked complete' : 'Lección marcada completa'}
+                    </li>
+                  </ol>
+
+                <section className="card check-card">
                   <h4>{X.check}</h4>
                   <p>{renderLinkedText(lesson.check.question[lang], `${lesson.id}-check-question`)}</p>
                   <div className="choices">
@@ -1652,15 +1654,22 @@ export default function App() {
                   )}
                 </section>
 
+                {completed.has(lesson.id) ? (
+                  <div className="lesson-complete-frame" role="status">
+                    <h4>{lang === 'en' ? 'Mission segment clear' : 'Tramo completado'}</h4>
+                    <p>{X.completed}</p>
+                  </div>
+                ) : null}
+
                 <div className="actions bottom">
                   <button type="button" className="btn primary snap-focus" onClick={goNext}>
                     {X.next} →
                   </button>
                 </div>
-                  </div>
-                </div>
-              </article>
+                </aside>
+              </div>
             </div>
+            </>
           )}
           {footer}
         </main>

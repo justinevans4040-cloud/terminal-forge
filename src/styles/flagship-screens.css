@@ -30,9 +30,9 @@
 .command-hero {
   position: relative;
   overflow: hidden;
-  padding: var(--space-5);
-  min-height: clamp(160px, 22vh, 280px);
-  max-height: min(320px, 32vh);
+  padding: var(--space-4);
+  min-height: clamp(140px, 18vh, 240px);
+  max-height: min(260px, 28vh);
 }
 
 .command-hero__grid {

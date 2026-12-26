@@ -149,7 +149,9 @@ async function runCapture() {
 
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.getByRole('button', { name: /Start learning/i }).click();
-  await page.getByRole('heading', { name: /Mission board|Tablero de misiones/i }).waitFor({ timeout: 10000 });
+  await page.getByRole('heading', { name: /Command Center|Mission board|Centro de mando|Tablero de misiones/i }).waitFor({
+    timeout: 10000,
+  });
   await shot(page, '02-hub-mission-board.png');
   await page.locator('.nav-rail').screenshot({ path: path.join(OUT, '02c-nav-rail.png') });
   console.log('saved', path.join(OUT, '02c-nav-rail.png'));
@@ -197,7 +199,9 @@ async function runCapture() {
   await shot(page, '04d-ticket-lesson-complete.png');
 
   await page.locator('header.track-bar button.back-btn').click();
-  await page.getByRole('heading', { name: /Mission board|Tablero de misiones/i }).waitFor({ timeout: 10000 });
+  await page.getByRole('heading', { name: /Command Center|Mission board|Centro de mando|Tablero de misiones/i }).waitFor({
+    timeout: 10000,
+  });
 
   await openKitDeck(page);
   const tools = ['Challenges', 'Troubleshooting', 'Projects', 'Assessments', 'Recovery'];

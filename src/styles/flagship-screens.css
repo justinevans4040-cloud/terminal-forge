@@ -25,6 +25,21 @@
 .command-center.mission-board--viewport {
   height: calc(100vh - 52px);
   max-height: 1028px;
+  overflow: hidden;
+  grid-template-rows: auto minmax(0, 1fr);
+}
+
+.command-center__main {
+  min-height: 0;
+  overflow: hidden;
+  display: grid;
+  grid-template-rows: auto auto auto minmax(0, 1fr);
+  gap: var(--space-3);
+}
+
+.command-track-zone {
+  min-height: 0;
+  overflow: hidden;
 }
 
 .command-hero {

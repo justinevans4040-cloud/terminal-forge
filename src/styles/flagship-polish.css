@@ -251,7 +251,7 @@
 
 /* Tier banners */
 .tier-banner {
-  min-height: 108px;
+  min-height: 92px;
   padding: 16px 18px !important;
   grid-template-columns: auto auto 1fr !important;
   grid-template-rows: auto auto !important;
@@ -299,8 +299,8 @@
 
 /* Track / discipline cards */
 .command-track-card {
-  max-height: none !important;
-  min-height: 148px;
+  max-height: 156px !important;
+  min-height: 118px;
   display: grid !important;
   grid-template-columns: auto 1fr;
   grid-template-rows: auto 1fr;
@@ -499,8 +499,12 @@
 }
 
 .command-deck-grid {
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) minmax(260px, 0.85fr) !important;
+  grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.38fr) minmax(0, 0.78fr) !important;
   gap: 16px !important;
+}
+
+.lesson-deck--wide .terminal-column {
+  min-width: 0;
 }
 
 .flagship-lesson-side .terminal {

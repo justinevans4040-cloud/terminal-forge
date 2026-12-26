@@ -155,7 +155,17 @@ async function recordCampaignMap(browser, base, v) {
   const { context, page } = await freshContext(browser, v);
   await page.goto(base, { waitUntil: 'domcontentloaded' });
   await onboard(page);
-  await page.locator('.command-track-card, .track-plate--rail').first().click();
+  await page.evaluate(
+    ({ STATE_KEY }) => {
+      const s = JSON.parse(localStorage.getItem(STATE_KEY) || '{}');
+      s.surface = 'track';
+      s.trackId = 1;
+      s.lessonId = null;
+      localStorage.setItem(STATE_KEY, JSON.stringify(s));
+    },
+    { STATE_KEY },
+  );
+  await page.reload({ waitUntil: 'domcontentloaded' });
   await page.locator('.campaign-route-canvas--flagship, .campaign-route-canvas--path').first().waitFor({
     timeout: 15000,
   });
@@ -239,11 +249,16 @@ async function main() {
   const manifest = [];
   try {
     for (const v of VIEWPORTS) {
-      for (const [, fn] of RECORDERS) {
-        const p = await fn(browser, base, v);
-        manifest.push(p);
-        const baseName = path.basename(p);
-        fs.copyFileSync(p, path.join(CURSOR_ARTIFACTS, baseName));
+      for (const [name, fn] of RECORDERS) {
+        try {
+          const p = await fn(browser, base, v);
+          manifest.push(p);
+          const baseName = path.basename(p);
+          fs.copyFileSync(p, path.join(CURSOR_ARTIFACTS, baseName));
+        } catch (e) {
+          console.error(`motion clip failed ${name} ${vpTag(v)}:`, e.message);
+          throw e;
+        }
       }
     }
     fs.writeFileSync(

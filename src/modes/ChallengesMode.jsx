@@ -160,9 +160,9 @@ export default function ChallengesMode({
   const finished = challengeKind === 'drills' && round && idx >= round.length;
 
   return (
-    <div className="mode-page">
+    <div className="mode-page challenge-deck">
       <ToolPageHeader title={C.title[lang]} subtitle={C.sub[lang]} />
-      <section className="ff-plate reg-marks mode-panel challenge-options">
+      <section className="ff-plate reg-marks mode-panel challenge-options challenge-ladder-plate">
         <label className="dim-line challenge-toggle">
           <input
             type="checkbox"

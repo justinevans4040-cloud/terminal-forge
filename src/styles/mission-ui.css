@@ -385,10 +385,19 @@
 
 .lesson-complete-frame {
   margin-top: 12px;
-  padding: 16px 18px;
+  padding: 20px 18px;
   border: 1px solid var(--green);
-  background: linear-gradient(135deg, rgba(232, 134, 58, 0.12), transparent);
+  background: linear-gradient(135deg, rgba(232, 134, 58, 0.18), rgba(26, 30, 34, 0.9));
   text-align: center;
+  position: relative;
+}
+
+.lesson-complete-frame::before {
+  content: '';
+  position: absolute;
+  inset: 6px;
+  border: 1px dashed rgba(232, 134, 58, 0.35);
+  pointer-events: none;
 }
 
 .lesson-complete-frame h4 {
@@ -419,9 +428,15 @@
 
 .challenge-ladder-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-  gap: 10px;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
   margin-top: 12px;
+}
+
+@media (max-width: 720px) {
+  .challenge-ladder-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
 }
 
 .challenge-ladder-grid .btn {
@@ -455,4 +470,106 @@
 
 .hub-hero h2 {
   font-size: clamp(1.5rem, 3vw, 2rem);
+}
+
+.mission-tool-deck {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 8px 22px 24px;
+  display: grid;
+  gap: 14px;
+}
+
+.hub-section-head--plate {
+  padding: 18px 22px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.hub-progress-plate {
+  padding: 14px 18px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.hub-tool-row:not(.hub-progress-io) {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 10px;
+}
+
+.hub-tool-row:not(.hub-progress-io) .hub-tool.live {
+  min-height: 52px;
+}
+
+.operator-dashboard__stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  padding: 16px 20px;
+}
+
+@media (max-width: 720px) {
+  .operator-dashboard__stats {
+    grid-template-columns: 1fr;
+  }
+}
+
+.certification-hero {
+  padding: 22px 26px;
+}
+
+.certification-hero h2 {
+  margin: 8px 0;
+  font-size: clamp(1.25rem, 2.2vw, 1.6rem);
+}
+
+.certification-hero__sub {
+  margin: 0;
+  color: var(--muted);
+  max-width: 58ch;
+  line-height: 1.55;
+}
+
+.certification-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.reference-deck-hero {
+  padding: 16px 20px;
+  display: grid;
+  gap: 12px;
+}
+
+.reference-card {
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  margin-bottom: 10px;
+  background: rgba(8, 10, 12, 0.35);
+}
+
+.reference-list {
+  margin-top: 8px;
+}
+
+.challenge-ladder-plate .challenge-ladder-grid .btn--sm {
+  min-height: 40px;
+  font-variant-numeric: tabular-nums;
+}
+
+.campaign-node--capstone.campaign-node--boss {
+  background: linear-gradient(145deg, rgba(232, 134, 58, 0.14), rgba(18, 20, 22, 0.95));
+  border-color: var(--green);
+}
+
+.hub-levels {
+  max-width: 1200px;
+  margin: 0 auto 24px;
+  padding: 16px 22px;
 }

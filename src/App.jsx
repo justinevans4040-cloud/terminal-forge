@@ -974,6 +974,11 @@ export default function App() {
     setCompleted((prev) => new Set(prev).add(lesson.id));
     setStatus(X.completed);
     if (!wasDone) {
+      setStamp({
+        show: true,
+        variant: 'mission',
+        text: lang === 'en' ? 'SEGMENT CLEAR' : 'TRAMO OK',
+      });
       pushTicket(
         lang === 'en' ? 'Lesson complete' : 'Lección completada',
         `+${lesson.xp} XP · ${lesson.title[lang]}`,
@@ -1248,12 +1253,12 @@ export default function App() {
           />
 
 
-          <section className="hub-tools" aria-label={X.hubTools}>
-            <div className="hub-section-head">
+          <section className="hub-tools mission-tool-deck" aria-label={X.hubTools}>
+            <header className="hub-section-head ff-plate reg-marks hub-section-head--plate">
               <h3>{X.hubTools}</h3>
               <span>{X.hubToolsSub}</span>
-            </div>
-            <div className="hub-tool-row hub-progress-io">
+            </header>
+            <div className="hub-tool-row hub-progress-io ff-plate reg-marks hub-progress-plate">
               <button type="button" className="btn snap-focus" onClick={exportProgress}>
                 {lang === 'en' ? 'Export progress' : 'Exportar progreso'}
               </button>

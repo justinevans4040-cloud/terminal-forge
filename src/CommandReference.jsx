@@ -94,18 +94,21 @@ export default function CommandReference({ lang, X, onOpenLesson }) {
   return (
     <div className="mode-page reference-page">
       <ToolPageHeader title={X.modeReference} subtitle={X.referenceSub} />
+      <section className="ff-plate reg-marks reference-deck-hero">
+        <p className="dim-line">
+          <span>{lang === 'en' ? 'Indexed commands' : 'Comandos indexados'}</span>
+          <strong>{filtered.length}</strong>
+        </p>
+        <input
+          className="symbol-search reference-search"
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+          aria-label={X.referenceSearch}
+          placeholder={X.referenceSearch}
+        />
+      </section>
       <section className="grid reference-grid">
         <div className="panel reference-panel ff-plate reg-marks">
-          <div className="panel-head dim-line">
-            <span>{filtered.length}</span>
-          </div>
-          <input
-            className="symbol-search reference-search"
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-            aria-label={X.referenceSearch}
-            placeholder={X.referenceSearch}
-          />
           <div className="reference-list">
             {filtered.map((e) => (
               <article key={`${e.track}-${e.name}`} className="reference-card">

@@ -117,6 +117,10 @@ async function focusShot(page, locator, filename) {
   await shot(page, filename);
 }
 
+async function clickToolBack(page) {
+  await page.locator(TOOL_BACK_SEL).first().click();
+}
+
 async function runCapture() {
   fs.mkdirSync(OUT, { recursive: true });
   const port = await getAvailablePort(START_PORT);

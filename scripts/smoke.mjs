@@ -225,8 +225,17 @@ async function completeLessonEitherOrder(page) {
   await markDone();
 }
 
+async function clickToolBack(page) {
+  const back = page
+    .locator(
+      'header.track-bar button.back-btn, header.track-bar .back-btn, button.campaign-stage-back, button.campaign-back-btn',
+    )
+    .first();
+  await back.click();
+}
+
 async function goToolHome(page) {
-  await page.locator('header.track-bar button.back-btn').click();
+  await clickToolBack(page);
 }
 
 async function openKitDeck(page) {
@@ -244,7 +253,10 @@ async function openHubTool(page, exactName) {
   const hubTools = page.locator('.hub-tools');
   await hubTools.scrollIntoViewIfNeeded();
   await hubTools.getByRole('button', { name: exactName, exact: true }).click();
-  await page.locator('header.track-bar button.back-btn').waitFor({ timeout: 10000 });
+  await page
+    .locator('header.track-bar button.back-btn, header.track-bar .back-btn')
+    .first()
+    .waitFor({ timeout: 10000 });
 }
 
 async function playChallenges(page) {
@@ -325,7 +337,7 @@ async function playRecovery(page) {
   if (await openLesson.isVisible().catch(() => false)) {
     await openLesson.click();
     await page.getByRole('heading', { level: 3 }).first().waitFor({ timeout: 10000 });
-    await page.locator('header.track-bar button.back-btn').click();
+    await clickToolBack(page);
     await page.locator('.mode-page').waitFor({ timeout: 10000 });
     return;
   }

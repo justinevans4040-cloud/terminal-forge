@@ -41,16 +41,76 @@
 
 @media (min-width: 1600px) {
   .command-center__title {
-    font-size: clamp(2.25rem, 3.2vw, 4rem) !important;
-  }
-
-  .command-hero--motion {
-    min-height: clamp(280px, 32vh, 380px) !important;
-    max-height: none !important;
+    font-size: clamp(2rem, 2.8vw, 3.25rem) !important;
   }
 
   .command-center__body {
     max-width: 1760px;
+  }
+}
+
+.command-center.mission-board--viewport {
+  max-height: calc(100dvh - 48px);
+}
+
+.command-center__main {
+  gap: 10px;
+}
+
+.command-hero--motion {
+  min-height: clamp(168px, 18vh, 240px) !important;
+  max-height: min(300px, 30vh) !important;
+}
+
+.drill-card--inline {
+  padding: 12px 16px;
+}
+
+.drill-card--inline .drill-card__cmd {
+  margin: 0;
+  max-height: 44px;
+  overflow: hidden;
+  font-size: 12px;
+}
+
+.command-center__head {
+  gap: 6px;
+}
+
+.command-stat-pills {
+  margin-top: 6px;
+}
+
+.tier-banner-grid {
+  gap: 8px;
+}
+
+.tier-banner {
+  padding: 10px 12px !important;
+}
+
+.command-track-rail {
+  grid-auto-rows: 128px;
+  max-height: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  align-content: start;
+}
+
+.command-track-card {
+  max-height: 156px;
+}
+
+.flagship-shell .mission-board--viewport.command-center {
+  height: calc(100dvh - 48px);
+  overflow: hidden !important;
+}
+
+@media (max-width: 900px) {
+  .flagship-shell .mission-board--viewport {
+    height: calc(100dvh - 48px) !important;
+    max-height: calc(100dvh - 48px) !important;
+    overflow: hidden !important;
   }
 }
 
@@ -61,10 +121,8 @@
 /* Hero motion stack */
 .command-hero--motion {
   position: relative;
-  min-height: clamp(240px, 30vh, 360px) !important;
-  max-height: none !important;
   background: linear-gradient(155deg, var(--fill-3) 0%, var(--fill-1) 55%, #0a0b0c 100%) !important;
-  box-shadow: var(--shadow-lift), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  box-shadow: var(--shadow-lift);
 }
 
 .command-hero--motion .hub-hero-dither {

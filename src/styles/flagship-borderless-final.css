@@ -109,12 +109,12 @@
 }
 
 .flagship-shell .tier-banner {
-  min-height: 132px !important;
+  min-height: 88px !important;
 }
 
 .flagship-shell .command-hero--motion .hub-hero-dither canvas {
-  opacity: 1 !important;
-  filter: contrast(1.15) saturate(1.2);
+  opacity: 0.92 !important;
+  filter: contrast(1.2) saturate(1.35);
 }
 
 .flagship-shell .route-node__label-pill {

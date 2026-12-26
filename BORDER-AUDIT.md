@@ -12,3 +12,22 @@ Pre-change grep targets removed or neutralized inside `.flagship-shell` via `fla
 | Lesson / hub legacy | `.card h4` green uppercase, `.choice.picked` border-color | `LessonBriefingPanel`, `flagship-choice` fill states |
 
 No user-facing stroke may remain on pills, cards, tabs, inputs, or answer chips within the flagship shell.
+
+## Raw grep inventory (`src/`, pre-neutralization)
+
+| File | Matches (border/outline/dash/stroke-dash) |
+|------|-------------------------------------------|
+| `src/index.css` | 62 |
+| `src/styles/forged-borderless.css` | 11 |
+| `src/styles/mission-ui.css` | 8 |
+| `src/styles/flagship-polish.css` | 8 |
+| `src/styles/forged-nav-rail.css` | 6 |
+| `src/styles/titan-motion.css` | 5 |
+| `src/styles/flagship-screens.css` | 4 |
+| `src/styles/forged-hud.css` | 4 |
+| `src/styles/flagship-borderless-final.css` | 3 (reset layer) |
+| `src/styles/flagship-shell.css` | 3 |
+| `src/styles/flagship-tokens.css` | 2 |
+| `src/components/ProgressRing.jsx` | 1 (SVG ring fill only; track is fill-less circle stroke, no dashed track) |
+
+Legacy files keep rules for non-flagship surfaces; `.flagship-shell` final CSS + component updates override all interactive UI.

@@ -76,7 +76,7 @@ export default function MissionBoard({
               type="button"
               role="tab"
               aria-selected={tierFilter === tier.id}
-              className={`tier-plate ff-plate reg-marks snap-focus${tierFilter === tier.id ? ' active' : ''}`}
+              className={`tier-plate ff-plate snap-focus${tierFilter === tier.id ? ' active' : ''}`}
               onClick={() => setTierFilter(tier.id)}
             >
               <ProgressRing pct={prog.pct} size={56} stroke={4} className="tier-plate__ring" />
@@ -106,7 +106,7 @@ export default function MissionBoard({
               <button
                 key={t.id}
                 type="button"
-                className={`track-plate track-plate--rail ff-plate reg-marks pointer-glow snap-focus${done ? ' done' : ''}${!unlocked ? ' locked' : ''}${prog.pct === 0 ? ' fresh' : ''}`}
+                className={`track-plate track-plate--rail ff-plate pointer-glow snap-focus${done ? ' done' : ''}${!unlocked ? ' locked' : ''}${prog.pct === 0 ? ' fresh' : ''}`}
                 onClick={() => onSelectTrack(t.id)}
                 aria-disabled={!unlocked}
               >

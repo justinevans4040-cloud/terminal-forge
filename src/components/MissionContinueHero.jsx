@@ -18,7 +18,7 @@ export default function MissionContinueHero({
 }) {
   if (!cont) {
     return (
-      <article className="mission-continue ff-plate reg-marks mission-continue--hero mission-continue--compact">
+      <article className="mission-continue ff-plate mission-continue--hero mission-continue--compact">
         <ToolpathSparks />
         <div className="mission-continue__body">
           <p className="dim-line">
@@ -36,7 +36,7 @@ export default function MissionContinueHero({
   const preview = trackLessons.slice(Math.max(0, startIdx), startIdx + 3);
 
   return (
-    <article className="mission-continue ff-plate reg-marks pointer-glow mission-continue--hero mission-continue--compact">
+    <article className="mission-continue ff-plate pointer-glow mission-continue--hero mission-continue--compact">
       <ToolpathSparks />
       <div className="mission-continue__body">
         <p className="k">

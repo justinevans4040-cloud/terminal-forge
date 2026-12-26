@@ -102,13 +102,13 @@ async function setLang(page, lang) {
 
 async function onboard(page, lang) {
   if (lang === 'es') {
-    const pickEs = page.getByRole('button', { name: /^Español$/i });
-    if (await pickEs.isVisible({ timeout: 2000 }).catch(() => false)) await pickEs.click();
+    await page.locator('button.lang-pick', { hasText: 'Español' }).click();
+  } else {
+    await page.locator('button.lang-pick', { hasText: 'English' }).click();
   }
-  const startRe = lang === 'es' ? /Empezar a aprender|Empezar/i : /Start learning/i;
+  const startRe = lang === 'es' ? /Empezar a aprender/i : /Start learning/i;
   const boardRe = lang === 'es' ? /Tablero de misiones/i : /Mission board/i;
-  const btn = page.getByRole('button', { name: startRe });
-  if (await btn.isVisible({ timeout: 5000 }).catch(() => false)) await btn.click();
+  await page.getByRole('button', { name: startRe }).click();
   await page.getByRole('heading', { name: boardRe }).waitFor({ timeout: 15000 });
 }
 
@@ -149,10 +149,21 @@ async function captureViews(page, base, lang, viewport, dirs) {
   const vp = `${viewport.width}x${viewport.height}`;
   const name = (n) => `${tag}-${vp}-${n}`;
 
+  await page.goto('about:blank');
+  await page.evaluate(() => {
+    localStorage.clear();
+    sessionStorage.clear();
+  });
+  await page.addInitScript(
+    ({ STATE_KEY, BOOT_KEY, lang: l }) => {
+      sessionStorage.setItem(BOOT_KEY, '1');
+      window.__TF_SMOKE__ = true;
+      document.documentElement?.classList?.add('tf-smoke');
+      localStorage.setItem(STATE_KEY, JSON.stringify({ lang: l }));
+    },
+    { STATE_KEY, BOOT_KEY, lang },
+  );
   await page.goto(base, { waitUntil: 'domcontentloaded' });
-  await arm(page);
-  await setLang(page, lang);
-  await page.reload({ waitUntil: 'domcontentloaded' });
   await onboard(page, lang);
 
   await shot(page, dirs, name('01-mission-board'), viewport);

@@ -550,8 +550,9 @@
 
 .choice.flagship-choice.correct,
 .command-deck-grid .choice.correct {
-  background: linear-gradient(135deg, #3d8f5a, #2a6b42) !important;
-  color: #efebe3;
+  background: linear-gradient(135deg, #ff7340, #c94a14) !important;
+  color: #140e0a;
+  box-shadow: var(--glow-accent);
 }
 
 .choice.flagship-choice.wrong,

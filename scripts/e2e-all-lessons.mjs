@@ -200,16 +200,31 @@ async function runLessonPractice(page, lesson, cmd) {
   await expectPracticeSuccess(page);
 }
 
-async function waitCapstoneAdvanced(page, stepBefore, nextStepTag, stepNum) {
+async function waitShellLabStamp(page, lessonId, stepIndex) {
+  await page.waitForFunction(
+    ({ id, step }) => window.__TF_SHELL_LAB_STAMP__ === `${id}:${step}`,
+    { id: lessonId, step: stepIndex },
+    { timeout: 20000 },
+  );
+}
+
+async function waitCapstoneAdvanced(page, stepBefore, nextStepTag, stepNum, lessonId, nextStampStep) {
   const stepDoneRe = new RegExp(`Step ${stepNum} done|Paso ${stepNum} listo`, 'i');
   await page.waitForFunction(
-    ({ prev, tag, doneReSource }) => {
+    ({ prev, tag, doneReSource, id, stampStep }) => {
       const doneRe = new RegExp(doneReSource, 'i');
       const line = document.querySelector('.practice-card .dim-line')?.textContent || '';
       const st = document.querySelector('.practice-card .status')?.textContent || '';
-      return (line !== prev && line.includes(tag)) || doneRe.test(st);
+      const stampOk = window.__TF_SHELL_LAB_STAMP__ === `${id}:${stampStep}`;
+      return stampOk && ((line !== prev && line.includes(tag)) || doneRe.test(st));
     },
-    { prev: stepBefore, tag: nextStepTag, doneReSource: stepDoneRe.source },
+    {
+      prev: stepBefore,
+      tag: nextStepTag,
+      doneReSource: stepDoneRe.source,
+      id: lessonId,
+      stampStep: nextStampStep,
+    },
     { timeout: 22000 },
   );
 }
@@ -219,6 +234,7 @@ async function runCapstone(page, lessonId, commands) {
   for (let i = 0; i < commands.length; i += 1) {
     const cmd = commands[i];
     if (!cmd) continue;
+    await waitShellLabStamp(page, lessonId, i);
     const stepLine = page.locator('.practice-card .dim-line').first();
     const stepBefore = (await stepLine.textContent().catch(() => '')) || '';
     await runPracticeInput(page, cmd);

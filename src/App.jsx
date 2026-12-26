@@ -692,7 +692,18 @@ export default function App() {
     setCheckChoice(null);
     setCheckMsg('');
     setCapstoneStep(0);
+    lessonLabRef.current = null;
+    labSessionStamp.current = '';
+    if (typeof window !== 'undefined' && window.__TF_SMOKE__) {
+      window.__TF_SHELL_LAB_STAMP__ = '';
+    }
   }, [lesson?.id]);
+
+  function publishShellLabStamp() {
+    if (typeof window !== 'undefined' && window.__TF_SMOKE__) {
+      window.__TF_SHELL_LAB_STAMP__ = labSessionStamp.current;
+    }
+  }
 
   useEffect(() => {
     if (!lesson) return;
@@ -709,9 +720,11 @@ export default function App() {
         gitSeed: step?.gitSeed ?? lab.gitSeed,
       });
       labSessionStamp.current = `${lesson.id}:${capstoneStep}`;
+      publishShellLabStamp();
     } else {
       lessonLabRef.current = null;
       labSessionStamp.current = '';
+      publishShellLabStamp();
     }
   }, [lesson?.id, capstoneStep]);
 

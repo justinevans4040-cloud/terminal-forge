@@ -1,29 +1,10 @@
 /* Flagship polish — v2 pass (borderless, motion-visible, full width) */
 
 .command-center__body {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: var(--space-4);
+  display: block;
   width: 100%;
-  max-width: 1680px;
+  max-width: 1760px;
   margin: 0 auto;
-}
-
-@media (min-width: 1500px) {
-  .command-center__body {
-    grid-template-columns: minmax(0, 1fr) minmax(240px, 300px);
-    align-items: stretch;
-    min-height: 0;
-  }
-}
-
-@media (max-width: 1499px) {
-  .command-center__aside {
-    display: none;
-  }
-}
-
-.command-center__body {
   min-height: 0;
 }
 
@@ -284,12 +265,25 @@
 }
 
 /* Unlock chips */
-.unlock-chip-rail {
+.unlock-chip-rail--horizontal {
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
+  flex-wrap: nowrap;
   gap: 10px;
-  max-height: min(70vh, 640px);
-  overflow: auto;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  scrollbar-width: thin;
+}
+
+.command-unlock-strip {
+  padding: 12px 16px;
+}
+
+.unlock-chip--horizontal {
+  flex: 0 0 min(240px, 42vw);
+  padding: 10px 14px;
+  display: grid;
+  gap: 4px;
 }
 
 .unlock-chip {
@@ -331,7 +325,7 @@
 
 /* Tier banners */
 .tier-banner {
-  min-height: 92px;
+  min-height: 132px;
   padding: 16px 18px !important;
   grid-template-columns: auto auto 1fr !important;
   grid-template-rows: auto auto !important;
@@ -495,9 +489,11 @@
 
 .campaign-map--flagship .route-marker,
 .campaign-map--flagship .route-medallion {
-  width: 68px !important;
-  height: 68px !important;
+  width: 72px !important;
+  height: 72px !important;
   font-size: 18px;
+  background: linear-gradient(145deg, #1d2023, #16181a) !important;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.5) !important;
 }
 
 .campaign-map--flagship .route-marker__num {
@@ -511,10 +507,12 @@
 }
 
 .campaign-map--flagship .route-node__label-pill {
-  font-size: 12px !important;
-  color: #b4bbc1 !important;
-  min-width: 120px;
+  font-size: 14px !important;
+  color: #efebe3 !important;
+  min-width: 140px;
   background: var(--fill-2) !important;
+  padding: 6px 12px;
+  border-radius: 999px;
 }
 
 .route-node__label-pill.state-active,

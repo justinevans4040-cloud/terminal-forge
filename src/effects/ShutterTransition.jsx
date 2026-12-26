@@ -40,7 +40,7 @@ export default function ShutterTransition({ viewKey, children, className = '' })
     return (
       <div
         key={slideKey}
-        className={`flagship-view-stage ${className}${reduced ? '' : ' flagship-page-enter'}`.trim()}
+        className={`flagship-view-stage ${className}${reduced ? '' : ' flagship-page-enter flagship-route-enter'}`.trim()}
         data-view={viewKey}
       >
         {children}

@@ -54,6 +54,11 @@ jobs:
       - name: Build
         run: npm run build
 
+      - name: Assert built bundle contains commit stamp
+        run: |
+          SHA7="${GITHUB_SHA:0:7}"
+          rg -l "$SHA7" dist/assets/*.js dist/index.html
+
       - name: Install Playwright Chromium
         run: npx playwright install chromium --with-deps
 

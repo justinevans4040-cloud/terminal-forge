@@ -122,7 +122,7 @@ export default function MissionBoard({
               ) : null}
               {secondaryCta}
               <div className="command-hero__meters">
-                <h2 className="level-hero-ring flagship-surface">
+                <h2 className="level-hero-ring flagship-surface" data-flagship="xp-ring">
                   <ProgressRing pct={opLevel.pct} size={88} stroke={7} className="level-hero-ring__svg" />
                   <span className="level-hero-ring__copy">
                     <span className="level-hero-ring__name">{opLevel.name}</span>
@@ -139,6 +139,7 @@ export default function MissionBoard({
                 </h2>
                 <div
                   className={`streak-flame streak-flame--hero flagship-surface${streakIsZero ? ' is-zero' : ''}`}
+                  data-flagship="streak-pill"
                   aria-label={lang === 'en' ? 'Streak' : 'Racha'}
                 >
                   <span className="streak-flame__icon" aria-hidden="true" />
@@ -180,6 +181,30 @@ export default function MissionBoard({
               {drillPreview.cta} →
             </button>
           </article>
+
+          <section className="unlock-rail unlock-rail--chips flagship-surface command-unlock-strip">
+            <h3 className="flagship-display">{lang === 'en' ? 'Next unlocks' : 'Siguientes'}</h3>
+            <div className="unlock-chip-rail unlock-chip-rail--horizontal" data-flagship="unlock-rail" role="list">
+              {nextUnlocks.length ? (
+                nextUnlocks.map((t) => {
+                  const tl = lessonsForTrack(t.id);
+                  const prog = trackProgress(tl, completed);
+                  return (
+                    <div key={t.id} className="unlock-chip unlock-chip--horizontal flagship-surface" role="listitem">
+                      <span className="unlock-chip__glyph">{t.icon}</span>
+                      <span className="unlock-chip__title">{t.title[lang]}</span>
+                      <span className="unlock-chip__hint">{unlockHint(t.id, lang, { assessmentScores })}</span>
+                      <div className="unlock-chip__meter">
+                        <span style={{ width: `${prog.pct}%` }} />
+                      </div>
+                    </div>
+                  );
+                })
+              ) : (
+                <p className="unlock-chip__all">{lang === 'en' ? 'All tracks unlocked' : 'Tracks desbloqueados'}</p>
+              )}
+            </div>
+          </section>
 
           <div className="tier-banner-grid" role="tablist" aria-label={lang === 'en' ? 'Curriculum tier' : 'Nivel'}>
             {TRACK_TIER_DEFS.map((tier) => {
@@ -238,32 +263,6 @@ export default function MissionBoard({
             </div>
           </div>
         </div>
-
-        <aside className="command-center__aside">
-          <div className="unlock-rail unlock-rail--chips flagship-surface">
-            <h3 className="flagship-display">{lang === 'en' ? 'Next unlocks' : 'Siguientes'}</h3>
-            <div className="unlock-chip-rail" role="list">
-              {nextUnlocks.length ? (
-                nextUnlocks.map((t) => {
-                  const tl = lessonsForTrack(t.id);
-                  const prog = trackProgress(tl, completed);
-                  return (
-                    <div key={t.id} className="unlock-chip flagship-surface" role="listitem">
-                      <span className="unlock-chip__glyph">{t.icon}</span>
-                      <span className="unlock-chip__title">{t.title[lang]}</span>
-                      <span className="unlock-chip__hint">{unlockHint(t.id, lang, { assessmentScores })}</span>
-                      <div className="unlock-chip__meter">
-                        <span style={{ width: `${prog.pct}%` }} />
-                      </div>
-                    </div>
-                  );
-                })
-              ) : (
-                <p className="unlock-chip__all">{lang === 'en' ? 'All tracks unlocked' : 'Tracks desbloqueados'}</p>
-              )}
-            </div>
-          </div>
-        </aside>
       </div>
     </section>
   );

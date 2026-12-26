@@ -8,8 +8,16 @@ import net from 'node:net';
 import path from 'node:path';
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import {
+  assertBuildStamp,
+  assertFlagshipHub,
+  assertFlagshipMap,
+  assertFlagshipLesson,
+  assertNoLegacyHubChrome,
+} from './audit-flagship-dom.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const EXPECTED_SHA = process.env.GITHUB_SHA?.slice(0, 7) || '';
 const ROOT = path.join(__dirname, '..');
 const HOST = '127.0.0.1';
 const START_PORT = 4195;
@@ -109,7 +117,14 @@ async function freshContext(browser, v, { reducedMotion = false } = {}) {
 async function onboard(page) {
   await page.locator('button.lang-pick', { hasText: 'English' }).click();
   await page.getByRole('button', { name: /Start learning/i }).click();
-  await page.getByRole('heading', { name: /Command Center|Mission board/i }).waitFor({ timeout: 20000 });
+  await page.getByRole('heading', { name: /Command Center/i }).waitFor({ timeout: 20000 });
+}
+
+async function verifyHubDom(page) {
+  await assertNoLegacyHubChrome(page);
+  const stamp = await assertBuildStamp(page, { expectedSha: EXPECTED_SHA || undefined });
+  console.log('motion-audit build stamp:', stamp, EXPECTED_SHA ? `(expected ${EXPECTED_SHA})` : '');
+  await assertFlagshipHub(page);
 }
 
 async function recordBoot(browser, base, v) {
@@ -126,6 +141,7 @@ async function recordCommandCenterIdle(browser, base, v) {
   });
   await page.goto(base, { waitUntil: 'domcontentloaded' });
   await onboard(page);
+  await verifyHubDom(page);
   await page.locator('.command-hero--motion, .command-hero').first().waitFor({ timeout: 15000 });
   await page.waitForTimeout(5200);
   return saveVideo(page, context, 'command-center-idle', v);
@@ -135,6 +151,7 @@ async function recordPills(browser, base, v) {
   const { context, page } = await freshContext(browser, v);
   await page.goto(base, { waitUntil: 'domcontentloaded' });
   await onboard(page);
+  await verifyHubDom(page);
   const tier = page.locator('.tier-banner').first();
   await tier.waitFor({ timeout: 10000 });
   await tier.hover();
@@ -169,6 +186,7 @@ async function recordCampaignMap(browser, base, v) {
   await page.locator('.campaign-route-canvas--flagship, .campaign-route-canvas--path').first().waitFor({
     timeout: 15000,
   });
+  await assertFlagshipMap(page);
   await page.waitForTimeout(4500);
   return saveVideo(page, context, 'campaign-map', v);
 }
@@ -179,6 +197,7 @@ async function recordLessonOpen(browser, base, v) {
   await onboard(page);
   await page.getByRole('button', { name: /Start quick path|Continue quick path/i }).click();
   await page.locator('.lesson-deck--wide, .command-deck-grid').first().waitFor({ timeout: 15000 });
+  await assertFlagshipLesson(page);
   await page.waitForTimeout(2800);
   return saveVideo(page, context, 'lesson-open', v);
 }
@@ -215,7 +234,7 @@ async function recordLessonCheck(browser, base, v) {
     // eslint-disable-next-line no-await-in-loop
     await page.waitForTimeout(450);
   }
-  await page.locator('.check-pass-fx, .check-pass-fx__xp').first().waitFor({ timeout: 5000 }).catch(() => {});
+  await page.locator('.check-pass-fx, .check-pass-fx__xp').first().waitFor({ timeout: 8000 });
   await page.waitForTimeout(1400);
   return saveVideo(page, context, 'lesson-check-burst', v);
 }

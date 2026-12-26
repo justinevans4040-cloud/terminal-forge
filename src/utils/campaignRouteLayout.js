@@ -1,5 +1,23 @@
 /** Winding campaign path — full-panel serpentine; boss off the path at the end. */
 
+export function smoothRoutePathD(points) {
+  if (!points?.length) return '';
+  if (points.length === 1) return `M ${points[0].x} ${points[0].y}`;
+  let d = `M ${points[0].x} ${points[0].y}`;
+  for (let i = 0; i < points.length - 1; i += 1) {
+    const p0 = points[Math.max(0, i - 1)];
+    const p1 = points[i];
+    const p2 = points[i + 1];
+    const p3 = points[Math.min(points.length - 1, i + 2)];
+    const cp1x = p1.x + (p2.x - p0.x) / 6;
+    const cp1y = p1.y + (p2.y - p0.y) / 6;
+    const cp2x = p2.x - (p3.x - p1.x) / 6;
+    const cp2y = p2.y - (p3.y - p1.y) / 6;
+    d += ` C ${cp1x} ${cp1y}, ${cp2x} ${cp2y}, ${p2.x} ${p2.y}`;
+  }
+  return d;
+}
+
 export function campaignRouteLayout(regularCount, { hasBoss = true } = {}) {
   const n = Math.max(0, regularCount);
   let cols = 3;
@@ -9,8 +27,8 @@ export function campaignRouteLayout(regularCount, { hasBoss = true } = {}) {
   else cols = 4;
 
   const rows = Math.max(1, Math.ceil(n / cols));
-  const vbW = 1000;
-  const marginX = 56;
+  const vbW = 1200;
+  const marginX = 40;
   const marginTop = 48;
   const rowStep = n <= 6 ? 118 : n <= 9 ? 108 : 98;
   const pathBottom = marginTop + rows * rowStep - rowStep / 2;
@@ -42,10 +60,7 @@ export function campaignRouteLayout(regularCount, { hasBoss = true } = {}) {
       }
     : null;
 
-  const pathD =
-    points.length > 0
-      ? points.map((p, i) => `${i === 0 ? 'M' : 'L'}${p.x} ${p.y}`).join(' ')
-      : '';
+  const pathD = smoothRoutePathD(points);
 
   const pathEnd = '';
 

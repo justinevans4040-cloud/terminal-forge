@@ -125,7 +125,7 @@ export default function TrackCampaign({
                 d={layout.pathD}
                 fill="none"
                 stroke="rgba(255, 91, 31, 0.9)"
-                strokeWidth="5"
+                strokeWidth="8"
                 strokeLinecap="round"
               />
               {layout.pathEnd ? (
@@ -193,6 +193,7 @@ export default function TrackCampaign({
           >
             <article
               className={`route-boss-plate route-boss-medallion state-${bossState} campaign-node--boss campaign-node--capstone`}
+              data-flagship="boss-card"
             >
               <span className="route-boss-emblem" aria-hidden="true">
                 ★

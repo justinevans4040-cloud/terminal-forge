@@ -2,6 +2,11 @@ import { chromium } from 'playwright';
 import { spawn, execSync } from 'node:child_process';
 import net from 'node:net';
 import { LESSONS } from '../src/data/curriculum.js';
+import {
+  assertBuildStamp,
+  assertFlagshipHub,
+  assertNoLegacyHubChrome,
+} from './audit-flagship-dom.mjs';
 
 const CHALLENGE_CMDS = [
   ...new Set(
@@ -371,11 +376,13 @@ async function runBrowserChecks(baseUrl) {
   await page.locator('.surface-hub, .hub-main').first().waitFor({ timeout: 15000 });
   await page.locator('.flagship-titlebar__brand').waitFor({ timeout: 10000 });
 
-  const hubHeading =
-    TARGET_LANG === 'es'
-      ? /Centro de mando|Tablero de misiones/i
-      : /Command Center|Mission board/i;
+  const hubHeading = TARGET_LANG === 'es' ? /Centro de mando/i : /Command Center/i;
   await page.getByRole('heading', { name: hubHeading }).waitFor({ timeout: 10000 });
+
+  await assertNoLegacyHubChrome(page);
+  const expectedSha = process.env.GITHUB_SHA?.slice(0, 7) || '';
+  await assertBuildStamp(page, { expectedSha: expectedSha || undefined });
+  await assertFlagshipHub(page);
 
   const hubStats = page.locator('.hub-hero-stats, .command-stat-pills');
   await hubStats.waitFor({ state: 'visible', timeout: 10000 });

@@ -35,7 +35,9 @@ import FlagshipChrome from './components/FlagshipChrome.jsx';
 import XpBurst from './components/XpBurst.jsx';
 import CheckPassFx from './components/CheckPassFx.jsx';
 import DefsPillControl from './components/DefsPillControl.jsx';
+import LangPillControl from './components/LangPillControl.jsx';
 import LessonBriefingPanel from './components/LessonBriefingPanel.jsx';
+import { BUILD_SHA } from './buildInfo.js';
 
 const MODE_LABEL_KEY = {
   lessons: 'modeLessons',
@@ -1152,10 +1154,8 @@ export default function App() {
   const lessonSymbolId = lesson ? symbolIdForLesson(lesson) : 'dollar-prompt';
 
   const chromeControls = (
-    <div className="chrome-controls">
-      <button type="button" className="lang compact" onClick={() => setLang((l) => (l === 'en' ? 'es' : 'en'))}>
-        {lang === 'en' ? 'Español' : 'English'}
-      </button>
+    <div className="chrome-controls flagship-chrome-controls">
+      <LangPillControl value={lang} onChange={setLang} />
       <DefsPillControl
         ariaLabel={X.defsLabel}
         value={definitionMode}
@@ -1175,6 +1175,9 @@ export default function App() {
   const footer = (
     <footer className="ff-footer">
       <span className="ff-footer-btn">{X.forgeBy}</span>
+      <span className="flagship-build-stamp" data-build-stamp title="Build stamp">
+        {BUILD_SHA}
+      </span>
     </footer>
   );
 
@@ -1184,26 +1187,8 @@ export default function App() {
     body = <OperatorGym lang={lang} onExit={goHub} />;
   } else if (surface === 'hub') {
     body = (
-      <div className="app surface-hub">
-        <header className="hub-top">
-          <div className="brand">
-            <div className="mark" aria-hidden="true">
-            <svg viewBox="0 0 64 64" fill="none">
-              <path d="M10 13h44v38H10z" stroke="#E8863A" strokeWidth="3" />
-              <path d="M18 23l10 9-10 9" stroke="#e8ecef" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
-              <path d="M34 42h12" stroke="#E8863A" strokeWidth="5" strokeLinecap="round" />
-            </svg>
-          </div>
-            <div>
-              <span className="eyebrow">ForgeFront Systems</span>
-              <h1>Terminal Forge</h1>
-            </div>
-          </div>
-          {chromeControls}
-        </header>
-
-        <main className="hub-main hub-main--board">
-          {greeting ? <p className="greeting hub-greeting">{greeting}</p> : null}
+      <div className="app surface-hub flagship-hub-page">
+        <main className="hub-main hub-main--board flagship-hub-main">
           <MissionBoard
             lang={lang}
             TRACKS={TRACKS}
@@ -1441,26 +1426,11 @@ export default function App() {
     );
   } else {
     body = (
-      <div className="app surface-track">
-        <header className="track-bar">
-          <button type="button" className="back-btn snap-focus" onClick={leaveTrack}>
+      <div className="app surface-track flagship-track-page">
+        <main className="track-main track-main--flagship">
+          <button type="button" className="btn flagship-pill snap-focus campaign-stage-back" onClick={leaveTrack}>
             ← {TOOL_SURFACE_MODES.has(toolReturn) ? X.hubHome : X.hubBack}
           </button>
-          <div className="track-identity">
-            <span className="track-num">{trackMeta.icon}</span>
-            <div>
-              <h1>{trackMeta.title[lang]}</h1>
-              <small>
-                {trackLessons.length > 0
-                  ? `${trackDoneCount}/${trackLessons.length} ${X.lessons}`
-                  : X.catalogLocked}
-              </small>
-            </div>
-          </div>
-          {chromeControls}
-        </header>
-
-        <main className="track-main">
           {reviewSession ? (
             <p className="hub-review dim-line" aria-live="polite">
               {lang === 'en'
@@ -1539,7 +1509,7 @@ export default function App() {
                     </p>
                   ) : null}
                   <PhosphorTrace>
-                    <div className="terminal flagship-terminal-glass">
+                    <div className="terminal flagship-terminal-glass flagship-terminal-crt" data-flagship="crt-terminal">
                       <div className="termbar">
                         <span className="dot" />
                         <span className="dot" />
@@ -1728,7 +1698,7 @@ export default function App() {
         ref={appShellRef}
         className={`app-shell flagship-shell titan-shell titan-surface-${surface}${surface === 'gym' ? '' : ''}`}
       >
-        <FlagshipChrome lang={lang} hubProgressPct={pct} xpEarned={xpEarned} />
+        <FlagshipChrome lang={lang} hubProgressPct={pct} xpEarned={xpEarned} controls={chromeControls} />
         <div className={`flagship-body${surface === 'gym' ? '' : ' with-nav-rail'}`}>
           {surface !== 'gym' ? <NavRail items={navItems} onSelect={onNavSelect} /> : null}
           <ShutterTransition viewKey={viewKey} className="titan-stage flagship-stage">

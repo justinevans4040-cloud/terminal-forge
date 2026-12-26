@@ -219,7 +219,7 @@ async function captureViews(page, base, lang, viewport, dirs) {
   const routeFill = await page.evaluate(() => {
     const canvas = document.querySelector('.campaign-route-canvas');
     if (!canvas) return null;
-    const nodes = canvas.querySelectorAll('.campaign-node');
+    const nodes = canvas.querySelectorAll('.route-marker, .route-node, .route-boss-plate, .campaign-node');
     const rect = canvas.getBoundingClientRect();
     let maxBottom = 0;
     nodes.forEach((n) => {
@@ -344,6 +344,9 @@ async function main() {
 
   if (CRITIQUE.length) {
     console.error('visual audit findings:', CRITIQUE.length);
+    for (const c of CRITIQUE) {
+      console.error(`- ${c.view} (${c.size}, ${c.lang}): ${c.issue}`);
+    }
     process.exit(1);
   }
   console.log('visual audit: pass');

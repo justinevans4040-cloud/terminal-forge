@@ -154,7 +154,9 @@ async function runCapture() {
   await page.locator('.nav-rail').screenshot({ path: path.join(OUT, '02c-nav-rail.png') });
   console.log('saved', path.join(OUT, '02c-nav-rail.png'));
   await focusShot(page, page.locator('.nav-rail-btn').first(), '02d-nav-rail-focus.png');
-  await page.locator('.hub-hero').screenshot({ path: path.join(OUT, '02a-hub-hero-dither.png') });
+  await page.locator('.mission-continue--hero, .hub-hero').first().screenshot({
+    path: path.join(OUT, '02a-hub-hero-dither.png'),
+  });
   console.log('saved', path.join(OUT, '02a-hub-hero-dither.png'));
   await focusShot(
     page,

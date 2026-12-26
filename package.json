@@ -24,15 +24,15 @@
     "assets:store": "python store-submission/_generate_store_assets.py"
   },
   "dependencies": {
-    "@capacitor/android": "^6.2.0",
-    "@capacitor/core": "^6.2.0",
-    "@capacitor/device": "^6.2.0",
-    "@capacitor/preferences": "^6.2.0",
+    "@capacitor/android": "6.1.2",
+    "@capacitor/core": "6.1.2",
+    "@capacitor/device": "6.0.1",
+    "@capacitor/preferences": "6.0.2",
     "react": "^18.3.1",
     "react-dom": "^18.3.1"
   },
   "devDependencies": {
-    "@capacitor/cli": "^6.2.0",
+    "@capacitor/cli": "6.1.2",
     "@vitejs/plugin-react": "^4.3.1",
     "concurrently": "^9.2.4",
     "electron": "^33.4.11",

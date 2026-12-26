@@ -34,12 +34,18 @@ async function refreshActivation(activation, { online, fetchImpl }) {
   return next;
 }
 
+/** Desktop / CI builds skip hooks entirely so Playwright never pays StrictMode gate overhead. */
 export function LicenseGate({ children }) {
+  if (!LOCKED) return children;
+  return <AndroidLicenseGate>{children}</AndroidLicenseGate>;
+}
+
+function AndroidLicenseGate({ children }) {
   const [lang, setLang] = useState(() =>
     typeof navigator !== 'undefined' && navigator.language?.startsWith('es') ? 'es' : 'en',
   );
   const [activation, setActivation] = useState(null);
-  const [loading, setLoading] = useState(LOCKED);
+  const [loading, setLoading] = useState(true);
   const [keyInput, setKeyInput] = useState('');
   const [busy, setBusy] = useState(false);
   const [errorKey, setErrorKey] = useState('');
@@ -48,11 +54,7 @@ export function LicenseGate({ children }) {
   const copy = LICENSE_STR[lang] || LICENSE_STR.en;
 
   const boot = useCallback(async () => {
-    if (!LOCKED) {
-      setLoading(false);
-      return;
-    }
-  if (!PRODUCT_SECRET) {
+    if (!PRODUCT_SECRET) {
       setErrorKey('misconfigured');
       setLoading(false);
       return;
@@ -109,7 +111,6 @@ export function LicenseGate({ children }) {
     setBusy(false);
   }
 
-  if (!LOCKED) return children;
   if (loading) {
     return (
       <div className="license-gate license-gate--loading">

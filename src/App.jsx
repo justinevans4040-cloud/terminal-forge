@@ -1214,6 +1214,10 @@ export default function App() {
               label: X.hubProgress,
               value: `${completed.size}/${total} · ${pct}% · ${xpEarned}/${xpTotal} ${X.hubXp}`,
             }}
+            banditLevel={banditLevel}
+            openTool={openTool}
+            xpEarned={xpEarned}
+            xpTotal={xpTotal}
             secondaryCta={
               !quickDone && nextQuickLesson ? (
                 <button type="button" className="btn secondary snap-focus" onClick={jumpToQuickStep}>

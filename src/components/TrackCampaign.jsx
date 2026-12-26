@@ -1,32 +1,17 @@
 import { useMemo } from 'react';
 import { lessonNodeState } from '../utils/missionProgress.js';
 import { getLessonLab } from '../data/lessonLabs.js';
+import { campaignRouteLayout } from '../utils/campaignRouteLayout.js';
 
-const ROUTE_COLS = 6;
-const STEP_X = 118;
-const STEP_Y = 88;
-const PAD_X = 56;
-const PAD_Y = 36;
-
-function routePoint(index) {
-  const row = Math.floor(index / ROUTE_COLS);
-  const posInRow = index % ROUTE_COLS;
-  const col = row % 2 === 0 ? posInRow : ROUTE_COLS - 1 - posInRow;
-  return {
-    x: PAD_X + col * STEP_X,
-    y: PAD_Y + row * STEP_Y,
-    row,
-    col,
-  };
-}
-
-function polylinePoints(count) {
-  const pts = [];
-  for (let i = 0; i < count; i += 1) {
-    const p = routePoint(i);
-    pts.push(`${p.x},${p.y}`);
-  }
-  return pts.join(' ');
+function LockGlyph() {
+  return (
+    <svg className="route-lock-glyph" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
+      <path
+        fill="currentColor"
+        d="M3 5V4a3 3 0 1 1 6 0v1h1v5H2V5h1Zm1 0h4V4a2 2 0 1 0-4 0v1Z"
+      />
+    </svg>
+  );
 }
 
 export default function TrackCampaign({
@@ -45,14 +30,10 @@ export default function TrackCampaign({
   const bossLab = bossLesson ? getLessonLab(bossLesson.id) : null;
   const isCapstone = bossLab?.steps?.length;
 
-  const layout = useMemo(() => {
-    const n = Math.max(1, regularLessons.length);
-    const last = routePoint(n - 1);
-    const bossX = last.x + STEP_X * 0.85;
-    const bossY = last.y;
-    const rows = Math.max(1, Math.ceil(n / ROUTE_COLS));
-    return { bossX, bossY, width: bossX + 220, height: PAD_Y + rows * STEP_Y + 52 };
-  }, [regularLessons.length]);
+  const layout = useMemo(
+    () => campaignRouteLayout(regularLessons.length, { hasBoss: Boolean(bossLesson) }),
+    [regularLessons.length, bossLesson],
+  );
 
   if (!trackLessons.length) {
     return blueprintBlock;
@@ -76,38 +57,37 @@ export default function TrackCampaign({
         aria-label={lang === 'en' ? 'Lesson path' : 'Ruta de lecciones'}
         style={{ '--route-h': `${layout.height}px` }}
       >
-        <svg className="campaign-route-svg" viewBox={`0 0 ${layout.width} ${layout.height}`} aria-hidden="true">
+        <svg
+          className="campaign-route-svg"
+          viewBox={`0 0 ${layout.width} ${layout.height}`}
+          preserveAspectRatio="xMidYMid meet"
+          aria-hidden="true"
+        >
           <rect width="100%" height="100%" fill="rgba(14, 16, 20, 0.35)" />
-          {regularLessons.length > 1 ? (
+          {layout.polyline ? (
             <polyline
               className="campaign-route-line"
-              points={polylinePoints(regularLessons.length)}
+              points={layout.polyline}
               fill="none"
-              stroke="rgba(232, 134, 58, 0.55)"
-              strokeWidth="2"
-              strokeDasharray="6 4"
+              stroke="rgba(255, 91, 31, 0.55)"
+              strokeWidth="3"
+              strokeLinecap="round"
+              strokeLinejoin="round"
             />
           ) : null}
-          <line
-            x1={routePoint(Math.max(0, regularLessons.length - 1)).x}
-            y1={routePoint(Math.max(0, regularLessons.length - 1)).y}
-            x2={layout.bossX}
-            y2={layout.bossY}
-            stroke="rgba(255, 155, 74, 0.7)"
-            strokeWidth="2"
-            strokeDasharray="4 3"
-          />
         </svg>
 
-        {regularLessons.map((l, i) => {
+        {regularLessons.map((l, idx) => {
           const state = lessonNodeState(l, trackLessons, completed, checks, activeLessonId);
-          const p = routePoint(i);
-          const labelSide = p.col < ROUTE_COLS / 2 ? 'right' : 'left';
+          const p = layout.points[idx];
+          if (!p) return null;
+          const leftPct = (p.x / layout.width) * 100;
+          const topPct = (p.y / layout.height) * 100;
           return (
             <div
               key={l.id}
-              className={`route-node route-node--${labelSide}`}
-              style={{ left: `${p.x}px`, top: `${p.y}px` }}
+              className="route-node route-node--stack"
+              style={{ left: `${leftPct}%`, top: `${topPct}%` }}
               role="listitem"
             >
               <button
@@ -118,56 +98,59 @@ export default function TrackCampaign({
                 aria-current={state === 'active' ? 'step' : undefined}
                 aria-label={l.title[lang]}
               >
-                <span className="route-marker__num">{i + 1}</span>
+                {state === 'locked' ? (
+                  <span className="route-marker__lock">
+                    <LockGlyph />
+                  </span>
+                ) : (
+                  <span className="route-marker__num">{idx + 1}</span>
+                )}
                 {state === 'mastered' ? <span className="route-marker__mark">✓</span> : null}
               </button>
-              <span className={`route-node__title state-${state}`}>
-                {state === 'locked' ? <span className="route-node__lock-glyph" aria-hidden="true">LOCK</span> : null}
-                {l.title[lang]}
-              </span>
+              <span className={`route-node__label-pill state-${state}`}>{l.title[lang]}</span>
             </div>
           );
         })}
 
-        <div
-          className="route-boss-wrap"
-          style={{ left: `${layout.bossX}px`, top: `${layout.bossY}px` }}
-          role="listitem"
-        >
-          <article className={`route-boss-plate state-${bossState} campaign-node--boss campaign-node--capstone`}>
-            <p className="k">
-              {lang === 'en' ? 'Boss capstone' : 'Capstone jefe'}
-            </p>
-            <h3>{bossLesson.title[lang]}</h3>
-            <p className="route-boss-plate__req">
-              {isCapstone
-                ? lang === 'en'
-                  ? `Complete ${bossLab.steps.length} capstone steps`
-                  : `${bossLab.steps.length} pasos capstone`
-                : lang === 'en'
-                  ? 'Clear prior nodes to unlock'
-                  : 'Completa nodos previos'}
-            </p>
-            <p className="route-boss-plate__reward">
-              +{bossLesson.xp || 0} XP · {lang === 'en' ? 'mastery badge' : 'insignia maestría'}
-            </p>
-            <button
-              type="button"
-              className="btn primary snap-focus"
-              disabled={bossState === 'locked'}
-              onClick={() => onOpenLesson(bossLesson.id)}
-            >
-              {bossState === 'locked'
-                ? lang === 'en'
-                  ? 'Locked'
-                  : 'Bloqueado'
-                : lang === 'en'
-                  ? 'Enter capstone'
-                  : 'Entrar capstone'}{' '}
-              →
-            </button>
-          </article>
-        </div>
+        {bossLesson ? (
+          <div
+            className="route-boss-wrap"
+            style={{
+              left: `${(layout.boss.x / layout.width) * 100}%`,
+              top: `${(layout.boss.y / layout.height) * 100}%`,
+            }}
+            role="listitem"
+          >
+            <article className={`route-boss-plate state-${bossState} campaign-node--boss campaign-node--capstone`}>
+              <p className="k">{lang === 'en' ? 'Boss capstone' : 'Capstone jefe'}</p>
+              <h3>{bossLesson.title[lang]}</h3>
+              <p className="route-boss-plate__req">
+                {isCapstone
+                  ? lang === 'en'
+                    ? `${bossLab.steps.length} capstone steps`
+                    : `${bossLab.steps.length} pasos capstone`
+                  : lang === 'en'
+                    ? 'Clear prior nodes'
+                    : 'Completa nodos previos'}
+              </p>
+              <button
+                type="button"
+                className="btn primary snap-focus"
+                disabled={bossState === 'locked'}
+                onClick={() => onOpenLesson(bossLesson.id)}
+              >
+                {bossState === 'locked'
+                  ? lang === 'en'
+                    ? 'Locked'
+                    : 'Bloqueado'
+                  : lang === 'en'
+                    ? 'Enter capstone'
+                    : 'Entrar capstone'}{' '}
+                →
+              </button>
+            </article>
+          </div>
+        ) : null}
       </div>
     </div>
   );

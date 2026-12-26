@@ -5,6 +5,7 @@ import { isTrackUnlocked } from '../utils/trackUnlock.js';
 import { continueTarget, tierProgress, trackProgress } from '../utils/missionProgress.js';
 import ProgressRing from './ProgressRing.jsx';
 import MissionContinueHero from './MissionContinueHero.jsx';
+import MissionBoardInsights from './MissionBoardInsights.jsx';
 
 export default function MissionBoard({
   lang,
@@ -21,6 +22,10 @@ export default function MissionBoard({
   hubXpLine,
   hubProgressLine,
   secondaryCta,
+  banditLevel,
+  openTool,
+  xpEarned,
+  xpTotal,
 }) {
   const [tierFilter, setTierFilter] = useState('foundations');
   const cont = useMemo(() => continueTarget(TRACKS, completed), [TRACKS, completed]);
@@ -96,7 +101,7 @@ export default function MissionBoard({
             {tierTracks.length} {lang === 'en' ? 'tracks' : 'tracks'}
           </strong>
         </p>
-        <div className="mission-track-rail" id="mission-track-grid">
+        <div className="mission-track-rail mission-track-rail--wide" id="mission-track-grid">
           {tierTracks.map((t) => {
             const tl = lessonsForTrack(t.id);
             const prog = trackProgress(tl, completed);
@@ -123,6 +128,20 @@ export default function MissionBoard({
             );
           })}
         </div>
+        <MissionBoardInsights
+          lang={lang}
+          TRACKS={TRACKS}
+          completed={completed}
+          assessmentScores={assessmentScores}
+          placementDone={placementDone}
+          reviewDue={reviewDue}
+          onStartReview={onStartReview}
+          banditLevel={banditLevel}
+          openTool={openTool}
+          xpEarned={xpEarned}
+          xpTotal={xpTotal}
+          hubProgressPct={hubProgressPct}
+        />
       </div>
     </section>
   );

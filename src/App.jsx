@@ -81,7 +81,7 @@ const QUICK_PATH_IDS = ['t1-prompt', 't1-pwd', 't2-cd', 't2-ls'];
 
 export default function App() {
   const [ready, setReady] = useState(false);
-  const [lang, setLang] = useState('en');
+  const [bootSaved] = useState(() => (typeof window !== 'undefined' ? loadState() : null));
   const [completed, setCompleted] = useState(() => new Set());
   const [checks, setChecks] = useState(() => new Set());
   const [checkMisses, setCheckMisses] = useState(() => new Set());
@@ -93,16 +93,31 @@ export default function App() {
   const [placementAnswers, setPlacementAnswers] = useState({});
   const [placementDone, setPlacementDone] = useState(null);
   const [capstoneStep, setCapstoneStep] = useState(0);
-  const [onboarded, setOnboarded] = useState(false);
-  const [userName, setUserName] = useState('');
-  const [mode, setMode] = useState('lessons');
+  const [onboarded, setOnboarded] = useState(() => !!bootSaved?.onboarded);
+  const [userName, setUserName] = useState(() => bootSaved?.userName || '');
+  const [mode, setMode] = useState(() =>
+    bootSaved?.mode && MODE_LABEL_KEY[bootSaved.mode] ? bootSaved.mode : 'lessons',
+  );
   /** @type {['hub'|'track'|'tool'|'gym', Function]} */
-  const [surface, setSurface] = useState('hub');
+  const [surface, setSurface] = useState(() => {
+    const s = bootSaved;
+    if (s?.surface === 'hub' || s?.surface === 'track' || s?.surface === 'tool' || s?.surface === 'gym') {
+      return s.surface;
+    }
+    if (s?.mode === 'scenarios') return 'gym';
+    if (s?.mode && s.mode !== 'lessons') return 'tool';
+    if (s?.lessonId) return 'track';
+    return 'hub';
+  });
   const [toolReturn, setToolReturn] = useState('hub');
   const [definitionMode, setDefinitionMode] = useState('full');
   const [symbolFocus, setSymbolFocus] = useState(null);
-  const [trackId, setTrackId] = useState(1);
-  const [lessonId, setLessonId] = useState(LESSONS[0].id);
+  const [trackId, setTrackId] = useState(() => bootSaved?.trackId || 1);
+  const [lessonId, setLessonId] = useState(() => {
+    if (bootSaved?.lessonId && LESSONS.some((l) => l.id === bootSaved.lessonId)) return bootSaved.lessonId;
+    return LESSONS[0].id;
+  });
+  const [lang, setLang] = useState(() => bootSaved?.lang || 'en');
   const [command, setCommand] = useState('');
   const [output, setOutput] = useState('');
   const [status, setStatus] = useState('');
@@ -732,6 +747,7 @@ export default function App() {
     if (!lab || lab.mode !== 'shell') {
       lessonLabRef.current = null;
       labSessionStamp.current = '';
+      publishShellLabStamp();
       return;
     }
     const stamp = `${lesson.id}:${stepIndex}`;
@@ -745,6 +761,7 @@ export default function App() {
       gitSeed: step?.gitSeed ?? lab.gitSeed,
     });
     labSessionStamp.current = stamp;
+    publishShellLabStamp();
   }
 
   function runCommand() {

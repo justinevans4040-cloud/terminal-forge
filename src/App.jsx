@@ -1045,14 +1045,24 @@ export default function App() {
 
   const liveTools = LEARNING_MODES.filter((m) => m.id !== 'lessons' && m.status === 'live');
   const viewKey = `${surface}-${mode}-${trackId}-${lesson?.id || 'none'}`;
+  const trackDoneCount = trackLessons.filter((l) => completed.has(l.id)).length;
 
   const navItems = useMemo(() => {
+    const trackStat = trackLessons.length ? `${trackDoneCount}/${trackLessons.length}` : '—';
+    const assessPct = assessmentScores[trackId]?.pct;
+    const toolStat = (modeId) => {
+      if (modeId === 'recovery') return `${checkMisses.size} ${lang === 'en' ? 'miss' : 'fallo'}`;
+      if (modeId === 'assessments') return assessPct != null ? `${assessPct}%` : '--';
+      if (modeId === 'challenges') return `L${banditLevel}`;
+      return 'LIVE';
+    };
     const items = [
       {
         id: 'hub',
         num: '01',
         label: NAV_SHORT[lang].hub,
         fullLabel: lang === 'en' ? 'Hub' : 'Inicio',
+        stat: `${pct}%`,
         active: surface === 'hub',
         action: goHub,
       },
@@ -1061,6 +1071,7 @@ export default function App() {
         num: 'K1',
         label: NAV_SHORT[lang].kit,
         fullLabel: X.hubTools,
+        stat: placementDone ? `T${placementDone.suggestedTrack}` : reviewDue.length ? `${reviewDue.length}↑` : 'OPS',
         active: surface === 'kit',
         action: goKit,
       },
@@ -1069,6 +1080,7 @@ export default function App() {
         num: '02',
         label: NAV_SHORT[lang].track,
         fullLabel: lang === 'en' ? 'Guided lessons' : 'Lecciones guiadas',
+        stat: trackStat,
         active: surface === 'track',
         disabled: false,
         action: () => {
@@ -1082,6 +1094,7 @@ export default function App() {
         num: String(3 + idx).padStart(2, '0'),
         label: NAV_SHORT[lang][m.id] || X[MODE_LABEL_KEY[m.id]],
         fullLabel: X[MODE_LABEL_KEY[m.id]],
+        stat: toolStat(m.id),
         active: surface === 'tool' && mode === m.id,
         action: () => openTool(m.id, 'hub'),
       });
@@ -1091,11 +1104,32 @@ export default function App() {
       num: String(3 + liveTools.length).padStart(2, '0'),
       label: NAV_SHORT[lang].gym,
       fullLabel: lang === 'en' ? 'Operator gym' : 'Gym del operador',
+      stat: 'SIM',
       active: surface === 'gym',
       action: enterGym,
     });
     return items;
-  }, [lang, liveTools, mode, surface, trackId, X, goHub, goKit, enterGym, openTool, selectTrack]);
+  }, [
+    lang,
+    liveTools,
+    mode,
+    surface,
+    trackId,
+    X,
+    goHub,
+    goKit,
+    enterGym,
+    openTool,
+    selectTrack,
+    pct,
+    trackDoneCount,
+    trackLessons.length,
+    placementDone,
+    reviewDue.length,
+    checkMisses.size,
+    assessmentScores,
+    banditLevel,
+  ]);
 
   function onNavSelect(item) {
     item.action?.();
@@ -1106,7 +1140,6 @@ export default function App() {
   }
 
   const lessonSymbolId = lesson ? symbolIdForLesson(lesson) : 'dollar-prompt';
-  const trackDoneCount = trackLessons.filter((l) => completed.has(l.id)).length;
 
   const chromeControls = (
     <div className="chrome-controls">
@@ -1210,10 +1243,6 @@ export default function App() {
         </header>
         <main className="kit-main">
           <section className="hub-tools mission-tool-deck" aria-label={X.hubTools}>
-            <header className="hub-section-head ff-plate reg-marks hub-section-head--plate">
-              <h3>{X.hubTools}</h3>
-              <span>{X.hubToolsSub}</span>
-            </header>
             <div className="hub-placement-entry dim-line ff-plate reg-marks hub-progress-plate">
               <button type="button" className="btn linkish snap-focus" onClick={() => setPlacementOpen((v) => !v)}>
                 {lang === 'en' ? 'Placement pretest (12 questions)' : 'Pretest de nivel (12 preguntas)'}

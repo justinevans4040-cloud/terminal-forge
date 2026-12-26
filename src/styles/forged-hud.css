@@ -180,7 +180,8 @@ select:focus-visible,
 .linkish:focus-visible,
 .lang:focus-visible,
 .lang-pick:focus-visible,
-.nav-rail-btn:focus-visible,
+.nav-rail-item:focus-visible,
+.nav-rail__collapse:focus-visible,
 details.lesson-step > summary:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;

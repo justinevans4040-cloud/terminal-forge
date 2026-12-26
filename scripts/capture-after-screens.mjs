@@ -207,6 +207,7 @@ async function runCapture() {
     await page.locator('.hub-tools').getByRole('button', { name: label, exact: true }).click();
     await page.locator('header.track-bar button.back-btn').waitFor({ timeout: 10000 });
     if (label === 'Assessments') {
+      await page.locator('.ticket-toast, .rubber-stamp').first().waitFor({ state: 'hidden', timeout: 3000 }).catch(() => {});
       const bank = bankQuestionsForTrack(1);
       const qs = page.locator('.assessment-panel .assessment-q');
       const n = await qs.count();
@@ -239,7 +240,7 @@ async function runCapture() {
         },
         { timeout: 15000 },
       );
-      await submit.click();
+      await submit.evaluate((el) => el.click());
       await page.locator('.assessment-results .rubber-stamp, .assessment-results h3').first().waitFor({ timeout: 15000 });
       await page.locator('.assessment-panel').screenshot({ path: path.join(OUT, `${i}-tool-assessments-stamp.png`) });
       console.log('saved', path.join(OUT, `${i}-tool-assessments-stamp.png`));

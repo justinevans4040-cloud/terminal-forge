@@ -25,6 +25,8 @@ jobs:
 
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          accept-android-sdk-licenses: true
 
       - name: Install dependencies
         run: npm install
@@ -54,17 +56,17 @@ jobs:
           if [ ! -d android ]; then npx cap add android; fi
           npx cap sync android
 
-      - name: Build release APK and AAB
+      - name: Build signed-capable APK and AAB (debug keystore on CI)
         working-directory: android
         run: |
           chmod +x gradlew
-          ./gradlew assembleRelease bundleRelease
+          ./gradlew assembleDebug bundleDebug
 
       - name: Upload Android artifacts
         uses: actions/upload-artifact@v4
         with:
           name: TerminalForge-Android-${{ github.sha }}
           path: |
-            android/app/build/outputs/apk/release/*.apk
-            android/app/build/outputs/bundle/release/*.aab
+            android/app/build/outputs/apk/debug/*.apk
+            android/app/build/outputs/bundle/debug/*.aab
           if-no-files-found: error

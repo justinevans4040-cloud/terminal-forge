@@ -171,11 +171,18 @@
 }
 
 .flagship-build-stamp {
-  margin-left: auto;
   font-size: 11px;
   color: var(--muted, #b4bbc1);
   font-family: var(--font-mono, monospace);
   letter-spacing: 0.06em;
+}
+
+.flagship-build-stamp--titlebar {
+  opacity: 0.92;
+}
+
+.flagship-build-stamp--footer {
+  margin-left: auto;
 }
 
 .ff-footer {

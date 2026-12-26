@@ -4,7 +4,7 @@
  */
 
 export async function assertBuildStamp(page, { expectedSha } = {}) {
-  const el = page.locator('[data-build-stamp]').first();
+  const el = page.locator('.flagship-titlebar [data-build-stamp], [data-build-stamp]').first();
   await el.waitFor({ state: 'visible', timeout: 15000 });
   const text = (await el.textContent())?.trim() || '';
   if (!text || text.length < 3) {

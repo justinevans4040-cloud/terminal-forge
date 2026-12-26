@@ -1175,7 +1175,7 @@ export default function App() {
   const footer = (
     <footer className="ff-footer">
       <span className="ff-footer-btn">{X.forgeBy}</span>
-      <span className="flagship-build-stamp" data-build-stamp title="Build stamp">
+      <span className="flagship-build-stamp flagship-build-stamp--footer" title="Build stamp">
         {BUILD_SHA}
       </span>
     </footer>
@@ -1698,7 +1698,13 @@ export default function App() {
         ref={appShellRef}
         className={`app-shell flagship-shell titan-shell titan-surface-${surface}${surface === 'gym' ? '' : ''}`}
       >
-        <FlagshipChrome lang={lang} hubProgressPct={pct} xpEarned={xpEarned} controls={chromeControls} />
+        <FlagshipChrome
+          lang={lang}
+          hubProgressPct={pct}
+          xpEarned={xpEarned}
+          controls={chromeControls}
+          buildSha={BUILD_SHA}
+        />
         <div className={`flagship-body${surface === 'gym' ? '' : ' with-nav-rail'}`}>
           {surface !== 'gym' ? <NavRail items={navItems} onSelect={onNavSelect} /> : null}
           <ShutterTransition viewKey={viewKey} className="titan-stage flagship-stage">

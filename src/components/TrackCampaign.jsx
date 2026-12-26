@@ -62,7 +62,7 @@ export default function TrackCampaign({
 
   return (
     <div className="campaign-path campaign-path--route" data-track={trackMeta.id}>
-      <header className="campaign-path__head ff-plate reg-marks compact">
+      <header className="campaign-path__head ff-plate compact">
         <p className="k">
           <span className="pn">{trackMeta.icon}</span> {lang === 'en' ? 'Campaign map' : 'Mapa de campaña'}
         </p>
@@ -71,30 +71,13 @@ export default function TrackCampaign({
       </header>
 
       <div
-        className="campaign-route-canvas ff-plate reg-marks campaign-route-canvas--path"
+        className="campaign-route-canvas ff-plate campaign-route-canvas--path"
         role="list"
         aria-label={lang === 'en' ? 'Lesson path' : 'Ruta de lecciones'}
         style={{ '--route-h': `${layout.height}px` }}
       >
         <svg className="campaign-route-svg" viewBox={`0 0 ${layout.width} ${layout.height}`} aria-hidden="true">
-          <defs>
-            <pattern id="route-grid" width="28" height="28" patternUnits="userSpaceOnUse">
-              <path d="M 28 0 L 0 0 0 28" fill="none" stroke="rgba(232,134,58,0.08)" strokeWidth="1" />
-            </pattern>
-          </defs>
-          <rect width="100%" height="100%" fill="url(#route-grid)" />
-          {[0, 1, 2, 3].map((i) => (
-            <line
-              key={`tick-${i}`}
-              x1={PAD_X - 12 + i * (layout.width / 4)}
-              y1={8}
-              x2={PAD_X - 12 + i * (layout.width / 4)}
-              y2={18}
-              stroke="rgba(232,134,58,0.35)"
-              strokeWidth="1"
-              strokeDasharray="2 3"
-            />
-          ))}
+          <rect width="100%" height="100%" fill="rgba(14, 16, 20, 0.35)" />
           {regularLessons.length > 1 ? (
             <polyline
               className="campaign-route-line"
@@ -129,7 +112,7 @@ export default function TrackCampaign({
             >
               <button
                 type="button"
-                className={`route-marker ff-plate state-${state}`}
+                className={`route-marker state-${state}`}
                 disabled={state === 'locked'}
                 onClick={() => onOpenLesson(l.id)}
                 aria-current={state === 'active' ? 'step' : undefined}
@@ -139,7 +122,7 @@ export default function TrackCampaign({
                 {state === 'mastered' ? <span className="route-marker__mark">✓</span> : null}
               </button>
               <span className={`route-node__title state-${state}`}>
-                {state === 'locked' ? <span className="route-node__lock-glyph" aria-hidden="true">⛉</span> : null}
+                {state === 'locked' ? <span className="route-node__lock-glyph" aria-hidden="true">LOCK</span> : null}
                 {l.title[lang]}
               </span>
             </div>
@@ -151,7 +134,7 @@ export default function TrackCampaign({
           style={{ left: `${layout.bossX}px`, top: `${layout.bossY}px` }}
           role="listitem"
         >
-          <article className={`route-boss-plate ff-plate reg-marks state-${bossState} campaign-node--boss campaign-node--capstone`}>
+          <article className={`route-boss-plate state-${bossState} campaign-node--boss campaign-node--capstone`}>
             <p className="k">
               {lang === 'en' ? 'Boss capstone' : 'Capstone jefe'}
             </p>

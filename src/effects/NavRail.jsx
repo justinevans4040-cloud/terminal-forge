@@ -19,7 +19,7 @@ export default function NavRail({ items, onSelect }) {
     }
     document.documentElement.style.setProperty(
       '--nav-rail-w',
-      collapsed ? 'var(--nav-rail-w-collapsed)' : '196px',
+      collapsed ? 'var(--nav-rail-w-collapsed)' : '212px',
     );
     const shell = document.querySelector('.titan-shell.with-nav-rail');
     shell?.classList.toggle('nav-rail-shell--collapsed', collapsed);
@@ -39,7 +39,7 @@ export default function NavRail({ items, onSelect }) {
 
   return (
     <nav
-      className={`nav-rail ff-plate reg-marks${collapsed ? ' nav-rail--collapsed' : ''}`}
+      className={`nav-rail${collapsed ? ' nav-rail--collapsed' : ''}`}
       aria-label="Forge navigation"
     >
       <div className="nav-rail__brand">
@@ -67,10 +67,13 @@ export default function NavRail({ items, onSelect }) {
               title={item.fullLabel || item.label}
               aria-current={item.active ? 'page' : undefined}
             >
-              <span className="nav-rail-item__edge" aria-hidden="true" />
               <span className="nav-rail-item__code">{item.num}</span>
               <span className="nav-rail-item__label">{item.label}</span>
-              {item.stat ? <span className="nav-rail-item__stat">{item.stat}</span> : null}
+              {item.stat ? (
+                <span className="nav-rail-item__badge">
+                  <span className="nav-rail-item__stat">{item.stat}</span>
+                </span>
+              ) : null}
             </button>
           </li>
         ))}

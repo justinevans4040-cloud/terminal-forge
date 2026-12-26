@@ -32,9 +32,9 @@
   width: 100%;
   margin: 0;
   padding: 0 4px 8px;
-  gap: 12px;
+  gap: 10px;
   grid-template-rows: auto auto auto minmax(0, 1fr);
-  height: calc(100vh - 88px);
+  height: calc(100vh - 92px);
   max-height: 1080px;
   overflow: hidden;
 }
@@ -68,9 +68,10 @@
 }
 
 .mission-continue--compact {
-  max-height: 210px;
+  max-height: 200px;
   min-height: 0;
-  padding: 16px 20px 16px 22px;
+  padding: 14px 18px 14px 20px;
+  box-sizing: border-box;
 }
 
 .mission-continue--hero .toolpath-sparks,
@@ -137,9 +138,10 @@
   align-items: center;
   gap: 6px;
   padding: 4px 8px;
-  border: 1px dashed var(--line);
+  border: none;
   background: rgba(8, 10, 12, 0.45);
   max-width: 220px;
+  border-radius: 999px;
 }
 
 .mission-mini-path__dot {
@@ -159,7 +161,7 @@
 
 .mission-mini-path__node.state-next,
 .mission-mini-path__node.state-active {
-  border-color: var(--green-dim);
+  background: rgba(255, 91, 31, 0.14);
 }
 
 .mission-mini-path__node.state-next .mission-mini-path__label {
@@ -249,8 +251,8 @@
 }
 
 .tier-plate.active {
-  border-color: var(--green);
-  background: var(--surface-active);
+  background: linear-gradient(135deg, rgba(255, 91, 31, 0.2), var(--surface-active));
+  box-shadow: 0 0 20px rgba(255, 91, 31, 0.22);
 }
 
 .tier-plate__ring {
@@ -294,9 +296,10 @@
 .track-plate--rail {
   position: relative;
   display: block;
-  height: 160px;
-  max-height: 160px;
-  padding: 14px 52px 12px 14px;
+  box-sizing: border-box;
+  height: 156px;
+  max-height: 156px;
+  padding: 12px 48px 10px 12px;
   text-align: left;
   overflow: hidden;
 }
@@ -566,16 +569,17 @@
 }
 
 .route-marker {
-  width: 56px;
-  height: 56px;
-  clip-path: polygon(30% 0%, 70% 0%, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0% 70%, 0% 30%);
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
   display: grid;
   place-items: center;
   padding: 0;
   cursor: pointer;
-  background: rgba(18, 20, 22, 0.92);
-  border: 1px solid var(--line);
+  background: #16181a;
+  border: none;
   flex-shrink: 0;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
 }
 
 .route-marker__num {
@@ -621,8 +625,8 @@
 }
 
 .route-marker.state-next {
-  border-color: var(--green);
-  box-shadow: 0 0 0 1px rgba(255, 155, 74, 0.35);
+  background: linear-gradient(145deg, #ff7340, #ff5b1f);
+  box-shadow: 0 0 22px rgba(255, 91, 31, 0.45);
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -633,12 +637,11 @@
 
 .route-marker.state-done,
 .route-marker.state-mastered {
-  background: rgba(232, 134, 58, 0.12);
-  border-color: var(--green-dim);
+  background: linear-gradient(145deg, rgba(255, 91, 31, 0.28), #16181a);
 }
 
 .route-marker.state-mastered {
-  border-color: var(--green2);
+  box-shadow: 0 0 16px rgba(255, 91, 31, 0.25);
 }
 
 .route-boss-wrap {

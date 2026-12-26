@@ -36,7 +36,7 @@ export default function RecoveryMode({ lang, completed, checks, checkMisses, onO
   const checkCount = checks.size;
 
   return (
-    <div className="mode-page operator-dashboard">
+    <div className="mode-page mode-page--viewport operator-dashboard">
       <ToolPageHeader title={C.title[lang]} subtitle={C.sub[lang]} />
       <section className="ff-plate reg-marks operator-dashboard__stats" aria-label={lang === 'en' ? 'Progress summary' : 'Resumen de progreso'}>
         <p className="dim-line">

@@ -16,6 +16,13 @@ const OUT = path.join('redesign', 'terminal-forge', 'after');
 let previewChild = null;
 let browser = null;
 
+async function openKitDeck(page) {
+  const hubTools = page.locator('.hub-tools');
+  if (await hubTools.isVisible().catch(() => false)) return;
+  await page.locator('.nav-rail').getByRole('button', { name: /^Tools$/i }).click();
+  await hubTools.waitFor({ state: 'visible', timeout: 10000 });
+}
+
 async function waitForPreview(url, timeoutMs = 30000) {
   const started = Date.now();
   while (Date.now() - started < timeoutMs) {
@@ -190,9 +197,11 @@ async function runCapture() {
   await page.locator('header.track-bar button.back-btn').click();
   await page.getByRole('heading', { name: /Mission board|Tablero de misiones/i }).waitFor({ timeout: 10000 });
 
+  await openKitDeck(page);
   const tools = ['Challenges', 'Troubleshooting', 'Projects', 'Assessments', 'Recovery'];
   let i = 10;
   for (const label of tools) {
+    await openKitDeck(page);
     await page.locator('.hub-tools').getByRole('button', { name: label, exact: true }).click();
     await page.locator('header.track-bar button.back-btn').waitFor({ timeout: 10000 });
     if (label === 'Assessments') {
@@ -222,21 +231,24 @@ async function runCapture() {
     await page.locator('header.track-bar button.back-btn').click();
   }
 
+  await openKitDeck(page);
   await page.locator('.hub-tools').getByRole('button', { name: 'Command reference', exact: true }).click();
   await shot(page, '16-command-reference.png');
   await page.locator('header.track-bar button.back-btn').click();
 
+  await openKitDeck(page);
   await page.locator('.hub-tools').getByRole('button', { name: 'Symbol index', exact: true }).click();
   await shot(page, '17-symbol-index.png');
   await page.locator('header.track-bar button.back-btn').click();
 
   await page.evaluate(() => sessionStorage.setItem('terminal-forge-boot-v1', '1'));
-  await page.getByRole('button', { name: /Enter operator gym/i }).click();
+  await page.locator('.nav-rail').getByRole('button', { name: /Operator gym|Gym del operador/i }).click();
   await page.getByRole('button', { name: /Enter the machine/i }).click();
   await shot(page, '18-gym-terminal.png');
   await page.getByRole('button', { name: /Hub|Home/i }).first().click();
 
   await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await openKitDeck(page);
   await page.locator('.hub-tools').getByRole('button', { name: 'Symbol index', exact: true }).click();
   await focusShot(page, page.locator('.symbol-search').first(), '19-keyboard-focus-symbol.png');
   await page.locator('header.track-bar button.back-btn').click();

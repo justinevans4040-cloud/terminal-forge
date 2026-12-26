@@ -224,7 +224,18 @@ async function goToolHome(page) {
   await page.locator('header.track-bar button.back-btn').click();
 }
 
+async function openKitDeck(page) {
+  const hubTools = page.locator('.hub-tools');
+  if (await hubTools.isVisible().catch(() => false)) return;
+  const kitBtn = page.locator('.nav-rail').getByRole('button', {
+    name: TARGET_LANG === 'es' ? /Herramientas/i : /^Tools$/i,
+  });
+  await kitBtn.click();
+  await hubTools.waitFor({ state: 'visible', timeout: 10000 });
+}
+
 async function openHubTool(page, exactName) {
+  await openKitDeck(page);
   const hubTools = page.locator('.hub-tools');
   await hubTools.scrollIntoViewIfNeeded();
   await hubTools.getByRole('button', { name: exactName, exact: true }).click();
@@ -404,6 +415,7 @@ async function runBrowserChecks(baseUrl) {
     console.log('[smoke] hub tool done', name);
   }
 
+  await openKitDeck(page);
   await page
     .locator('.hub-tools')
     .getByRole('button', {
@@ -414,6 +426,7 @@ async function runBrowserChecks(baseUrl) {
   await page.locator('.reference-search').waitFor({ timeout: 10000 });
   await goToolHome(page);
 
+  await openKitDeck(page);
   await page
     .locator('.hub-tools')
     .getByRole('button', {

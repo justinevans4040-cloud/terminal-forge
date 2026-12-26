@@ -92,7 +92,7 @@ export default function CommandReference({ lang, X, onOpenLesson }) {
   });
 
   return (
-    <div className="mode-page reference-page">
+    <div className="mode-page mode-page--viewport reference-page">
       <ToolPageHeader title={X.modeReference} subtitle={X.referenceSub} />
       <section className="ff-plate reg-marks reference-deck-hero">
         <p className="dim-line">

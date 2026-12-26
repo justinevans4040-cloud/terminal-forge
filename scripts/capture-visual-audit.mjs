@@ -107,7 +107,8 @@ async function onboard(page, lang) {
     await page.locator('button.lang-pick', { hasText: 'English' }).click();
   }
   const startRe = lang === 'es' ? /Empezar a aprender/i : /Start learning/i;
-  const boardRe = lang === 'es' ? /Tablero de misiones/i : /Mission board/i;
+  const boardRe =
+    lang === 'es' ? /Centro de mando|Tablero de misiones/i : /Command Center|Mission board/i;
   await page.getByRole('button', { name: startRe }).click();
   await page.getByRole('heading', { name: boardRe }).waitFor({ timeout: 15000 });
 }
@@ -167,21 +168,23 @@ async function captureViews(page, base, lang, viewport, dirs) {
   await shot(page, dirs, name('01-mission-board'), viewport);
   const hubStats = page.locator('.hub-hero-stats');
   if (!(await hubStats.isVisible())) note('mission-board', viewport, lang, 'missing hub progress stats strip');
-  if (!(await page.locator('.mission-continue, .mission-board').first().isVisible())) {
+  if (!(await page.locator('.mission-continue, .command-hero, .mission-board, .command-center').first().isVisible())) {
     note('mission-board', viewport, lang, 'mission continue / board plate not visible');
   }
 
   const boardScroll = await page.evaluate(() => {
-    const el = document.querySelector('.mission-board--viewport');
+    const el = document.querySelector('.mission-board--viewport, .command-center');
     return el ? { scrollH: el.scrollHeight, clientH: el.clientHeight } : null;
   });
   if (boardScroll && boardScroll.scrollH > boardScroll.clientH + 24) {
     note('mission-board', viewport, lang, 'mission board still scrolls vertically on viewport');
   }
-  const tierPlates = await page.locator('.tier-plate').count();
+  const tierPlates = await page.locator('.tier-plate, .tier-banner').count();
   if (tierPlates !== 4) note('mission-board', viewport, lang, `expected 4 tier plates, saw ${tierPlates}`);
-  const heroH = await page.evaluate(() => document.querySelector('.mission-continue--compact')?.getBoundingClientRect().height);
-  if (heroH && heroH > 240) note('mission-board', viewport, lang, `continue hero taller than 240px (${Math.round(heroH)})`);
+  const heroH = await page.evaluate(
+    () => document.querySelector('.mission-continue--compact, .command-hero')?.getBoundingClientRect().height,
+  );
+  if (heroH && heroH > 340) note('mission-board', viewport, lang, `continue hero taller than 340px (${Math.round(heroH)})`);
   const trackCard = page.locator('.track-plate--rail').first();
   if (await trackCard.count()) {
     const th = await trackCard.evaluate((el) => el.getBoundingClientRect().height);

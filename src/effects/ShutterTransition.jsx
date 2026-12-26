@@ -3,13 +3,20 @@ import { useReducedMotion } from './motion.js';
 
 export default function ShutterTransition({ viewKey, children, className = '' }) {
   const reduced = useReducedMotion();
+  const flagship = className.includes('flagship-stage');
   const [phase, setPhase] = useState('open');
   const first = useRef(true);
   const prevKey = useRef(viewKey);
+  const [slideKey, setSlideKey] = useState(0);
 
   useEffect(() => {
     if (prevKey.current === viewKey) return;
     prevKey.current = viewKey;
+
+    if (flagship) {
+      if (!reduced) setSlideKey((k) => k + 1);
+      return undefined;
+    }
 
     if (reduced) {
       setPhase('open');
@@ -27,7 +34,19 @@ export default function ShutterTransition({ viewKey, children, className = '' })
       clearTimeout(t1);
       clearTimeout(t2);
     };
-  }, [viewKey, reduced]);
+  }, [viewKey, reduced, flagship]);
+
+  if (flagship) {
+    return (
+      <div
+        key={slideKey}
+        className={`flagship-view-stage ${className}${reduced ? '' : ' flagship-page-enter flagship-route-enter'}`.trim()}
+        data-view={viewKey}
+      >
+        {children}
+      </div>
+    );
+  }
 
   return (
     <div className={`shutter-wrap ${className} shutter-${phase}`.trim()} data-view={viewKey}>

@@ -1,0 +1,109 @@
+:root {
+  --void: #0a0b0c;
+  --fill-1: #101213;
+  --fill-2: #16181a;
+  --fill-3: #1e2226;
+  --fill-4: #262b30;
+  --accent: #ff5b1f;
+  --accent-hover: #ff8a4c;
+  --ink: #efebe3;
+  --muted: #b4bbc1;
+  --font-display: 'Chakra Petch', 'Barlow Condensed', system-ui, sans-serif;
+  --font-ui: 'Space Grotesk', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 200ms;
+  --dur-med: 280ms;
+  --dur-slow: 600ms;
+  --shadow-lift: 0 16px 48px rgba(0, 0, 0, 0.5);
+  --glow-accent: 0 0 36px rgba(255, 91, 31, 0.4);
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+}
+
+body {
+  background: var(--void);
+  color: var(--ink);
+  font-family: var(--font-ui);
+}
+
+.flagship-display {
+  font-family: var(--font-display);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.flagship-surface {
+  background: linear-gradient(165deg, var(--fill-3), var(--fill-2));
+  border: none !important;
+  border-radius: 20px;
+  box-shadow: var(--shadow-lift);
+}
+
+.flagship-pill {
+  border: none !important;
+  border-radius: 999px;
+  background: var(--fill-2);
+  color: var(--ink);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  transition:
+    transform var(--dur-fast) var(--ease-out),
+    box-shadow var(--dur-fast) var(--ease-out),
+    background var(--dur-fast);
+}
+
+.flagship-pill:hover {
+  transform: translateY(-2px);
+  background: var(--fill-4);
+}
+
+.flagship-pill:active {
+  transform: scale(0.97);
+}
+
+.flagship-pill--accent {
+  background: linear-gradient(135deg, #ff7340, var(--accent) 55%, #d94a10);
+  color: #140e0a;
+  font-weight: 700;
+  box-shadow: var(--glow-accent);
+}
+
+.flagship-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--fill-1);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.cmd-chip {
+  display: inline;
+  padding: 2px 8px;
+  margin: 0 2px;
+  border-radius: 6px;
+  background: rgba(255, 91, 31, 0.18);
+  font-family: var(--font-mono);
+  font-size: 0.92em;
+  color: var(--ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

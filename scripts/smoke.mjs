@@ -2,6 +2,11 @@ import { chromium } from 'playwright';
 import { spawn, execSync } from 'node:child_process';
 import net from 'node:net';
 import { LESSONS } from '../src/data/curriculum.js';
+import {
+  assertBuildStamp,
+  assertFlagshipHub,
+  assertNoLegacyHubChrome,
+} from './audit-flagship-dom.mjs';
 
 const CHALLENGE_CMDS = [
   ...new Set(
@@ -220,8 +225,17 @@ async function completeLessonEitherOrder(page) {
   await markDone();
 }
 
+async function clickToolBack(page) {
+  const back = page
+    .locator(
+      'header.track-bar button.back-btn, header.track-bar .back-btn, button.campaign-stage-back, button.campaign-back-btn',
+    )
+    .first();
+  await back.click();
+}
+
 async function goToolHome(page) {
-  await page.locator('header.track-bar button.back-btn').click();
+  await clickToolBack(page);
 }
 
 async function openKitDeck(page) {
@@ -239,7 +253,10 @@ async function openHubTool(page, exactName) {
   const hubTools = page.locator('.hub-tools');
   await hubTools.scrollIntoViewIfNeeded();
   await hubTools.getByRole('button', { name: exactName, exact: true }).click();
-  await page.locator('header.track-bar button.back-btn').waitFor({ timeout: 10000 });
+  await page
+    .locator('header.track-bar button.back-btn, header.track-bar .back-btn')
+    .first()
+    .waitFor({ timeout: 10000 });
 }
 
 async function playChallenges(page) {
@@ -320,7 +337,7 @@ async function playRecovery(page) {
   if (await openLesson.isVisible().catch(() => false)) {
     await openLesson.click();
     await page.getByRole('heading', { level: 3 }).first().waitFor({ timeout: 10000 });
-    await page.locator('header.track-bar button.back-btn').click();
+    await clickToolBack(page);
     await page.locator('.mode-page').waitFor({ timeout: 10000 });
     return;
   }
@@ -369,20 +386,20 @@ async function runBrowserChecks(baseUrl) {
   await startFromOnboarding(page);
   console.log('[smoke] onboarded');
   await page.locator('.surface-hub, .hub-main').first().waitFor({ timeout: 15000 });
-  await page.getByRole('heading', { name: 'Terminal Forge' }).waitFor({ timeout: 10000 });
+  await page.locator('.flagship-titlebar__brand').waitFor({ timeout: 10000 });
 
-  const hubStats = page.locator('.hub-hero-stats');
-  if (TARGET_LANG === 'es') {
-    await page.getByRole('heading', { name: /Tablero de misiones/i }).waitFor({ timeout: 10000 });
-    await hubStats.waitFor({ state: 'visible', timeout: 10000 });
-    await hubStats.getByText(/Tu progreso/i).waitFor({ timeout: 10000 });
-    await hubStats.locator('strong').getByText(/XP/i).waitFor({ timeout: 10000 });
-  } else {
-    await page.getByRole('heading', { name: /Mission board|Tablero de misiones/i }).waitFor({ timeout: 10000 });
-    await hubStats.waitFor({ state: 'visible', timeout: 10000 });
-    await hubStats.getByText(/Your progress/i).waitFor({ timeout: 10000 });
-    await hubStats.locator('strong').getByText(/XP/i).waitFor({ timeout: 10000 });
-  }
+  const hubHeading = TARGET_LANG === 'es' ? /Centro de mando/i : /Command Center/i;
+  await page.getByRole('heading', { name: hubHeading }).waitFor({ timeout: 10000 });
+
+  await assertNoLegacyHubChrome(page);
+  const expectedSha = process.env.GITHUB_SHA?.slice(0, 7) || '';
+  await assertBuildStamp(page, { expectedSha: expectedSha || undefined });
+  await assertFlagshipHub(page);
+
+  const hubStats = page.locator('.hub-hero-stats, .command-stat-pills');
+  await hubStats.waitFor({ state: 'visible', timeout: 10000 });
+  await hubStats.getByText(/%/).first().waitFor({ timeout: 10000 });
+  await hubStats.getByText(/XP/i).first().waitFor({ timeout: 10000 });
 
   const quickPathBtn = page.getByRole('button', {
     name:

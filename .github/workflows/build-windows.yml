@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - cursor/content-buildout
+      - cursor/tf-flagship-ui
 
 jobs:
   windows-installer:

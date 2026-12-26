@@ -3,10 +3,9 @@ export default function ProgressRing({ pct, size = 52, stroke = 4, className = '
   const r = (size - stroke) / 2;
   const c = 2 * Math.PI * r;
   const offset = c - (clamped / 100) * c;
-  const empty = clamped === 0;
   return (
     <svg
-      className={`progress-ring ${className}${empty ? ' progress-ring--empty' : ''}`}
+      className={`progress-ring ${className}`}
       width={size}
       height={size}
       viewBox={`0 0 ${size} ${size}`}
@@ -18,7 +17,7 @@ export default function ProgressRing({ pct, size = 52, stroke = 4, className = '
         cy={size / 2}
         r={r}
         strokeWidth={stroke}
-        strokeDasharray={empty ? `${stroke * 2.2} ${stroke * 1.6}` : undefined}
+        fill="none"
       />
       <circle
         className="progress-ring__fill"
@@ -28,6 +27,7 @@ export default function ProgressRing({ pct, size = 52, stroke = 4, className = '
         strokeWidth={stroke}
         strokeDasharray={c}
         strokeDashoffset={offset}
+        fill="none"
       />
     </svg>
   );

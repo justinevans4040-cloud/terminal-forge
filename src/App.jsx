@@ -31,6 +31,13 @@ import { bootSeenThisSession } from './effects/motion.js';
 import { isTrackUnlocked, unlockHint } from './utils/trackUnlock.js';
 import MissionBoard from './components/MissionBoard.jsx';
 import TrackCampaign from './components/TrackCampaign.jsx';
+import FlagshipChrome from './components/FlagshipChrome.jsx';
+import XpBurst from './components/XpBurst.jsx';
+import CheckPassFx from './components/CheckPassFx.jsx';
+import DefsPillControl from './components/DefsPillControl.jsx';
+import LangPillControl from './components/LangPillControl.jsx';
+import LessonBriefingPanel from './components/LessonBriefingPanel.jsx';
+import { BUILD_SHA } from './buildInfo.js';
 
 const MODE_LABEL_KEY = {
   lessons: 'modeLessons',
@@ -143,6 +150,8 @@ export default function App() {
   const [onboardLang, setOnboardLang] = useState('en');
   const [checkChoice, setCheckChoice] = useState(null);
   const [checkMsg, setCheckMsg] = useState('');
+  const [checkFxKey, setCheckFxKey] = useState(0);
+  const [choicesShake, setChoicesShake] = useState(false);
   const [openTermKey, setOpenTermKey] = useState(null);
   const appShellRef = useRef(null);
   const onboardCardRef = useRef(null);
@@ -938,6 +947,7 @@ export default function App() {
     setCheckChoice(idx);
     const explain = lesson.check.explain?.[lang] || lesson.check.explain?.en;
     if (idx === displayCheck.answer) {
+      setCheckFxKey((k) => k + 1);
       touchReviewCard(lesson.id, 'good');
       setChecks((prev) => new Set(prev).add(lesson.id));
       setCheckMisses((prev) => {
@@ -953,6 +963,8 @@ export default function App() {
         advanceReview();
       }
     } else {
+      setChoicesShake(true);
+      window.setTimeout(() => setChoicesShake(false), 480);
       touchReviewCard(lesson.id, 'miss');
       setCheckMisses((prev) => new Set(prev).add(lesson.id));
       const wrongExplain =
@@ -1142,32 +1154,30 @@ export default function App() {
   const lessonSymbolId = lesson ? symbolIdForLesson(lesson) : 'dollar-prompt';
 
   const chromeControls = (
-    <div className="chrome-controls">
-      <button type="button" className="lang compact" onClick={() => setLang((l) => (l === 'en' ? 'es' : 'en'))}>
-        {lang === 'en' ? 'Español' : 'English'}
-      </button>
-      <label className="defs-label compact">
-        <span className="sr-only">{X.defsLabel}</span>
-        <select
-          className="defs"
-          value={definitionMode}
-          onChange={(e) => {
-            setDefinitionMode(e.target.value);
-            setOpenTermKey(null);
-          }}
-          aria-label={X.defsLabel}
-        >
-          <option value="full">{X.defsFull}</option>
-          <option value="light">{X.defsLight}</option>
-          <option value="off">{X.defsOff}</option>
-        </select>
-      </label>
+    <div className="chrome-controls flagship-chrome-controls">
+      <LangPillControl value={lang} onChange={setLang} />
+      <DefsPillControl
+        ariaLabel={X.defsLabel}
+        value={definitionMode}
+        onChange={(v) => {
+          setDefinitionMode(v);
+          setOpenTermKey(null);
+        }}
+        options={[
+          { value: 'full', label: X.defsFull },
+          { value: 'light', label: X.defsLight },
+          { value: 'off', label: X.defsOff },
+        ]}
+      />
     </div>
   );
 
   const footer = (
     <footer className="ff-footer">
       <span className="ff-footer-btn">{X.forgeBy}</span>
+      <span className="flagship-build-stamp flagship-build-stamp--footer" title="Build stamp">
+        {BUILD_SHA}
+      </span>
     </footer>
   );
 
@@ -1177,26 +1187,8 @@ export default function App() {
     body = <OperatorGym lang={lang} onExit={goHub} />;
   } else if (surface === 'hub') {
     body = (
-      <div className="app surface-hub">
-        <header className="hub-top">
-          <div className="brand">
-            <div className="mark" aria-hidden="true">
-            <svg viewBox="0 0 64 64" fill="none">
-              <path d="M10 13h44v38H10z" stroke="#E8863A" strokeWidth="3" />
-              <path d="M18 23l10 9-10 9" stroke="#e8ecef" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
-              <path d="M34 42h12" stroke="#E8863A" strokeWidth="5" strokeLinecap="round" />
-            </svg>
-          </div>
-            <div>
-              <span className="eyebrow">ForgeFront Systems</span>
-              <h1>Terminal Forge</h1>
-            </div>
-          </div>
-          {chromeControls}
-        </header>
-
-        <main className="hub-main hub-main--board">
-          {greeting ? <p className="greeting hub-greeting">{greeting}</p> : null}
+      <div className="app surface-hub flagship-hub-page">
+        <main className="hub-main hub-main--board flagship-hub-main">
           <MissionBoard
             lang={lang}
             TRACKS={TRACKS}
@@ -1209,18 +1201,17 @@ export default function App() {
             reviewDue={reviewDue}
             onStartReview={startReviewSession}
             hubProgressPct={pct}
-            hubXpLine={`${xpEarned}/${xpTotal} ${X.hubXp.toLowerCase()}`}
-            hubProgressLine={{
-              label: X.hubProgress,
-              value: `${completed.size}/${total} · ${pct}% · ${xpEarned}/${xpTotal} ${X.hubXp}`,
-            }}
+            hubProgressLine={{ label: X.hubProgress }}
+            reviewIds={reviewIds}
+            totalLessons={total}
             banditLevel={banditLevel}
             openTool={openTool}
             xpEarned={xpEarned}
             xpTotal={xpTotal}
+            srCards={srCards}
             secondaryCta={
               !quickDone && nextQuickLesson ? (
-                <button type="button" className="btn secondary snap-focus" onClick={jumpToQuickStep}>
+                <button type="button" className="btn flagship-pill snap-focus" onClick={jumpToQuickStep}>
                   {nextQuickIndex === 0 ? X.quickStart : X.quickContinue} — {nextQuickLesson.title[lang]}
                 </button>
               ) : (
@@ -1435,26 +1426,11 @@ export default function App() {
     );
   } else {
     body = (
-      <div className="app surface-track">
-        <header className="track-bar">
-          <button type="button" className="back-btn snap-focus" onClick={leaveTrack}>
+      <div className="app surface-track flagship-track-page">
+        <main className="track-main track-main--flagship">
+          <button type="button" className="btn flagship-pill snap-focus campaign-stage-back" onClick={leaveTrack}>
             ← {TOOL_SURFACE_MODES.has(toolReturn) ? X.hubHome : X.hubBack}
           </button>
-          <div className="track-identity">
-            <span className="track-num">{trackMeta.icon}</span>
-            <div>
-              <h1>{trackMeta.title[lang]}</h1>
-              <small>
-                {trackLessons.length > 0
-                  ? `${trackDoneCount}/${trackLessons.length} ${X.lessons}`
-                  : X.catalogLocked}
-              </small>
-            </div>
-          </div>
-          {chromeControls}
-        </header>
-
-        <main className="track-main">
           {reviewSession ? (
             <p className="hub-review dim-line" aria-live="polite">
               {lang === 'en'
@@ -1497,11 +1473,9 @@ export default function App() {
                   <h3>{lesson.title[lang]}</h3>
                   <p className="subtitle">{lesson.subtitle[lang]}</p>
                 </div>
-                <div className="meta-pills dim-line">
+                <div className="meta-pills flagship-meta dim-line">
                   <span>{lesson.minutes} min</span>
-                  <span>
-                    +{lesson.xp} XP · {xpEarned} {X.hubXp.toLowerCase()}
-                  </span>
+                  <span>+{lesson.xp} XP</span>
                   <span>
                     {li + 1}/{trackLessons.length}
                   </span>
@@ -1509,79 +1483,18 @@ export default function App() {
               </header>
 
               <div className="command-deck-grid">
-                <div className="briefing-plate ff-plate reg-marks lesson-learn">
-                    <details open className="lesson-step card ff-plate">
-                      <summary>{lang === 'en' ? '1 · Understand' : '1 · Entender'}</summary>
-                      <section>
-                        <h4>{X.what}</h4>
-                        <p>{renderLinkedText(lesson.what[lang], `${lesson.id}-what`)}</p>
-                      </section>
-                      <section>
-                        <h4>{X.why}</h4>
-                        <p>{renderLinkedText(lesson.why[lang], `${lesson.id}-why`)}</p>
-                      </section>
-                      <section>
-                        <h4>{X.where}</h4>
-                        <p>{renderLinkedText(lesson.where[lang], `${lesson.id}-where`)}</p>
-                      </section>
-                      <section>
-                        <h4>{X.platforms}</h4>
-                        <ul className="platform-list">
-                          <li>
-                            <strong>{X.windows}:</strong>{' '}
-                            {renderLinkedText(lesson.platforms.windows[lang], `${lesson.id}-windows`)}
-                          </li>
-                          <li>
-                            <strong>{X.linux}:</strong> {renderLinkedText(lesson.platforms.linux[lang], `${lesson.id}-linux`)}
-                          </li>
-                          <li>
-                            <strong>{X.termux}:</strong>{' '}
-                            {renderLinkedText(lesson.platforms.termux[lang], `${lesson.id}-termux`)}
-                          </li>
-                        </ul>
-                      </section>
-                    </details>
+                <LessonBriefingPanel
+                  lang={lang}
+                  lesson={lesson}
+                  X={X}
+                  renderLinkedText={renderLinkedText}
+                  lessonSymbolId={lessonSymbolId}
+                  openSymbol={openSymbol}
+                />
 
-                    <details className="lesson-step card ff-plate">
-                      <summary>{lang === 'en' ? '2 · Study examples' : '2 · Estudiar ejemplos'}</summary>
-                      <section>
-                        <h4>{X.breakdown}</h4>
-                        <div className="breakdown">
-                          {lesson.breakdown.map((b) => (
-                            <div key={b.part} className="break-row">
-                              <code>{b.part}</code>
-                              <span>{renderLinkedText(b.meaning[lang], `${lesson.id}-break-${b.part}`)}</span>
-                            </div>
-                          ))}
-                        </div>
-                        <button type="button" className="btn symbols-jump snap-focus" onClick={() => openSymbol(lessonSymbolId)}>
-                          {X.openSymbols}
-                        </button>
-                        <p className="symbols-jump-hint">{X.openSymbolsHint}</p>
-                      </section>
-                      <section className="twin">
-                        <div>
-                          <h4>{X.example}</h4>
-                          <pre className="code">{lesson.example}</pre>
-                        </div>
-                        <div>
-                          <h4>{X.expected}</h4>
-                          <pre className="code">{lesson.expectedOutput}</pre>
-                        </div>
-                      </section>
-                      <section>
-                        <h4>{X.mistakes}</h4>
-                        <ul>
-                          {lesson.mistakes.map((m) => (
-                            <li key={m.en}>{renderLinkedText(m[lang], `${lesson.id}-mistake-${m.en}`)}</li>
-                          ))}
-                        </ul>
-                      </section>
-                    </details>
-                </div>
-
-                <div className="terminal-column lesson-apply">
-                <section className="card practice-card ff-plate reg-marks">
+                <div className={`terminal-column lesson-apply flagship-lesson-side${practiceOk ? ' is-success' : ''}`}>
+                <XpBurst show={practiceOk} amount={lesson.xp} />
+                <section className="card practice-card flagship-surface">
                   <h4>{X.practice}</h4>
                   <p>
                     {practicePrompt
@@ -1596,7 +1509,7 @@ export default function App() {
                     </p>
                   ) : null}
                   <PhosphorTrace>
-                    <div className="terminal">
+                    <div className="terminal flagship-terminal-glass flagship-terminal-crt" data-flagship="crt-terminal">
                       <div className="termbar">
                         <span className="dot" />
                         <span className="dot" />
@@ -1633,10 +1546,10 @@ export default function App() {
                     </div>
                   </PhosphorTrace>
 
-                  <div className="actions">
+                  <div className="actions lesson-action-pills">
                     <button
                       type="button"
-                      className="btn"
+                      className="btn flagship-pill"
                       onClick={() => {
                         setCommand('');
                         setOutput('');
@@ -1646,13 +1559,13 @@ export default function App() {
                     >
                       {X.reset}
                     </button>
-                    <button type="button" className="btn" onClick={() => setHintOpen((v) => !v)}>
+                    <button type="button" className="btn flagship-pill" onClick={() => setHintOpen((v) => !v)}>
                       {X.hint}
                     </button>
-                    <button type="button" className="btn" onClick={runCommand}>
+                    <button type="button" className="btn flagship-pill" onClick={runCommand}>
                       {X.run}
                     </button>
-                    <button type="button" className="btn primary" onClick={markDone}>
+                    <button type="button" className="btn flagship-pill flagship-pill--accent" onClick={markDone}>
                       {X.done}
                     </button>
                     <span className="status" aria-live="polite">
@@ -1685,7 +1598,7 @@ export default function App() {
                 </section>
                 </div>
 
-                <aside className="objectives-plate ff-plate reg-marks">
+                <aside className="objectives-plate flagship-surface">
                   {(() => {
                     const objDone = [practiceOk, checks.has(lesson.id), completed.has(lesson.id)].filter(
                       Boolean,
@@ -1720,12 +1633,19 @@ export default function App() {
                 <section className="card check-card">
                   <h4>{X.check}</h4>
                   <p>{renderLinkedText(lesson.check.question[lang], `${lesson.id}-check-question`)}</p>
-                  <div className="choices">
+                  <div className={`choices flagship-choices${choicesShake ? ' is-shake' : ''}`}>
+                    <CheckPassFx trigger={checkFxKey} amount={lesson.xp || 15} />
                     {(displayCheck?.choices || lesson.check.choices).map((c, idx) => (
                       <button
                         key={c.en}
                         type="button"
-                        className={`choice snap-focus${checkChoice === idx ? ' picked' : ''}`}
+                        className={`choice flagship-choice snap-focus${checkChoice === idx ? ' picked' : ''}${
+                          checkChoice === idx && idx !== displayCheck?.answer ? ' wrong' : ''
+                        }${
+                          idx === displayCheck?.answer && (checks.has(lesson.id) || checkChoice === idx)
+                            ? ' correct'
+                            : ''
+                        }`}
                         onClick={() => submitCheck(idx)}
                       >
                         {renderLinkedText(c[lang], `${lesson.id}-choice-${idx}`, false)}
@@ -1747,7 +1667,7 @@ export default function App() {
                 ) : null}
 
                 <div className="actions bottom">
-                  <button type="button" className="btn primary snap-focus" onClick={goNext}>
+                  <button type="button" className="btn flagship-pill flagship-pill--accent snap-focus" onClick={goNext}>
                     {X.next} →
                   </button>
                 </div>
@@ -1776,12 +1696,21 @@ export default function App() {
       />
       <div
         ref={appShellRef}
-        className={`app-shell titan-shell titan-surface-${surface}${surface === 'gym' ? '' : ' with-nav-rail'}`}
+        className={`app-shell flagship-shell titan-shell titan-surface-${surface}${surface === 'gym' ? '' : ''}`}
       >
-        {surface !== 'gym' ? <NavRail items={navItems} onSelect={onNavSelect} /> : null}
-        <ShutterTransition viewKey={viewKey} className="titan-stage">
-          {body}
-        </ShutterTransition>
+        <FlagshipChrome
+          lang={lang}
+          hubProgressPct={pct}
+          xpEarned={xpEarned}
+          controls={chromeControls}
+          buildSha={BUILD_SHA}
+        />
+        <div className={`flagship-body${surface === 'gym' ? '' : ' with-nav-rail'}`}>
+          {surface !== 'gym' ? <NavRail items={navItems} onSelect={onNavSelect} /> : null}
+          <ShutterTransition viewKey={viewKey} className="titan-stage flagship-stage">
+            {body}
+          </ShutterTransition>
+        </div>
       </div>
 
       {!onboarded && booting === false && (

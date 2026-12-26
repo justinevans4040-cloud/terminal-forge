@@ -1,4 +1,4 @@
-﻿import { useEffect, useMemo, useRef, useState } from 'react';
+﻿import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { TOOL_SURFACE_MODES } from './utils/toolReturn.js';
 import { TRACKS, STR, LESSONS, lessonsForTrack, allLessons, LEARNING_MODES } from './data/curriculum.js';
 import { loadState, saveState, STATE_SCHEMA_VERSION } from './utils/storage.js';
@@ -720,7 +720,7 @@ export default function App() {
     }
   }
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!lesson) return;
     setCommand('');
     setOutput('');
@@ -1546,7 +1546,7 @@ export default function App() {
                       : null}
                   </p>
                   {activeLessonLab?.steps ? (
-                    <p className="dim-line">
+                    <p className="dim-line" data-capstone-step={capstoneStep}>
                       {lang === 'en'
                         ? `Capstone step ${capstoneStep + 1}/${activeLessonLab.steps.length}`
                         : `Paso capstone ${capstoneStep + 1}/${activeLessonLab.steps.length}`}

@@ -31,10 +31,18 @@
 
 .command-center__main {
   min-height: 0;
+  height: 100%;
   overflow: hidden;
-  display: grid;
-  grid-template-rows: auto auto auto minmax(0, 1fr);
-  gap: var(--space-3);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.command-center__main > .command-hero,
+.command-center__main > .drill-card--inline,
+.command-center__main > .command-unlock-strip,
+.command-center__main > .tier-banner-grid {
+  flex: 0 0 auto;
 }
 
 .command-track-zone {

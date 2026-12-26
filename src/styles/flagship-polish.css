@@ -40,6 +40,22 @@
 .hub-main--board {
   padding: 0 16px 8px !important;
   max-width: none !important;
+  overflow: hidden !important;
+}
+
+@media (min-width: 1600px) {
+  .command-center__title {
+    font-size: clamp(2.25rem, 3.2vw, 4rem) !important;
+  }
+
+  .command-hero--motion {
+    min-height: 180px !important;
+    max-height: 210px !important;
+  }
+
+  .drill-card--inline {
+    display: none !important;
+  }
 }
 
 .flagship-shell .nav-rail-shell {

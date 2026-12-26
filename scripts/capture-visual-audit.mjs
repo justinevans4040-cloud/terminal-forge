@@ -171,20 +171,57 @@ async function captureViews(page, base, lang, viewport, dirs) {
     note('mission-board', viewport, lang, 'mission continue / board plate not visible');
   }
 
+  const boardScroll = await page.evaluate(() => {
+    const el = document.querySelector('.mission-board--viewport');
+    return el ? { scrollH: el.scrollHeight, clientH: el.clientHeight } : null;
+  });
+  if (boardScroll && boardScroll.scrollH > boardScroll.clientH + 24) {
+    note('mission-board', viewport, lang, 'mission board still scrolls vertically on viewport');
+  }
+  const tierPlates = await page.locator('.tier-plate').count();
+  if (tierPlates !== 4) note('mission-board', viewport, lang, `expected 4 tier plates, saw ${tierPlates}`);
   const quick = page.getByRole('button', { name: lang === 'es' ? /ruta rápida/i : /quick path/i });
   if (await quick.isVisible().catch(() => false)) await quick.click();
-  else await page.locator('.track-plate').first().click();
+  else await page.locator('.track-plate--rail, .track-plate').first().click();
   await page.locator('.practice-card input').first().waitFor({ timeout: 15000 });
   await shot(page, dirs, name('02-lesson-deck'), viewport);
   if (!(await page.locator('.command-deck-grid').isVisible())) {
     note('lesson-deck', viewport, lang, 'command-deck grid missing');
   }
+  const deckMetrics = await page.evaluate(() => {
+    const grid = document.querySelector('.command-deck-grid');
+    const term = document.querySelector('.command-deck-grid .terminal');
+    if (!grid || !term) return null;
+    const g = grid.getBoundingClientRect();
+    const t = term.getBoundingClientRect();
+    return { gridW: g.width, termW: t.width, termShare: t.width / g.width };
+  });
+  if (deckMetrics && deckMetrics.termShare < 0.32) {
+    note('lesson-deck', viewport, lang, 'terminal column under 32% of deck width');
+  }
+  const ghost = page.locator('.terminal-ghost-output');
+  if ((await ghost.count()) === 0) note('lesson-deck', viewport, lang, 'missing ghost example in terminal pane');
 
   await page.locator('.campaign-back-btn').first().click();
-  await page.locator('.campaign-grid').first().waitFor({ timeout: 10000 });
+  await page.locator('.campaign-route-grid, .campaign-grid').first().waitFor({ timeout: 10000 });
   await shot(page, dirs, name('03-campaign-map'), viewport);
   const boss = page.locator('.campaign-node--boss');
   if ((await boss.count()) === 0) note('campaign-map', viewport, lang, 'no boss capstone node visible');
+  const routeFill = await page.evaluate(() => {
+    const canvas = document.querySelector('.campaign-route-canvas');
+    if (!canvas) return null;
+    const nodes = canvas.querySelectorAll('.campaign-node');
+    const rect = canvas.getBoundingClientRect();
+    let maxBottom = 0;
+    nodes.forEach((n) => {
+      const r = n.getBoundingClientRect();
+      maxBottom = Math.max(maxBottom, r.bottom - rect.top);
+    });
+    return { canvasH: rect.height, used: maxBottom };
+  });
+  if (routeFill && routeFill.used < routeFill.canvasH * 0.45) {
+    note('campaign-map', viewport, lang, 'campaign route uses under 45% of canvas height (empty map)');
+  }
 
   const lessonId = LESSONS[0]?.id || 't1-what-terminal';
   await page.evaluate(
@@ -262,10 +299,10 @@ function writeCritique() {
     }
   }
   lines.push('', '## Designer notes (fixed this pass)', '');
-  lines.push('- Replaced flat lesson dump with mission board + campaign path.');
-  lines.push('- Knowledge checks live in objectives plate (not buried in terminal column).');
-  lines.push('- Tool surfaces use FORGED plates, stats strips, and capped scroll regions.');
-  lines.push('- Bandit ladder uses 6×2 quick-pick grid at desktop width.');
+  lines.push('- Mission board: one-screen 1920 layout, tier strip + selected-tier track rail, tools in KIT nav.');
+  lines.push('- Campaign map: serpentine route grid with dashed connectors and boss capstone plate.');
+  lines.push('- Lesson deck: terminal-dominant grid with ghost example output at wide viewport.');
+  lines.push('- Tool decks: viewport-scaled mode pages with capped scroll panels.');
   fs.mkdirSync(ARTIFACTS, { recursive: true });
   fs.writeFileSync(path.join(ARTIFACTS, 'VISUAL-AUDIT.md'), `${lines.join('\n')}\n`);
   fs.writeFileSync(path.join(OUT, 'VISUAL-AUDIT.md'), `${lines.join('\n')}\n`);

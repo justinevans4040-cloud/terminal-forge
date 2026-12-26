@@ -1,4 +1,5 @@
 import { lessonsForTrack } from '../data/curriculum.js';
+import { TRACK_TIER_DEFS } from '../data/trackTiers.js';
 
 export function continueTarget(TRACKS, completed) {
   for (const t of TRACKS) {
@@ -15,6 +16,21 @@ export function trackProgress(tl, completed) {
   const done = tl.filter((l) => completed.has(l.id)).length;
   const pct = total ? Math.round((done / total) * 100) : 0;
   return { total, done, pct };
+}
+
+export function tierProgress(tier, TRACKS, completed) {
+  const tls = tier.trackIds.flatMap((id) => {
+    const track = TRACKS.find((t) => t.id === id);
+    return track ? lessonsForTrack(track.id) : [];
+  });
+  return trackProgress(tls, completed);
+}
+
+export function tierProgressAll(TRACKS, completed) {
+  return TRACK_TIER_DEFS.map((tier) => ({
+    tier,
+    ...tierProgress(tier, TRACKS, completed),
+  }));
 }
 
 /**

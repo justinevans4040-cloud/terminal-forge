@@ -21,7 +21,6 @@ import { SYMBOLS, TERM_LINKS, LEVEL_LABELS } from './data/symbols.js';
 import { symbolIdForLesson, totalXpEarned } from './utils/lessonSymbol.js';
 import BootSequence from './effects/BootSequence.jsx';
 import ShutterTransition from './effects/ShutterTransition.jsx';
-import HubHeroDither from './effects/HubHeroDither.jsx';
 import PhosphorTrace from './effects/PhosphorTrace.jsx';
 import MagneticReticle from './effects/MagneticReticle.jsx';
 import ScanlineOverlay from './effects/ScanlineOverlay.jsx';
@@ -58,6 +57,7 @@ const NAV_SHORT = {
     assessments: 'ASSESS',
     recovery: 'RECOVER',
     gym: 'GYM',
+    kit: 'KIT',
   },
   es: {
     hub: 'INICIO',
@@ -71,6 +71,7 @@ const NAV_SHORT = {
     assessments: 'EVAL',
     recovery: 'RECUP',
     gym: 'GYM',
+    kit: 'KIT',
   },
 };
 
@@ -99,10 +100,16 @@ export default function App() {
   const [mode, setMode] = useState(() =>
     bootSaved?.mode && MODE_LABEL_KEY[bootSaved.mode] ? bootSaved.mode : 'lessons',
   );
-  /** @type {['hub'|'track'|'tool'|'gym', Function]} */
+  /** @type {['hub'|'kit'|'track'|'tool'|'gym', Function]} */
   const [surface, setSurface] = useState(() => {
     const s = bootSaved;
-    if (s?.surface === 'hub' || s?.surface === 'track' || s?.surface === 'tool' || s?.surface === 'gym') {
+    if (
+      s?.surface === 'hub' ||
+      s?.surface === 'kit' ||
+      s?.surface === 'track' ||
+      s?.surface === 'tool' ||
+      s?.surface === 'gym'
+    ) {
       return s.surface;
     }
     if (s?.mode === 'scenarios') return 'gym';
@@ -190,7 +197,8 @@ export default function App() {
   const practicePlaceholder =
     fadedStageSpec?.scaffold && !activeLessonLab?.steps
       ? `${fadedStageSpec.scaffold} …`
-      : '';
+      : lesson?.example?.split('\n')[0]?.trim() ||
+        (lang === 'en' ? 'Type the command from the briefing…' : 'Escribe el comando del briefing…');
   const trackDone = useMemo(() => {
     const out = new Map();
     TRACKS.forEach((t) => {
@@ -238,7 +246,13 @@ export default function App() {
       }
       if (saved.symbolFocus) setSymbolFocus(saved.symbolFocus);
       if (saved.toolReturn) setToolReturn(saved.toolReturn);
-      if (saved.surface === 'hub' || saved.surface === 'track' || saved.surface === 'tool' || saved.surface === 'gym') {
+      if (
+        saved.surface === 'hub' ||
+        saved.surface === 'kit' ||
+        saved.surface === 'track' ||
+        saved.surface === 'tool' ||
+        saved.surface === 'gym'
+      ) {
         setSurface(saved.surface);
       } else if (saved.mode === 'scenarios') {
         setSurface('gym');
@@ -444,6 +458,14 @@ export default function App() {
     setOpenTermKey(null);
     setMode('lessons');
     setSurface('hub');
+    setSymbolFocus(null);
+    setToolReturn('hub');
+  }
+
+  function goKit() {
+    setOpenTermKey(null);
+    setMode('lessons');
+    setSurface('kit');
     setSymbolFocus(null);
     setToolReturn('hub');
   }
@@ -1035,6 +1057,14 @@ export default function App() {
         action: goHub,
       },
       {
+        id: 'kit',
+        num: 'K1',
+        label: NAV_SHORT[lang].kit,
+        fullLabel: X.hubTools,
+        active: surface === 'kit',
+        action: goKit,
+      },
+      {
         id: 'track',
         num: '02',
         label: NAV_SHORT[lang].track,
@@ -1065,7 +1095,7 @@ export default function App() {
       action: enterGym,
     });
     return items;
-  }, [lang, liveTools, mode, surface, trackId, X]);
+  }, [lang, liveTools, mode, surface, trackId, X, goHub, goKit, enterGym, openTool, selectTrack]);
 
   function onNavSelect(item) {
     item.action?.();
@@ -1132,21 +1162,8 @@ export default function App() {
           {chromeControls}
         </header>
 
-        <main className="hub-main">
-          <section className="hub-hero">
-            <HubHeroDither />
-            <span className="eyebrow">{X.training}</span>
-            <h2>{lang === 'en' ? 'Mission board' : 'Tablero de misiones'}</h2>
-            <p>{X.hubSub}</p>
-            {greeting && <p className="greeting">{greeting}</p>}
-            <p className="dim-line hub-hero-stats" aria-label={X.hubProgress}>
-              <span>{X.hubProgress}</span>
-              <strong>
-                {completed.size}/{total} · {pct}% · {xpEarned}/{xpTotal} {X.hubXp}
-              </strong>
-            </p>
-          </section>
-
+        <main className="hub-main hub-main--board">
+          {greeting ? <p className="greeting hub-greeting">{greeting}</p> : null}
           <MissionBoard
             lang={lang}
             TRACKS={TRACKS}
@@ -1159,114 +1176,115 @@ export default function App() {
             onStartReview={startReviewSession}
             hubProgressPct={pct}
             hubXpLine={`${xpEarned}/${xpTotal} ${X.hubXp.toLowerCase()}`}
-            placementBlock={
-              <>
-                <div className="hub-placement-entry dim-line">
-                  <button type="button" className="btn linkish snap-focus" onClick={() => setPlacementOpen((v) => !v)}>
-                    {lang === 'en' ? 'Placement pretest (12 questions)' : 'Pretest de nivel (12 preguntas)'}
-                  </button>
-                  {placementDone ? (
-                    <span>
-                      {' '}
-                      · {placementDone.pct}%{' '}
-                      {placementDone.pct >= PLACEMENT_PASS_PCT
-                        ? lang === 'en'
-                          ? 'suggested track'
-                          : 'track sugerido'
-                        : lang === 'en'
-                          ? 'fundamentals refresh'
-                          : 'repaso fundamentos'}{' '}
-                      {placementDone.suggestedTrack}
-                    </span>
-                  ) : null}
-                </div>
-                {placementOpen ? (
-                  <section className="hub-placement ff-plate reg-marks" aria-label={lang === 'en' ? 'Placement' : 'Nivelación'}>
-                    {PLACEMENT_QUESTIONS.map((q) => {
-                      const display = placementChecks[q.id];
-                      return (
-                        <article key={q.id} className="assessment-q">
-                          <p>{q.question[lang]}</p>
-                          <div className="choices">
-                            {display.choices.map((c, idx) => (
-                              <button
-                                key={c.en}
-                                type="button"
-                                className={`choice${placementAnswers[q.id] === idx ? ' picked' : ''}`}
-                                onClick={() => setPlacementAnswers((prev) => ({ ...prev, [q.id]: idx }))}
-                              >
-                                {c[lang]}
-                              </button>
-                            ))}
-                          </div>
-                        </article>
-                      );
-                    })}
-                    <button
-                      type="button"
-                      className="btn primary"
-                      disabled={PLACEMENT_QUESTIONS.some((q) => placementAnswers[q.id] === undefined)}
-                      onClick={() => {
-                        let right = 0;
-                        PLACEMENT_QUESTIONS.forEach((q) => {
-                          if (placementAnswers[q.id] === placementChecks[q.id].answer) right += 1;
-                        });
-                        const pctPlacement = Math.round((right / PLACEMENT_QUESTIONS.length) * 100);
-                        const suggestedTrack = pctPlacement >= PLACEMENT_PASS_PCT ? 4 : 1;
-                        setPlacementDone({
-                          right,
-                          total: PLACEMENT_QUESTIONS.length,
-                          pct: pctPlacement,
-                          suggestedTrack,
-                          at: Date.now(),
-                        });
-                        setPlacementOpen(false);
-                        if (pctPlacement >= PLACEMENT_PASS_PCT) selectTrack(suggestedTrack);
-                      }}
-                    >
-                      {lang === 'en' ? 'Submit placement' : 'Enviar nivelación'}
-                    </button>
-                  </section>
-                ) : null}
-              </>
-            }
-            quickBlock={
-              <div className="hub-quick">
-                {!quickDone && nextQuickLesson ? (
-                  <button type="button" className="btn primary liquid-cta snap-focus" onClick={jumpToQuickStep}>
-                    {nextQuickIndex === 0 ? X.quickStart : X.quickContinue} — {nextQuickLesson.title[lang]}
-                  </button>
-                ) : (
-                  <p className="quick-path-step">{X.quickDone}</p>
-                )}
-                <p className="hub-safe">{X.safe}</p>
-              </div>
-            }
-            gymBlock={
-              <div className="hub-quick">
-                <button type="button" className="btn gym-hub-cta snap-focus" onClick={enterGym}>
-                  {X.gymEnter} →
+            hubProgressLine={{
+              label: X.hubProgress,
+              value: `${completed.size}/${total} · ${pct}% · ${xpEarned}/${xpTotal} ${X.hubXp}`,
+            }}
+            secondaryCta={
+              !quickDone && nextQuickLesson ? (
+                <button type="button" className="btn linkish snap-focus" onClick={jumpToQuickStep}>
+                  {nextQuickIndex === 0 ? X.quickStart : X.quickContinue} — {nextQuickLesson.title[lang]}
                 </button>
-                <p className="hub-safe gym-hub-sub">{X.gymEnterSub}</p>
-              </div>
+              ) : (
+                <span className="quick-path-step dim-line">{X.quickDone}</span>
+              )
             }
           />
-
-
+          {footer}
+        </main>
+      </div>
+    );
+  } else if (surface === 'kit') {
+    body = (
+      <div className="app surface-kit">
+        <header className="track-bar">
+          <button type="button" className="back-btn snap-focus" onClick={goHub}>
+            ← {X.hubHome}
+          </button>
+          <div className="track-identity">
+            <h1>{X.hubTools}</h1>
+            <small>{X.hubToolsSub}</small>
+          </div>
+          {chromeControls}
+        </header>
+        <main className="kit-main">
           <section className="hub-tools mission-tool-deck" aria-label={X.hubTools}>
             <header className="hub-section-head ff-plate reg-marks hub-section-head--plate">
               <h3>{X.hubTools}</h3>
               <span>{X.hubToolsSub}</span>
             </header>
+            <div className="hub-placement-entry dim-line ff-plate reg-marks hub-progress-plate">
+              <button type="button" className="btn linkish snap-focus" onClick={() => setPlacementOpen((v) => !v)}>
+                {lang === 'en' ? 'Placement pretest (12 questions)' : 'Pretest de nivel (12 preguntas)'}
+              </button>
+              {placementDone ? (
+                <span>
+                  {' '}
+                  · {placementDone.pct}%{' '}
+                  {placementDone.pct >= PLACEMENT_PASS_PCT
+                    ? lang === 'en'
+                      ? 'suggested track'
+                      : 'track sugerido'
+                    : lang === 'en'
+                      ? 'fundamentals refresh'
+                      : 'repaso fundamentos'}{' '}
+                  {placementDone.suggestedTrack}
+                </span>
+              ) : null}
+            </div>
+            {placementOpen ? (
+              <section className="hub-placement ff-plate reg-marks" aria-label={lang === 'en' ? 'Placement' : 'Nivelación'}>
+                {PLACEMENT_QUESTIONS.map((q) => {
+                  const display = placementChecks[q.id];
+                  return (
+                    <article key={q.id} className="assessment-q">
+                      <p>{q.question[lang]}</p>
+                      <div className="choices">
+                        {display.choices.map((c, idx) => (
+                          <button
+                            key={c.en}
+                            type="button"
+                            className={`choice${placementAnswers[q.id] === idx ? ' picked' : ''}`}
+                            onClick={() => setPlacementAnswers((prev) => ({ ...prev, [q.id]: idx }))}
+                          >
+                            {c[lang]}
+                          </button>
+                        ))}
+                      </div>
+                    </article>
+                  );
+                })}
+                <button
+                  type="button"
+                  className="btn primary"
+                  disabled={PLACEMENT_QUESTIONS.some((q) => placementAnswers[q.id] === undefined)}
+                  onClick={() => {
+                    let right = 0;
+                    PLACEMENT_QUESTIONS.forEach((q) => {
+                      if (placementAnswers[q.id] === placementChecks[q.id].answer) right += 1;
+                    });
+                    const pctPlacement = Math.round((right / PLACEMENT_QUESTIONS.length) * 100);
+                    const suggestedTrack = pctPlacement >= PLACEMENT_PASS_PCT ? 4 : 1;
+                    setPlacementDone({
+                      right,
+                      total: PLACEMENT_QUESTIONS.length,
+                      pct: pctPlacement,
+                      suggestedTrack,
+                      at: Date.now(),
+                    });
+                    setPlacementOpen(false);
+                    if (pctPlacement >= PLACEMENT_PASS_PCT) selectTrack(suggestedTrack);
+                  }}
+                >
+                  {lang === 'en' ? 'Submit placement' : 'Enviar nivelación'}
+                </button>
+              </section>
+            ) : null}
             <div className="hub-tool-row hub-progress-io ff-plate reg-marks hub-progress-plate">
               <button type="button" className="btn snap-focus" onClick={exportProgress}>
                 {lang === 'en' ? 'Export progress' : 'Exportar progreso'}
               </button>
-              <button
-                type="button"
-                className="btn snap-focus"
-                onClick={() => importRef.current?.click()}
-              >
+              <button type="button" className="btn snap-focus" onClick={() => importRef.current?.click()}>
                 {lang === 'en' ? 'Import progress' : 'Importar progreso'}
               </button>
               <input
@@ -1280,6 +1298,12 @@ export default function App() {
                   e.target.value = '';
                 }}
               />
+            </div>
+            <div className="hub-quick ff-plate reg-marks hub-progress-plate">
+              <button type="button" className="btn gym-hub-cta snap-focus" onClick={enterGym}>
+                {X.gymEnter} →
+              </button>
+              <p className="hub-safe gym-hub-sub">{X.gymEnterSub}</p>
             </div>
             <div className="hub-tool-row">
               {liveTools.map((m) => (
@@ -1298,7 +1322,6 @@ export default function App() {
               ))}
             </div>
           </section>
-
           {footer}
         </main>
       </div>
@@ -1433,7 +1456,7 @@ export default function App() {
             <button type="button" className="btn linkish snap-focus campaign-back-btn" onClick={() => setLessonId(null)}>
               ← {lang === 'en' ? 'Campaign map' : 'Mapa de campaña'}
             </button>
-            <div className="lesson-deck">
+            <div className="lesson-deck lesson-deck--wide">
               <header className="lesson-deck__head">
                 <div>
                   <span className="eyebrow">{X.teach}</span>
@@ -1561,7 +1584,17 @@ export default function App() {
                             aria-label={lang === 'en' ? 'Type command in practice lab' : 'Escribe el comando en el laboratorio'}
                           />
                         </div>
-                        <pre aria-live="polite">{output}</pre>
+                        {!output && lesson.example ? (
+                          <p className="terminal-ghost-hint">
+                            {lang === 'en' ? 'Example target output' : 'Salida objetivo de ejemplo'}
+                          </p>
+                        ) : null}
+                        <pre className={output ? '' : 'terminal-ghost-output'} aria-live="polite">
+                          {output ||
+                            (lesson.example
+                              ? `${lang === 'en' ? '# try' : '# prueba'} ${lesson.example}\n${lesson.expectedOutput || ''}`
+                              : '')}
+                        </pre>
                       </div>
                     </div>
                   </PhosphorTrace>
@@ -1619,12 +1652,25 @@ export default function App() {
                 </div>
 
                 <aside className="objectives-plate ff-plate reg-marks">
+                  {(() => {
+                    const objDone = [practiceOk, checks.has(lesson.id), completed.has(lesson.id)].filter(
+                      Boolean,
+                    ).length;
+                    const objPct = Math.round((objDone / 3) * 100);
+                    return (
+                      <>
                   <p className="dim-line">
                     <span>{lang === 'en' ? 'Objectives' : 'Objetivos'}</span>
                     <strong>
-                      {[practiceOk, checks.has(lesson.id), completed.has(lesson.id)].filter(Boolean).length}/3
+                      {objDone}/3
                     </strong>
                   </p>
+                  <div className="objectives-bar bar" aria-hidden="true">
+                    <i style={{ width: `${objPct}%` }} />
+                  </div>
+                      </>
+                    );
+                  })()}
                   <ol>
                     <li className={practiceOk ? 'done' : ''}>
                       {lang === 'en' ? 'Practice lab passed' : 'Laboratorio aprobado'}

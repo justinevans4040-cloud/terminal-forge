@@ -72,7 +72,7 @@ export default function AssessmentsMode({ lang, scores, onSaveScore, onOpenLesso
     : [];
 
   return (
-    <div className="mode-page certification-deck">
+    <div className="mode-page mode-page--viewport certification-deck">
       <ToolPageHeader title={C.title[lang]} subtitle={C.sub[lang]} />
       <section className="ff-plate reg-marks certification-hero">
         <p className="k">

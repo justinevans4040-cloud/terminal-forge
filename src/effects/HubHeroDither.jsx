@@ -6,8 +6,7 @@ export default function HubHeroDither() {
   const wrapRef = useRef(null);
   const canvasRef = useRef(null);
   const reduced = useReducedMotion();
-  const smoke = typeof window !== 'undefined' && window.__TF_SMOKE__;
-  const active = useMotionActive(wrapRef, !reduced && !smoke);
+  const active = useMotionActive(wrapRef, !reduced);
 
   useEffect(() => {
     const wrap = wrapRef.current;
@@ -44,10 +43,10 @@ export default function HubHeroDither() {
           const n =
             Math.sin((x + drift) * 0.04) * Math.cos((y - drift) * 0.05) +
             Math.sin((x + y + t * 0.03) * 0.02);
-          if (n > 0.15) {
-            const alpha = reduced ? 0.12 : 0.08 + n * 0.12;
-            ctx.fillStyle = `rgba(232, 134, 58, ${alpha})`;
-            ctx.fillRect(x, y, 2, 2);
+          if (n > 0.05) {
+            const alpha = reduced ? 0.18 : 0.22 + n * 0.28;
+            ctx.fillStyle = `rgba(255, 91, 31, ${alpha})`;
+            ctx.fillRect(x, y, 3, 3);
           }
         }
       }

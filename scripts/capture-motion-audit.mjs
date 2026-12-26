@@ -215,7 +215,8 @@ async function recordLessonCheck(browser, base, v) {
     // eslint-disable-next-line no-await-in-loop
     await page.waitForTimeout(450);
   }
-  await page.waitForTimeout(1200);
+  await page.locator('.check-pass-fx, .check-pass-fx__xp').first().waitFor({ timeout: 5000 }).catch(() => {});
+  await page.waitForTimeout(1400);
   return saveVideo(page, context, 'lesson-check-burst', v);
 }
 

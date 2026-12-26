@@ -33,6 +33,7 @@ import MissionBoard from './components/MissionBoard.jsx';
 import TrackCampaign from './components/TrackCampaign.jsx';
 import FlagshipChrome from './components/FlagshipChrome.jsx';
 import XpBurst from './components/XpBurst.jsx';
+import CheckPassFx from './components/CheckPassFx.jsx';
 import DefsPillControl from './components/DefsPillControl.jsx';
 import LessonBriefingPanel from './components/LessonBriefingPanel.jsx';
 
@@ -147,6 +148,8 @@ export default function App() {
   const [onboardLang, setOnboardLang] = useState('en');
   const [checkChoice, setCheckChoice] = useState(null);
   const [checkMsg, setCheckMsg] = useState('');
+  const [checkFxKey, setCheckFxKey] = useState(0);
+  const [choicesShake, setChoicesShake] = useState(false);
   const [openTermKey, setOpenTermKey] = useState(null);
   const appShellRef = useRef(null);
   const onboardCardRef = useRef(null);
@@ -942,6 +945,7 @@ export default function App() {
     setCheckChoice(idx);
     const explain = lesson.check.explain?.[lang] || lesson.check.explain?.en;
     if (idx === displayCheck.answer) {
+      setCheckFxKey((k) => k + 1);
       touchReviewCard(lesson.id, 'good');
       setChecks((prev) => new Set(prev).add(lesson.id));
       setCheckMisses((prev) => {
@@ -957,6 +961,8 @@ export default function App() {
         advanceReview();
       }
     } else {
+      setChoicesShake(true);
+      window.setTimeout(() => setChoicesShake(false), 480);
       touchReviewCard(lesson.id, 'miss');
       setCheckMisses((prev) => new Set(prev).add(lesson.id));
       const wrongExplain =
@@ -1570,10 +1576,10 @@ export default function App() {
                     </div>
                   </PhosphorTrace>
 
-                  <div className="actions">
+                  <div className="actions lesson-action-pills">
                     <button
                       type="button"
-                      className="btn"
+                      className="btn flagship-pill"
                       onClick={() => {
                         setCommand('');
                         setOutput('');
@@ -1583,13 +1589,13 @@ export default function App() {
                     >
                       {X.reset}
                     </button>
-                    <button type="button" className="btn" onClick={() => setHintOpen((v) => !v)}>
+                    <button type="button" className="btn flagship-pill" onClick={() => setHintOpen((v) => !v)}>
                       {X.hint}
                     </button>
-                    <button type="button" className="btn" onClick={runCommand}>
+                    <button type="button" className="btn flagship-pill" onClick={runCommand}>
                       {X.run}
                     </button>
-                    <button type="button" className="btn primary" onClick={markDone}>
+                    <button type="button" className="btn flagship-pill flagship-pill--accent" onClick={markDone}>
                       {X.done}
                     </button>
                     <span className="status" aria-live="polite">
@@ -1657,7 +1663,8 @@ export default function App() {
                 <section className="card check-card">
                   <h4>{X.check}</h4>
                   <p>{renderLinkedText(lesson.check.question[lang], `${lesson.id}-check-question`)}</p>
-                  <div className="choices flagship-choices">
+                  <div className={`choices flagship-choices${choicesShake ? ' is-shake' : ''}`}>
+                    <CheckPassFx trigger={checkFxKey} amount={lesson.xp || 15} />
                     {(displayCheck?.choices || lesson.check.choices).map((c, idx) => (
                       <button
                         key={c.en}
@@ -1690,7 +1697,7 @@ export default function App() {
                 ) : null}
 
                 <div className="actions bottom">
-                  <button type="button" className="btn primary snap-focus" onClick={goNext}>
+                  <button type="button" className="btn flagship-pill flagship-pill--accent snap-focus" onClick={goNext}>
                     {X.next} →
                   </button>
                 </div>
@@ -1721,7 +1728,7 @@ export default function App() {
         ref={appShellRef}
         className={`app-shell flagship-shell titan-shell titan-surface-${surface}${surface === 'gym' ? '' : ''}`}
       >
-        <FlagshipChrome lang={lang} hubProgressPct={pct} />
+        <FlagshipChrome lang={lang} hubProgressPct={pct} xpEarned={xpEarned} />
         <div className={`flagship-body${surface === 'gym' ? '' : ' with-nav-rail'}`}>
           {surface !== 'gym' ? <NavRail items={navItems} onSelect={onNavSelect} /> : null}
           <ShutterTransition viewKey={viewKey} className="titan-stage flagship-stage">

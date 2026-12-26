@@ -14,8 +14,8 @@ export function campaignRouteLayout(regularCount, { hasBoss = true } = {}) {
   const marginTop = 48;
   const rowStep = n <= 6 ? 118 : n <= 9 ? 108 : 98;
   const pathBottom = marginTop + rows * rowStep - rowStep / 2;
-  const bossBand = hasBoss ? 130 : 24;
-  const vbH = pathBottom + rowStep / 2 + bossBand + 40;
+  const bossBand = hasBoss ? 200 : 24;
+  const vbH = pathBottom + rowStep / 2 + bossBand + 56;
 
   const usableW = vbW - marginX * 2;
   const cellW = usableW / cols;
@@ -38,7 +38,7 @@ export function campaignRouteLayout(regularCount, { hasBoss = true } = {}) {
   const boss = hasBoss
     ? {
         x: vbW / 2,
-        y: pathBottom + bossBand * 0.72,
+        y: pathBottom + bossBand * 0.92,
       }
     : null;
 
@@ -47,10 +47,7 @@ export function campaignRouteLayout(regularCount, { hasBoss = true } = {}) {
       ? points.map((p, i) => `${i === 0 ? 'M' : 'L'}${p.x} ${p.y}`).join(' ')
       : '';
 
-  const pathEnd =
-    last && boss
-      ? `M ${last.x} ${last.y} L ${last.x} ${last.y + 28}`
-      : '';
+  const pathEnd = '';
 
   const zones = [];
   for (let r = 0; r < rows; r += 1) {

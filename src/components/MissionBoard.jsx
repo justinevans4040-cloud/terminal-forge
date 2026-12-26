@@ -217,7 +217,7 @@ export default function MissionBoard({
                   <button
                     key={t.id}
                     type="button"
-                    className={`command-track-card track-plate track-plate--rail flagship-surface pointer-glow snap-focus${done ? ' done' : ''}${!unlocked ? ' locked' : ''}`}
+                    className={`command-track-card track-plate track-plate--rail flagship-surface snap-focus${done ? ' done' : ''}${!unlocked ? ' locked' : ''}`}
                     onClick={() => onSelectTrack(t.id)}
                     aria-disabled={!unlocked}
                   >

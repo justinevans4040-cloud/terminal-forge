@@ -9,18 +9,14 @@
   margin: 0 auto;
 }
 
-@media (min-width: 1320px) {
+@media (min-width: 1100px) {
   .command-center__body {
     grid-template-columns: minmax(0, 1fr) minmax(260px, 320px);
     align-items: start;
   }
-
-  .command-center__aside .drill-card--inline {
-    display: none;
-  }
 }
 
-@media (max-width: 1319px) {
+@media (max-width: 1099px) {
   .command-center__aside {
     display: none;
   }
@@ -49,12 +45,12 @@
   }
 
   .command-hero--motion {
-    min-height: 180px !important;
-    max-height: 210px !important;
+    min-height: clamp(280px, 32vh, 380px) !important;
+    max-height: none !important;
   }
 
-  .drill-card--inline {
-    display: none !important;
+  .command-center__body {
+    max-width: 1760px;
   }
 }
 
@@ -460,8 +456,8 @@
 }
 
 .route-boss-wrap--end {
-  transform: translate(-50%, -100%);
-  margin-top: -12px;
+  transform: translate(-50%, 0);
+  margin-top: 28px;
 }
 
 .campaign-route-canvas--flagship {

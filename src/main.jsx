@@ -11,6 +11,7 @@ import './styles/flagship-tokens.css';
 import './styles/flagship-shell.css';
 import './styles/flagship-screens.css';
 import './styles/flagship-polish.css';
+import './styles/flagship-borderless-final.css';
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>

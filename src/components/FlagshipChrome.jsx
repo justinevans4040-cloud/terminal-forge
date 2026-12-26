@@ -1,4 +1,4 @@
-export default function FlagshipChrome({ lang, hubProgressPct }) {
+export default function FlagshipChrome({ lang, hubProgressPct, xpEarned = 0 }) {
   return (
     <header className="flagship-titlebar" aria-label={lang === 'en' ? 'Application chrome' : 'Marco de la aplicación'}>
       <div className="flagship-titlebar__left">
@@ -10,6 +10,9 @@ export default function FlagshipChrome({ lang, hubProgressPct }) {
       <div className="flagship-titlebar__right">
         <span className="flagship-chip">{lang === 'en' ? 'Operator' : 'Operador'}</span>
         <span className="flagship-chip">{hubProgressPct}%</span>
+        <span className="flagship-chip flagship-xp-meter" data-xp-meter>
+          {xpEarned} XP
+        </span>
       </div>
     </header>
   );

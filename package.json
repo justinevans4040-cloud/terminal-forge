@@ -10,11 +10,14 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "node --test test/shell.test.js test/git.test.js test/spacedRepetition.test.js test/bash-parity.test.js test/lesson-outcomes.test.js",
+    "test": "node --test test/shell.test.js test/git.test.js test/spacedRepetition.test.js test/bash-parity.test.js test/lesson-outcomes.test.js test/payhip-license.test.js test/build-secret.test.js",
+    "build:android": "TF_ANDROID_LOCK=1 vite build --base ./",
+    "cap:sync": "npx cap sync android",
     "test:content": "node scripts/lint-content.mjs && node scripts/lint-reference.mjs",
     "smoketest": "node scripts/verify-term-links.mjs && node scripts/lint-content.mjs && node scripts/smoke-lab.mjs && node scripts/smoke.mjs",
     "smoketest:es": "node scripts/verify-term-links.mjs && node scripts/smoke.mjs --lang=es",
     "audit:hostile": "node scripts/hostile-audit.mjs",
+    "audit:android-release": "node scripts/audit-android-release.mjs",
     "audit:visual": "node scripts/capture-visual-audit.mjs",
     "verify:links": "node scripts/verify-term-links.mjs",
     "electron:dev": "concurrently \"vite\" \"wait-on http://127.0.0.1:5174 && electron .\"",
@@ -24,10 +27,15 @@
     "assets:store": "python store-submission/_generate_store_assets.py"
   },
   "dependencies": {
+    "@capacitor/android": "6.1.2",
+    "@capacitor/core": "6.1.2",
+    "@capacitor/device": "6.0.1",
+    "@capacitor/preferences": "6.0.2",
     "react": "^18.3.1",
     "react-dom": "^18.3.1"
   },
   "devDependencies": {
+    "@capacitor/cli": "6.1.2",
     "@vitejs/plugin-react": "^4.3.1",
     "concurrently": "^9.2.4",
     "electron": "^33.4.11",

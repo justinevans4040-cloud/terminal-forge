@@ -1,0 +1,38 @@
+export const LICENSE_STR = {
+  en: {
+    title: 'License required',
+    subtitle: 'Enter the key from your Payhip purchase to unlock Terminal Forge on this device.',
+    placeholder: 'License key',
+    activate: 'Activate',
+    activating: 'Checking…',
+    buy: 'Get a license',
+    offlineNote: 'You can stay offline for up to 30 days after a successful online check.',
+    errors: {
+      empty_key: 'Enter your license key.',
+      invalid: 'That key is not valid. Check spelling or purchase a new one.',
+      device_limit: 'This key is already on the maximum number of devices.',
+      network: 'Could not reach the license server. Connect to the internet or use offline grace.',
+      misconfigured: 'App license verification is not configured.',
+      offline_expired: 'Offline period ended. Go online to verify your license again.',
+      no_activation: 'Activation required.',
+    },
+  },
+  es: {
+    title: 'Licencia requerida',
+    subtitle: 'Introduce la clave de tu compra en Payhip para desbloquear Terminal Forge en este dispositivo.',
+    placeholder: 'Clave de licencia',
+    activate: 'Activar',
+    activating: 'Comprobando…',
+    buy: 'Obtener licencia',
+    offlineNote: 'Puedes estar sin conexión hasta 30 días después de una verificación en línea correcta.',
+    errors: {
+      empty_key: 'Introduce tu clave de licencia.',
+      invalid: 'Esa clave no es válida. Revisa la ortografía o compra una nueva.',
+      device_limit: 'Esta clave ya está en el número máximo de dispositivos.',
+      network: 'No se pudo contactar el servidor de licencias. Conéctate o usa el periodo offline.',
+      misconfigured: 'La verificación de licencia no está configurada.',
+      offline_expired: 'El periodo offline terminó. Conéctate para verificar de nuevo.',
+      no_activation: 'Se requiere activación.',
+    },
+  },
+};

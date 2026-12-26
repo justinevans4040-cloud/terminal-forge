@@ -1,0 +1,26 @@
+// Terminal Forge release signing + R8 (applied from app/build.gradle after Capacitor sync).
+def tfReleaseKeystorePropsFile = rootProject.file('keystore.properties')
+def tfReleaseKeystoreProps = new Properties()
+
+android {
+    signingConfigs {
+        release {
+            if (tfReleaseKeystorePropsFile.exists()) {
+                tfReleaseKeystoreProps.load(new FileInputStream(tfReleaseKeystorePropsFile))
+                storeFile file(tfReleaseKeystoreProps['storeFile'])
+                storePassword tfReleaseKeystoreProps['storePassword']
+                keyAlias tfReleaseKeystoreProps['keyAlias']
+                keyPassword tfReleaseKeystoreProps['keyPassword']
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled true
+            shrinkResources true
+            debuggable false
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            signingConfig signingConfigs.release
+        }
+    }
+}

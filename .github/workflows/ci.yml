@@ -22,6 +22,11 @@ jobs:
 
       - name: Install dependencies
         run: npm ci
+        if: github.head_ref != 'cursor/android-locked-530f' && github.ref != 'refs/heads/cursor/android-locked-530f'
+
+      - name: Install dependencies (Capacitor branch)
+        run: npm install
+        if: github.head_ref == 'cursor/android-locked-530f' || github.ref == 'refs/heads/cursor/android-locked-530f'
 
       - name: No legacy green accent grep
         run: node scripts/grep-no-green.mjs
